@@ -21,6 +21,8 @@ const imageryMigration = require('../../../lib/model/migrations/20261010-04-add-
 const sampleMigration = require('../../../lib/model/migrations/20261010-05-add-backcheck-samples');
 const nearDuplicateMigration = require('../../../lib/model/migrations/20261010-06-route-near-duplicates');
 const receiptMigration = require('../../../lib/model/migrations/20261010-07-add-receipt-ledger');
+const investigationAssignmentMigration = require('../../../lib/model/migrations/20261108-01-investigation-assignment');
+const investigationDueRemindersMigration = require('../../../lib/model/migrations/20261128-03-investigation-due-reminders');
 const investigationNotificationsMigration = require('../../../lib/model/migrations/20261128-02-investigation-assignment-notifications');
 const investigationMigration = require('../../../lib/model/migrations/20261010-08-add-investigations');
 const investigationCaseMigration = require('../../../lib/model/migrations/20261016-04-investigation-case-links');
@@ -156,6 +158,7 @@ describe('api: P0.2 claim versioning', () => {
           await duplicateMigration.down(trx);
           await assetOperationMigration.down(trx);
           await investigationCaseMigration.down(trx);
+          await investigationDueRemindersMigration.down(trx);
           await investigationNotificationsMigration.down(trx);
           await investigationMigration.down(trx);
           await receiptMigration.down(trx);
@@ -201,7 +204,9 @@ describe('api: P0.2 claim versioning', () => {
           await nearDuplicateMigration.up(trx);
           await receiptMigration.up(trx);
           await investigationMigration.up(trx);
+          await investigationAssignmentMigration.up(trx);
           await investigationNotificationsMigration.up(trx);
+          await investigationDueRemindersMigration.up(trx);
           await investigationCaseMigration.up(trx);
           await assetOperationMigration.up(trx);
           await duplicateMigration.up(trx);

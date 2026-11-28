@@ -76,7 +76,7 @@ also exist. Those features must not be re-labelled as full completion of this pr
   investigation counts by eligible manager, including separate unassigned and
   unavailable-assignee totals. See [F15](F15-investigation-workload.md).
   Managers can also opt into workload-based assignment when opening a case.
-  Recipients receive in-app alerts for new assignments. Due-date reminders remain pending.
+  Recipients receive in-app alerts for new assignments and overdue investigations.
 
 - Investigation work queue (F14): server-side status, assignee and overdue
   filters help managers find work before the 200-record list limit. Overdue is

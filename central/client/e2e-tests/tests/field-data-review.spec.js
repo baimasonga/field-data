@@ -1637,17 +1637,21 @@ test('a manager opens an investigation from a collector group, notes, closes and
 
 test('opening an assignment notification loads the case and clears the unread alert', async ({ page }) => {
   const { state, errors } = await setup(page, { manageProject: true });
-  const notifications = page.getByRole('region', { name: 'Assignment notifications' });
-  await expect(notifications).toContainText('No unread assignments.');
+  const notifications = page.getByRole('region', { name: 'Investigation notifications' });
+  await expect(notifications).toContainText('No unread investigation notifications.');
   const id = 'inv-notification';
   state.investigations.push({ id, title: 'Review a field finding', status: 'open', revision: 1, findings: [], events: [],
     assignedTo: 1, assigneeName: 'Test reviewer', assigneeAvailable: true });
-  state.investigationNotifications = [{ id: 'alert-1', investigationId: id, createdAt: '2026-11-28T14:00:00Z' }];
+  state.investigationNotifications = [
+    { id: 'alert-1', investigationId: id, kind: 'assignment', createdAt: '2026-11-28T14:00:00Z' },
+    { id: 'alert-2', investigationId: id, kind: 'overdue', dueDate: '2026-11-27', createdAt: '2026-11-28T00:00:00Z' }
+  ];
   await notifications.getByRole('button', { name: 'Refresh notifications' }).click();
   await notifications.getByRole('button', { name: 'Open assigned investigation' }).click();
   await expect(page.getByRole('article', { name: 'Review a field finding' })).toBeVisible();
-  await expect(notifications).toContainText('No unread assignments.');
-  expect(state.investigationNotificationReads).toEqual(['alert-1']);
+  await notifications.getByRole('button', { name: 'Open overdue investigation (due 2026-11-27)' }).click();
+  await expect(notifications).toContainText('No unread investigation notifications.');
+  expect(state.investigationNotificationReads).toEqual(['alert-1', 'alert-2']);
   expect(errors).toEqual([]);
 });
 
