@@ -282,6 +282,74 @@ describe('api: provider footprints, pixel analysis and candidate review completi
     const audits = JSON.stringify(await c.db.any(sql`SELECT details FROM audits WHERE action LIKE 'field_data.geo.analysis.%'`));
     assert.equal(audits.includes('8.4801'), false); assert.equal(audits.includes('previewPng'), false);
   }));
+  it('dispatches an approved change to an independent collector and records a linked field outcome', testService(async (service, c) => {
+    const { alice, request } = await prepare(service, c);
+    const { item } = (await alice.post(analysisPath).send(request).expect(200)).body;
+    const tasks = `${analysisPath}/${item.id}/field-tasks`;
+    const coveragePath = `${base}/geo-coverage`;
+    const coverage = (await alice.get(coveragePath).expect(200)).body;
+    assert.equal(coverage.withComparison, 1);
+    assert.equal(coverage.suppressedCells, 1);
+    assert.deepEqual(coverage.cells, []);
+    const collector = (await alice.post('/v1/projects/1/app-users').send({ displayName: 'Independent collector' }).expect(200)).body;
+    await alice.post(`${base}/assignments/app-user/${collector.id}`).expect(200);
+    const original = (await alice.get(tasks).expect(200)).body;
+    const casePath = `/v1/field-data/review-queue/${original.caseId}`;
+    const reviewer = (await alice.get('/v1/users/current').expect(200)).body;
+    const currentCase = await alice.get(casePath).expect(200);
+    const assigned = await alice.patch(`${casePath}/assignment`)
+      .set('If-Match', currentCase.headers.etag).set('Idempotency-Key', randomUUID())
+      .send({ assignedTo: reviewer.id, status: 'in-review' }).expect(200);
+    const dispatch = { requestId: randomUUID(), candidateId: 1, revision: assigned.body.revision ?? Number(assigned.headers.etag.match(/\d+/)[0]),
+      assignedTo: collector.id, responseXmlFormId: 'geo_review' };
+    await alice.post(tasks).send(dispatch).expect(409);
+    await alice.post(`${analysisPath}/${item.id}/reviews`).send({ requestId: randomUUID(), revision: 0, candidateId: 1,
+      action: 'approve', reason: 'Both previews show coherent spectral change.', reviewedImages: true }).expect(200);
+    const created = (await alice.post(tasks).send(dispatch).expect(201)).body;
+    const inbox = (await service.get('/v1/field-data/app-user/backchecks').set('Authorization', `Bearer ${collector.token}`).expect(200)).body;
+    assert.ok(Number.isFinite(inbox.items.find(task => task.id === created.id).satelliteDestination.latitude));
+    assert.deepEqual((await alice.post(tasks).send(dispatch).expect(200)).body, { id: created.id, replayed: true });
+    await alice.post(tasks).send({ ...dispatch, requestId: randomUUID() }).expect(409);
+    const viewer = await service.login('chelsea');
+    await viewer.get(tasks).expect(404);
+    await viewer.get(coveragePath).expect(404);
+    const outcome = `${tasks}/${created.id}/outcome`;
+    const verdict = { requestId: randomUUID(), verdict: 'inconclusive', reason: 'The field response cannot establish the earlier condition.', reviewedResponse: true };
+    await alice.post(outcome).send(verdict).expect(409);
+    await service.post(`/v1/key/${collector.token}/projects/1/forms/geo_review/submissions`)
+      .set('Content-Type', 'application/xml').send(instance('follow-up')).expect(200);
+    const latestCase = await alice.get(casePath).expect(200);
+    await alice.post(`${casePath}/backchecks/${created.id}/link`).set('If-Match', latestCase.headers.etag)
+      .send({ instanceId: 'follow-up' }).expect(200);
+    await alice.post(outcome).send(verdict).expect(200);
+    assert.equal((await alice.post(outcome).send(verdict).expect(200)).body.replayed, true);
+    await alice.post(outcome).send({ ...verdict, verdict: 'confirmed' }).expect(409);
+    const tasksView = (await alice.get(tasks).expect(200)).body;
+    assert.equal(tasksView.items[0].verdict, 'inconclusive');
+    assert.equal(tasksView.items[0].status, 'linked');
+    await alice.delete(`${base}/submissions/follow-up`).expect(200);
+    assert.equal((await alice.get(tasks).expect(200)).body.items[0].verdict, null);
+  }));
+  it('aggregates live comparisons into coarse cells without exposing source identifiers or points', testService(async (service, c) => {
+    const { alice, request } = await prepare(service, c);
+    await alice.post(analysisPath).send(request).expect(200);
+    for (const id of ['two', 'three']) {
+      await alice.post(`${base}/submissions`).set('Content-Type', 'application/xml').send(instance(id)).expect(200);
+      await c.db.query(sql`UPDATE submissions SET "createdAt" = '2026-09-20T10:30:00Z' WHERE "instanceId" = ${id}`);
+      const locationPath = analysisPath.replace('/one/', `/${id}/`);
+      const current = (await alice.get(locationPath).expect(200)).body;
+      await alice.post(locationPath).send({ ...request, requestId: randomUUID(), sourceFingerprint: current.source.fingerprint }).expect(200);
+    }
+    const coveragePath = `${base}/geo-coverage`;
+    const result = (await alice.get(coveragePath).expect(200)).body;
+    assert.equal(result.withComparison, 3);
+    assert.equal(result.cells.length, 1);
+    assert.equal(result.cells[0].usable, 3);
+    assert.equal(result.cells[0].meanReportedAccuracyM, 5);
+    assert.equal(JSON.stringify(result).includes('8.4801'), false);
+    await alice.delete(`${base}/submissions/three`).expect(200);
+    assert.deepEqual((await alice.get(coveragePath).expect(200)).body.cells, []);
+  }));
   it('verifies single-scene metadata without raster access and withholds unavailable raster instead of inventing no change', testService(async (service, c) => {
     const { alice, request } = await prepare(service, c);
     const footprint = (await alice.post(analysisPath).send({ ...request, mode: 'footprint', afterId: null, afterFingerprint: null }).expect(200)).body.item;

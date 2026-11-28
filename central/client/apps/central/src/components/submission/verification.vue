@@ -22,6 +22,7 @@ and a number that looks like one would be believed.
     <template v-if="!loading && evidence != null">
       <submission-review-queue :key="queueKey" :project-id="projectId" :xml-form-id="xmlFormId"
         :can-review="canReview"/>
+      <geo-area-coverage :key="queueKey" :project-id="projectId" :xml-form-id="xmlFormId"/>
       <section class="verification-evidence">
         <h2>{{ $t('evidence.title') }}</h2>
         <p class="section-lead">{{ $t('evidence.lead') }}</p>
@@ -341,6 +342,7 @@ import { useI18n } from 'vue-i18n';
 import LoadingIndicator from '../loading.vue';
 import Spinner from '../spinner.vue';
 import SubmissionReviewQueue from './review-queue.vue';
+import GeoAreaCoverage from './geo-area-coverage.vue';
 import ContradictionRules from './contradiction-rules.vue';
 import IdentityKeys from './identity-keys.vue';
 import ImageryAvailability from './imagery-availability.vue';

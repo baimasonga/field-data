@@ -32,6 +32,7 @@ Turn off browser notifications
         <li v-for="item of items" :key="item.id">
           <h2>{{ item.formName || item.xmlFormId }} ({{ item.xmlFormId }})</h2>
           <p class="question">{{ item.question }}</p>
+          <a v-if="item.satelliteDestination" :href="`geo:${item.satelliteDestination.latitude},${item.satelliteDestination.longitude};u=20`">Open approximate satellite target in maps</a>
           <p>Status: {{ item.status }} · Due: {{ item.dueAt || 'Not set' }}</p>
           <p v-if="item.plannedVisitDate">Planned visit: {{ item.plannedVisitDate }} (UTC date)</p>
           <p>Request ID: {{ item.id }}</p>

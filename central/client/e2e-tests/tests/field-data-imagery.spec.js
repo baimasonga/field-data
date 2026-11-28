@@ -95,3 +95,30 @@ test('when imagery checks are off, the section says so and offers no button; vie
   await expect(section.getByRole('button')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test('a reviewer can inspect satellite coverage cells and their uncertainty components', async ({ page: p }) => {
+  const errors = await api(p, viewerVerbs, async (route, path) => {
+    if (path.endsWith('/imagery')) {
+      await route.fulfill({ json: view() });
+      return true;
+    }
+    if (!path.endsWith('/geo-coverage')) return false;
+    await route.fulfill({ json: { totalSubmissions: 10, withComparison: 5, suppressedCells: 1, truncated: false,
+      cells: [{ latitude: 1969, longitude: 3335, observations: 4, usable: 2, withheld: 1, failed: 1,
+        meanPairedCoverage: 0.7, meanReportedAccuracyM: 12, unknownAccuracy: 1, olderObservations: 2, reviewedObservations: 1 }] } });
+    return true;
+  });
+  await p.goto(`${appUrl}${page}`);
+  const section = p.getByRole('region', { name: 'Satellite coverage by area' });
+  await section.getByRole('button', { name: 'Load satellite coverage' }).click();
+  await expect(section).toContainText('5 of 10 current submissions');
+  await expect(section).toContainText('1 sparse cells are hidden');
+  const row = section.getByRole('row').nth(1);
+  await expect(row).toContainText('70%');
+  await expect(row).toContainText('12 m (1 unknown)');
+  await row.getByRole('button').click();
+  await expect(section.locator('.leaflet-overlay-pane path')).toHaveCount(1);
+  await p.setViewportSize({ width: 360, height: 800 });
+  expect(await p.evaluate(() => document.documentElement.scrollWidth <= 360)).toBe(true);
+  expect(errors).toEqual([]);
+});

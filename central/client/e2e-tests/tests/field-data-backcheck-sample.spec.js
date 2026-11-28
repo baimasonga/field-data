@@ -1770,3 +1770,57 @@ test('satellite analysis viewers see withheld and outdated evidence without writ
   await expect(section.getByRole('button', { name: 'Run satellite analysis', exact: true })).toHaveCount(0); await expect(section.getByRole('button', { name: 'Save candidate review' })).toHaveCount(0);
   await expect(section.getByRole('button', { name: 'Export satellite analysis evidence' })).toBeEnabled(); expect(errors).toEqual([]);
 });
+
+test('reviewers dispatch a satellite field visit and record a linked outcome', async ({ page: p }) => {
+  const pixels = JSON.parse(await readFile(new URL('../../../../cloudflare/form-compiler/test-fixtures/raster-result.json', import.meta.url), 'utf8'));
+  const item = satelliteRecord({ mode: 'change', requestId: randomUUID() }, pixels);
+  item.revision = 1;
+  item.reviews = [{ id: randomUUID(), candidateId: 1, action: 'approve', actorName: 'Reviewer',
+    reason: 'Coherent change appears in the dated imagery.', reviewedAt: '2026-11-06T10:00:00Z' }];
+  const backcheckId = randomUUID();
+  const caseId = randomUUID();
+  const tasks = [];
+  const errors = await setupAssessmentRecord(p, async (route, path) => {
+    if (path.endsWith('/geo-assessments')) { await route.fulfill({ json: geoView() }); return true; }
+    if (path.endsWith('/geo-assessments/analyses')) { await route.fulfill({ json: satelliteView([item]) }); return true; }
+    if (path.endsWith('/backcheck-forms')) {
+      await route.fulfill({ json: [{ xmlFormId: 'verification', name: 'Verification form',
+        assignees: [{ id: 10, name: 'Original collector', original: true }, { id: 11, name: 'Field collector', original: false, pending: 0 }] }] });
+      return true;
+    }
+    if (path.endsWith('/field-tasks')) {
+      if (route.request().method() === 'POST') {
+        const body = route.request().postDataJSON();
+        expect(body).toMatchObject({ candidateId: 1, revision: 4, assignedTo: 11, responseXmlFormId: 'verification' });
+        tasks.push({ backcheckId, candidateId: 1, status: 'linked', canRecordOutcome: true, responseInstanceId: 'follow-up', xmlFormId: 'verification' });
+        await route.fulfill({ status: 201, json: { id: backcheckId, replayed: false } });
+      } else await route.fulfill({ json: { caseId, revision: 4, canDispatch: true, canReview: true, items: tasks } });
+      return true;
+    }
+    if (path.endsWith('/outcome')) {
+      const body = route.request().postDataJSON();
+      expect(body).toMatchObject({ verdict: 'inconclusive', reviewedResponse: true });
+      Object.assign(tasks[0], body);
+      await route.fulfill({ json: { replayed: false } });
+      return true;
+    }
+    return false;
+  });
+  await p.getByRole('button', { name: 'Load satellite analysis' }).click();
+  const coverage = p.getByRole('region', { name: 'Imagery uncertainty map' });
+  await expect(coverage.getByRole('table')).toContainText('Both scenes usable');
+  await coverage.getByLabel('Highlight change candidate').selectOption('1');
+  await p.getByRole('button', { name: 'Load field verification' }).click();
+  const section = p.getByRole('region', { name: 'Field verification' });
+  await section.getByLabel('Approved satellite candidate').selectOption('1');
+  await section.getByLabel('Response form').selectOption('verification');
+  await expect(section.getByRole('option', { name: 'Original collector' })).toHaveCount(0);
+  await section.getByLabel('Independent collector').selectOption('11');
+  await section.getByRole('button', { name: 'Dispatch field visit' }).click();
+  await expect(section.getByRole('link', { name: 'Open linked response' })).toHaveAttribute('href', '/projects/1/forms/verification/submissions/follow-up');
+  await section.getByLabel('Field evidence and reasoning').fill('The field response cannot establish earlier conditions.');
+  await section.getByLabel('I reviewed the independently collected response.').check();
+  await section.getByRole('button', { name: 'Record field outcome' }).click();
+  await expect(section).toContainText('linked · inconclusive');
+  expect(errors).toEqual([]);
+});

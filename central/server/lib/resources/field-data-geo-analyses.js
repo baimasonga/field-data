@@ -10,6 +10,7 @@ const Problem = require('../util/problem');
 const conflict = () => Problem.user.geoAssessmentConflict();
 module.exports = (service, endpoint, { scope, sourceFor, cacheFor, lockPermissions }) => {
   const root = '/projects/:projectId/forms/:xmlFormId/submissions/:instanceId/geo-assessments/analyses';
+  require('./field-data-geo-field-tasks')(service, endpoint, { root, scope, sourceFor, lockPermissions });
   const writable = target => !target.row.archived && !target.source.encrypted && !!target.source.location;
   const current = async (tx, auth, form, params) => {
     const reviewer = await lockPermissions(tx, auth.actor.get().id, form); const target = await sourceFor(tx.db, form, params, true);

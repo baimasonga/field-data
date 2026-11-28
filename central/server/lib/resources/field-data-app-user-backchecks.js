@@ -24,8 +24,11 @@ const appUser = async (container, auth) => {
 // their own assignments and instructions, never original answers or review data.
 const inboxQuery = (user, cursor = null, id = null) => sql`SELECT b.id, b.question, b."dueAt", to_char(b."plannedVisitDate", 'YYYY-MM-DD') AS "plannedVisitDate",
   b.status, to_char(b."createdAt" AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS "createdAt", b."seenAt", f."xmlFormId", fd.name AS "formName",
+  CASE WHEN gt."backcheckId" IS NOT NULL AND b.status = 'requested' AND sd.current AND c.status = 'in-review' AND f.state = 'open'
+    THEN jsonb_build_object('latitude', gt.latitude, 'longitude', gt.longitude) END AS "satelliteDestination",
   (b.status = 'requested' AND sd.current AND c.status = 'in-review' AND f.state = 'open') AS actionable
   FROM field_data_backchecks b
+  LEFT JOIN field_data_geo_field_tasks gt ON gt."backcheckId" = b.id
   JOIN field_data_review_cases c ON c.id = b."caseId"
   JOIN field_data_claim_versions cv ON cv.id = b."claimVersionId"
   JOIN submission_defs sd ON sd.id = cv."submissionDefId"
