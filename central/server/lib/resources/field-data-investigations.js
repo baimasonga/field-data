@@ -129,6 +129,16 @@ const replaceNotification = (db, investigationId, recipientId) => (recipientId =
     ON CONFLICT ("investigationId") DO UPDATE SET id = excluded.id, "recipientId" = excluded."recipientId",
       "createdAt" = excluded."createdAt", "readAt" = NULL`));
 
+// A reminder becomes visible at the UTC day boundary. Keep its identity and
+// read state for the same recipient and date, even across assignment retries.
+const scheduleDueReminder = (db, investigationId, recipientId, date) => (recipientId == null || date == null
+  ? db.query(sql`DELETE FROM field_data_investigation_due_reminders WHERE "investigationId" = ${investigationId}`)
+  : db.query(sql`INSERT INTO field_data_investigation_due_reminders AS reminder ("investigationId", "recipientId", "dueDate")
+    VALUES (${investigationId}, ${recipientId}, ${date}::date)
+    ON CONFLICT ("investigationId") DO UPDATE SET id = excluded.id, "recipientId" = excluded."recipientId",
+      "dueDate" = excluded."dueDate", "readAt" = NULL
+    WHERE (reminder."recipientId", reminder."dueDate") IS DISTINCT FROM (excluded."recipientId", excluded."dueDate")`));
+
 const detail = async (container, auth, project, id) => {
   const investigation = await getInvestigation(container.db, project.id, id);
   const readable = await readableForms(container, auth, project.id);
@@ -222,23 +232,40 @@ module.exports = (service, endpoint) => {
 
   service.get(`${base}/notifications`, endpoint(async (container, { auth, params }, _, response) => {
     const items = await withInbox(container, auth, params, (db, projectId, actorId) => db.any(sql`
-      SELECT n.id, n."investigationId", n."createdAt" FROM field_data_investigation_notifications n
-      JOIN field_data_investigations v ON v.id = n."investigationId"
-      WHERE v."projectId" = ${projectId} AND v.status = 'open' AND v."assignedTo" = ${actorId}
-        AND n."recipientId" = ${actorId} AND n."readAt" IS NULL
-      ORDER BY n."createdAt" DESC, n.id LIMIT 50`));
+      SELECT * FROM (
+        SELECT n.id, n."investigationId", n."createdAt", 'assignment' AS kind, NULL::text AS "dueDate"
+        FROM field_data_investigation_notifications n JOIN field_data_investigations v ON v.id = n."investigationId"
+        WHERE v."projectId" = ${projectId} AND v.status = 'open' AND v."assignedTo" = ${actorId}
+          AND n."recipientId" = ${actorId} AND n."readAt" IS NULL
+        UNION ALL
+        SELECT r.id, r."investigationId", ((r."dueDate" + 1)::timestamp AT TIME ZONE 'UTC'),
+          'overdue', to_char(r."dueDate", 'YYYY-MM-DD')
+        FROM field_data_investigation_due_reminders r JOIN field_data_investigations v ON v.id = r."investigationId"
+        WHERE v."projectId" = ${projectId} AND v.status = 'open' AND v."assignedTo" = ${actorId}
+          AND r."recipientId" = ${actorId} AND r."readAt" IS NULL AND r."dueDate" = v."dueDate"
+          AND r."dueDate" < (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date
+      ) inbox ORDER BY "createdAt" DESC, id LIMIT 50`));
     response.set('Cache-Control', 'private, no-store');
     return { items };
   }));
 
   service.post(`${base}/notifications/:notificationId/read`, endpoint(async (container, { auth, params }, _, response) => {
     if (!UUID_PATTERN.test(params.notificationId)) throw Problem.user.notFound();
-    await withInbox(container, auth, params, (db, projectId, actorId) => db.query(sql`
+    await withInbox(container, auth, params, async (db, projectId, actorId) => {
+      await db.query(sql`
+        UPDATE field_data_investigation_due_reminders r SET "readAt" = COALESCE(r."readAt", clock_timestamp())
+        FROM field_data_investigations v
+        WHERE r.id = ${params.notificationId} AND v.id = r."investigationId"
+          AND v."projectId" = ${projectId} AND v.status = 'open'
+          AND v."assignedTo" = ${actorId} AND r."recipientId" = ${actorId}
+          AND r."dueDate" = v."dueDate" AND r."dueDate" < (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date`);
+      await db.query(sql`
       UPDATE field_data_investigation_notifications n SET "readAt" = COALESCE(n."readAt", clock_timestamp())
       FROM field_data_investigations v
       WHERE n.id = ${params.notificationId} AND v.id = n."investigationId"
         AND v."projectId" = ${projectId} AND v.status = 'open'
-        AND v."assignedTo" = ${actorId} AND n."recipientId" = ${actorId}`));
+        AND v."assignedTo" = ${actorId} AND n."recipientId" = ${actorId}`);
+    });
     response.set('Cache-Control', 'private, no-store');
     return { ok: true };
   }));
@@ -387,6 +414,7 @@ module.exports = (service, endpoint) => {
     }
     await db.query(sql`UPDATE field_data_investigations SET "assignedTo" = ${body.assignedTo}, "dueDate" = ${date}::date WHERE id = ${current.id}`);
     if (current.assignedTo !== body.assignedTo) await replaceNotification(db, current.id, body.assignedTo);
+    await scheduleDueReminder(db, current.id, body.assignedTo, date);
     await addEvent(db, current.id, actorId, 'note', { note: `Assignment changed: ${selected?.displayName ?? 'Unassigned'}; due ${date ?? 'not set'}. Reason: ${reason}` });
     await audit(db, actorId, project, 'field_data.investigation.assignment', { investigationId: current.id, assignedTo: body.assignedTo, dueDate: date });
     return true;
@@ -414,6 +442,7 @@ module.exports = (service, endpoint) => {
     if (current.status !== 'open') throw Problem.user.investigationState({ status: current.status });
     await db.query(sql`UPDATE field_data_investigations SET status = 'closed', disposition = ${body.disposition} WHERE id = ${current.id}`);
     await replaceNotification(db, current.id, null);
+    await scheduleDueReminder(db, current.id, null, null);
     await addEvent(db, current.id, actorId, 'closed', { note: conclusion, disposition: body.disposition });
     await audit(db, actorId, project, 'field_data.investigation.close', { investigationId: current.id, disposition: body.disposition });
     return true;
@@ -424,6 +453,8 @@ module.exports = (service, endpoint) => {
     const reason = text(body.reason, 'reason', 4000);
     if (current.status !== 'closed') throw Problem.user.investigationState({ status: current.status });
     await db.query(sql`UPDATE field_data_investigations SET status = 'open', disposition = NULL WHERE id = ${current.id}`);
+    const dueDate = current.dueDate == null ? null : new Date(current.dueDate).toISOString().slice(0, 10);
+    await scheduleDueReminder(db, current.id, current.assignedTo, dueDate);
     await addEvent(db, current.id, actorId, 'reopened', { note: reason });
     await audit(db, actorId, project, 'field_data.investigation.reopen', { investigationId: current.id });
     return true;

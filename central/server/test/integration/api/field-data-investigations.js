@@ -77,7 +77,7 @@ describe('api: investigation records (F6)', () => {
     const recipient = alice;
     const other = chelsea;
     const [initial] = await items(recipient);
-    assert.deepEqual(Object.keys(initial).sort(), ['createdAt', 'id', 'investigationId']);
+    assert.deepEqual(Object.keys(initial).sort(), ['createdAt', 'dueDate', 'id', 'investigationId', 'kind']);
     assert.equal(initial.investigationId, created.body.id);
     assert.deepEqual(await items(other), []);
     await other.post(`${inbox}/${initial.id}/read`).expect(200);
@@ -108,6 +108,52 @@ describe('api: investigation records (F6)', () => {
     await alice.post(`${path}/close`).set('If-Match', '"investigation-6"')
       .send({ disposition: 'data-error', conclusion: 'Resolved after review' }).expect(200);
     assert.deepEqual(await items(alice), []);
+  }));
+  it('shows overdue reminders once per current assignment and due date', testService(async (service, { oneFirst }) => {
+    const alice = await service.login('alice');
+    const aliceId = (await alice.get('/v1/users/current').expect(200)).body.id;
+    const chelsea = await service.login('chelsea');
+    const chelseaId = (await chelsea.get('/v1/users/current').expect(200)).body.id;
+    await alice.post(`/v1/projects/1/assignments/manager/${chelseaId}`).expect(200);
+    const { body: record } = await alice.post(base).send({ requestId: uuid(511), title: 'Check review deadline' }).expect(201);
+    const path = `${base}/${record.id}`;
+    const inbox = `${base}/notifications`;
+    const reminders = async client => (await client.get(inbox).expect(200)).body.items.filter(item => item.kind === 'overdue');
+    const assign = (revision, assignedTo, dueDate) => alice.post(`${path}/assignment`).set('If-Match', `"investigation-${revision}"`)
+      .send({ assignedTo, dueDate, reason: 'Schedule investigation' }).expect(200);
+    const today = await oneFirst(sql`SELECT to_char((CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date, 'YYYY-MM-DD')`);
+    await assign(1, aliceId, today);
+    assert.deepEqual(await reminders(alice), []);
+    await assign(2, aliceId, '2020-01-01');
+    const [first] = await reminders(alice);
+    assert.equal(first.dueDate, '2020-01-01');
+    assert.equal(first.createdAt, '2020-01-02T00:00:00.000Z');
+    assert.deepEqual(await reminders(chelsea), []);
+    await chelsea.post(`${inbox}/${first.id}/read`).expect(200);
+    assert.deepEqual(await reminders(alice), [first]);
+    await alice.post(`${inbox}/${first.id}/read`).expect(200);
+    await assign(3, aliceId, '2020-01-01');
+    assert.deepEqual(await reminders(alice), []);
+    await assign(4, aliceId, '2020-01-02');
+    const [changed] = await reminders(alice);
+    assert.notEqual(changed.id, first.id);
+    await alice.post(`${inbox}/${first.id}/read`).expect(200);
+    assert.deepEqual(await reminders(alice), [changed]);
+    await assign(5, chelseaId, '2020-01-02');
+    assert.deepEqual(await reminders(alice), []);
+    assert.equal((await reminders(chelsea)).length, 1);
+    await assign(6, chelseaId, today);
+    assert.deepEqual(await reminders(chelsea), []);
+    await assign(7, chelseaId, '2020-01-03');
+    assert.equal((await reminders(chelsea)).length, 1);
+    await alice.post(`${path}/close`).set('If-Match', '"investigation-8"')
+      .send({ disposition: 'data-error', conclusion: 'Reviewed case' }).expect(200);
+    assert.deepEqual(await reminders(chelsea), []);
+    await alice.post(`${path}/reopen`).set('If-Match', '"investigation-9"')
+      .send({ reason: 'Further review required' }).expect(200);
+    assert.equal((await reminders(chelsea)).length, 1);
+    await alice.delete(`/v1/projects/1/assignments/manager/${chelseaId}`).expect(200);
+    await chelsea.get(inbox).expect(403);
   }));
   it('opts into workload-based assignment once and retains the manual override', testService(async (service, container) => {
     const { alice, f } = await seed(service, container);

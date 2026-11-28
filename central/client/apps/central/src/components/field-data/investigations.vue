@@ -13,14 +13,16 @@ Contract: docs/field-intelligence/F6-investigations.md -->
     </p>
     <p v-if="error" role="alert" class="investigations-error">{{ error }}</p>
 
-    <section class="investigation-notifications" aria-label="Assignment notifications">
-      <h3>Assignment notifications</h3>
+    <section class="investigation-notifications" aria-label="Investigation notifications">
+      <h3>Investigation notifications</h3>
       <button type="button" class="btn btn-default" :disabled="notificationBusy" @click="loadNotifications">Refresh notifications</button>
       <p v-if="notificationError" role="alert">{{ notificationError }}</p>
-      <p v-else-if="notifications?.length === 0" role="status">No unread assignments.</p>
+      <p v-else-if="notifications?.length === 0" role="status">No unread investigation notifications.</p>
       <ul v-if="notifications?.length">
         <li v-for="item in notifications" :key="item.id">
-          <button type="button" class="btn btn-link" :disabled="notificationBusy" @click="openNotification(item)">Open assigned investigation</button>
+          <button type="button" class="btn btn-link" :disabled="notificationBusy" @click="openNotification(item)">
+            {{ item.kind === 'overdue' ? `Open overdue investigation (due ${item.dueDate})` : 'Open assigned investigation' }}
+          </button>
           <record-date-time :iso="item.createdAt"/>
         </li>
       </ul>
@@ -257,7 +259,7 @@ const loadNotifications = async () => {
   } catch {
     if (generation === notificationGeneration) {
       notifications.value = null;
-      notificationError.value = 'Assignment notifications could not be loaded. Try refreshing.';
+      notificationError.value = 'Investigation notifications could not be loaded. Try refreshing.';
     }
   } finally {
     if (generation === notificationGeneration) notificationBusy.value = false;
