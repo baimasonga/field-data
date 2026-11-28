@@ -19,6 +19,7 @@ Contract: docs/field-intelligence/F6-investigations.md -->
         <input v-model="draft.title" type="text" maxlength="200" required class="form-control">
       </label>
       <p>{{ draft.findingIds.length }} {{ draft.findingIds.length === 1 ? 'finding' : 'findings' }} to include.</p>
+      <label><input v-model="draft.autoAssign" type="checkbox"> Automatically assign to the eligible manager with the fewest open investigations</label>
       <button type="submit" class="btn btn-primary" :aria-disabled="busy">Open investigation <spinner :state="busy"/></button>
       <button type="button" class="btn btn-link" @click="draft = null">Cancel</button>
     </form>
@@ -253,14 +254,14 @@ load();
 watch(() => props.prefill, (prefill) => {
   if (prefill == null) return;
   // The request ID is kept until the investigation is created, so a retry cannot open two.
-  draft.value = { requestId: crypto.randomUUID(), title: prefill.title, findingIds: [...prefill.findingIds] };
+  draft.value = { requestId: crypto.randomUUID(), title: prefill.title, findingIds: [...prefill.findingIds], autoAssign: false };
 }, { immediate: true });
 
 const create = () => {
   error.value = '';
-  const { requestId, title, findingIds } = draft.value;
-  return request({ method: 'POST', url: base(), data: { requestId, title, findingIds }, alert: false })
-    .then(({ data }) => { draft.value = null; current.value = data; assignedTo.value = ''; dueDate.value = ''; assignmentReason.value = ''; return load(); })
+  const { requestId, title, findingIds, autoAssign } = draft.value;
+  return request({ method: 'POST', url: base(), data: { requestId, title, findingIds, ...(autoAssign ? { autoAssign } : {}) }, alert: false })
+    .then(({ data }) => { draft.value = null; current.value = data; assignedTo.value = String(data.assignedTo ?? ''); dueDate.value = data.dueDate ?? ''; assignmentReason.value = ''; return load(); })
     .catch(failed('The investigation'));
 };
 const write = (path, data, what, reset) => {

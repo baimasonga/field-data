@@ -5,7 +5,7 @@
 require('should');
 const assert = require('node:assert/strict');
 const { sql } = require('slonik');
-const { testService } = require('../setup');
+const { testService, testServiceFullTrx } = require('../setup');
 const testData = require('../../data/xml');
 
 const base = '/v1/projects/1/investigations';
@@ -60,6 +60,53 @@ describe('api: investigation records (F6)', () => {
     assert.deepEqual((await alice.get(`${base}/workload`).expect(200)).body.total, { open: 3, overdue: 0 });
     for (const query of [{ overdue: 'yes' }, { assignee: '0' }, { assignee: '9999999999' }]) await alice.get(base).query(query).expect(400);
     const chelsea = await service.login('chelsea'); await chelsea.get(base).query({ overdue: 'true' }).expect(403);
+  }));
+  it('opts into workload-based assignment once and retains the manual override', testService(async (service, container) => {
+    const { alice, f } = await seed(service, container);
+    const chelsea = await service.login('chelsea');
+    const chelseaId = (await chelsea.get('/v1/users/current').expect(200)).body.id;
+    await alice.post(`/v1/projects/1/assignments/manager/${chelseaId}`).expect(200);
+    const ids = (await alice.get(`${base}/assignees`).expect(200)).body.candidates.map(candidate => candidate.id).sort((a, b) => a - b);
+    assert.ok(ids.includes(chelseaId));
+    const create = data => alice.post(base).send(data).expect(201);
+    const first = { requestId: uuid(401), title: 'First automatic assignment', findingIds: [f.a], autoAssign: true };
+    await alice.post(base).send({ ...first, autoAssign: 'true' }).expect(400);
+    const one = (await create(first)).body;
+    assert.equal(one.assignedTo, ids[0]);
+    assert.match(one.events[1].note, /fewest open investigations \(0 before assignment\)/);
+    const two = (await create({ ...first, requestId: uuid(402) })).body;
+    assert.equal(two.assignedTo, ids[1]);
+    const replay = await create(first);
+    assert.equal(replay.headers['idempotency-status'], 'replayed');
+    assert.equal(replay.body.id, one.id);
+    assert.equal(replay.body.events.length, 2);
+    await alice.post(base).send({ ...first, autoAssign: false }).expect(400);
+    const manual = (await create({ ...first, requestId: uuid(403), autoAssign: false })).body;
+    assert.equal(manual.assignedTo, null);
+    assert.equal(manual.events.length, 1);
+    const override = await alice.post(`${base}/${one.id}/assignment`).set('If-Match', '"investigation-1"')
+      .send({ assignedTo: null, dueDate: null, reason: 'Rebalance after case review' }).expect(200);
+    assert.equal(override.body.assignedTo, null);
+    assert.equal((await container.oneFirst(sql`SELECT count(*)::integer FROM audits
+      WHERE action = 'field_data.investigation.auto_assignment'`)), 2);
+    await container.run(sql`UPDATE forms SET "deletedAt" = clock_timestamp() WHERE "projectId" = 1 AND "xmlFormId" = 'withrepeat'`);
+    const unavailable = (await create({ ...first, requestId: uuid(404), findingIds: [f.c] })).body;
+    assert.equal(unavailable.assignedTo, null);
+    assert.match(unavailable.events[1].note, /no active manager/);
+  }));
+  it('balances concurrent automatic assignments against committed project workload', testServiceFullTrx(async service => {
+    const alice = await service.login('alice');
+    const chelsea = await service.login('chelsea');
+    const chelseaId = (await chelsea.get('/v1/users/current').expect(200)).body.id;
+    await alice.post(`/v1/projects/1/assignments/manager/${chelseaId}`).expect(200);
+    const { candidates } = (await alice.get(`${base}/assignees`).expect(200)).body;
+    await Promise.all([411, 412, 413, 414].map(id => alice.post(base)
+      .send({ requestId: uuid(id), title: `Concurrent investigation ${id}`, autoAssign: true }).expect(201)));
+    const { managers, unassigned } = (await alice.get(`${base}/workload`).expect(200)).body;
+    const counts = candidates.map(candidate => managers.find(manager => manager.id === candidate.id)?.open ?? 0);
+    assert.equal(counts.reduce((total, count) => total + count, 0), 4);
+    assert.ok(Math.max(...counts) - Math.min(...counts) <= 1);
+    assert.equal(unassigned.open, 0);
   }));
   it('assigns an investigation to an eligible manager with a due date and auditable revisions', testService(async (service, container) => {
     const { alice } = await seed(service, container);
