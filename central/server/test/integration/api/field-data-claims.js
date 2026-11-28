@@ -31,6 +31,7 @@ const allocationMigration = require('../../../lib/model/migrations/20261013-01-a
 const scheduleMigration = require('../../../lib/model/migrations/20261011-04-add-backcheck-schedules');
 const mappingMigration = require('../../../lib/model/migrations/20261009-03-add-backcheck-field-mappings');
 const backcheckMigration = require('../../../lib/model/migrations/20260924-07-add-backcheck-requests');
+const geoFieldTasksMigration = require('../../../lib/model/migrations/20261128-01-geospatial-field-verification');
 const { testService, testServiceFullTrx } = require('../setup');
 const testData = require('../../data/xml');
 
@@ -146,6 +147,7 @@ describe('api: P0.2 claim versioning', () => {
       const db = knexConnect(config.get('test.database'));
       try {
         await db.transaction(async (trx) => {
+          await geoFieldTasksMigration.down(trx);
           await calendarMigration.down(trx);
           await allocationMigration.down(trx);
           await scheduleMigration.down(trx);
@@ -204,6 +206,7 @@ describe('api: P0.2 claim versioning', () => {
           await scheduleMigration.up(trx);
           await allocationMigration.up(trx);
           await calendarMigration.up(trx);
+          await geoFieldTasksMigration.up(trx);
         });
       } finally {
         await db.destroy();
