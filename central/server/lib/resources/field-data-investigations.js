@@ -122,6 +122,13 @@ const chooseAssignee = async (db, project, findingIds) => {
   return null;
 };
 
+const replaceNotification = (db, investigationId, recipientId) => (recipientId == null
+  ? db.query(sql`DELETE FROM field_data_investigation_notifications WHERE "investigationId" = ${investigationId}`)
+  : db.query(sql`INSERT INTO field_data_investigation_notifications ("investigationId", "recipientId")
+    VALUES (${investigationId}, ${recipientId})
+    ON CONFLICT ("investigationId") DO UPDATE SET id = excluded.id, "recipientId" = excluded."recipientId",
+      "createdAt" = excluded."createdAt", "readAt" = NULL`));
+
 const detail = async (container, auth, project, id) => {
   const investigation = await getInvestigation(container.db, project.id, id);
   const readable = await readableForms(container, auth, project.id);
@@ -201,6 +208,41 @@ module.exports = (service, endpoint) => {
     return { total, unassigned, unavailable, managers: managers.slice(0, 200), omittedManagers: Math.max(0, managers.length - 200) };
   }));
 
+  // Inbox results contain no title, findings, or assignee information. Opening
+  // the case uses the standard detail endpoint and its current access checks.
+  const withInbox = async (container, auth, params, query) => {
+    const project = await projectFor(container, auth, params);
+    const actor = auth.actor.orNull();
+    if (actor?.type !== 'user') throw Problem.user.notFound();
+    return container.transacting(async ({ db }) => {
+      await lockGrant(db, actor.id, project.acteeId, 'project.update');
+      return query(db, project.id, actor.id);
+    });
+  };
+
+  service.get(`${base}/notifications`, endpoint(async (container, { auth, params }, _, response) => {
+    const items = await withInbox(container, auth, params, (db, projectId, actorId) => db.any(sql`
+      SELECT n.id, n."investigationId", n."createdAt" FROM field_data_investigation_notifications n
+      JOIN field_data_investigations v ON v.id = n."investigationId"
+      WHERE v."projectId" = ${projectId} AND v.status = 'open' AND v."assignedTo" = ${actorId}
+        AND n."recipientId" = ${actorId} AND n."readAt" IS NULL
+      ORDER BY n."createdAt" DESC, n.id LIMIT 50`));
+    response.set('Cache-Control', 'private, no-store');
+    return { items };
+  }));
+
+  service.post(`${base}/notifications/:notificationId/read`, endpoint(async (container, { auth, params }, _, response) => {
+    if (!UUID_PATTERN.test(params.notificationId)) throw Problem.user.notFound();
+    await withInbox(container, auth, params, (db, projectId, actorId) => db.query(sql`
+      UPDATE field_data_investigation_notifications n SET "readAt" = COALESCE(n."readAt", clock_timestamp())
+      FROM field_data_investigations v
+      WHERE n.id = ${params.notificationId} AND v.id = n."investigationId"
+        AND v."projectId" = ${projectId} AND v.status = 'open'
+        AND v."assignedTo" = ${actorId} AND n."recipientId" = ${actorId}`));
+    response.set('Cache-Control', 'private, no-store');
+    return { ok: true };
+  }));
+
   service.post(base, endpoint(async (container, { auth, params, body }, _, response) => {
     const project = await projectFor(container, auth, params);
     if (body == null || typeof body !== 'object' || Object.keys(body).some((k) => !['requestId', 'title', 'findingIds', 'autoAssign'].includes(k)))
@@ -228,6 +270,7 @@ module.exports = (service, endpoint) => {
       if (findingIds.length > 0) await db.query(sql`INSERT INTO field_data_investigation_findings ("investigationId", "findingId", "addedBy")
         SELECT ${created.id}, unnest(${sql.array(findingIds, 'int4')}), ${actorId}`);
       await addEvent(db, created.id, actorId, 'opened', { findingIds });
+      if (selected) await replaceNotification(db, created.id, selected.id);
       await audit(db, actorId, project, 'field_data.investigation.open', { investigationId: created.id });
       if (autoAssign) {
         let reason = active ? 'no-eligible-manager' : 'project-archived';
@@ -343,6 +386,7 @@ module.exports = (service, endpoint) => {
       if (!active) throw invalid('assignedTo', 'choose an active project manager');
     }
     await db.query(sql`UPDATE field_data_investigations SET "assignedTo" = ${body.assignedTo}, "dueDate" = ${date}::date WHERE id = ${current.id}`);
+    if (current.assignedTo !== body.assignedTo) await replaceNotification(db, current.id, body.assignedTo);
     await addEvent(db, current.id, actorId, 'note', { note: `Assignment changed: ${selected?.displayName ?? 'Unassigned'}; due ${date ?? 'not set'}. Reason: ${reason}` });
     await audit(db, actorId, project, 'field_data.investigation.assignment', { investigationId: current.id, assignedTo: body.assignedTo, dueDate: date });
     return true;
@@ -369,6 +413,7 @@ module.exports = (service, endpoint) => {
     const conclusion = text(body.conclusion, 'conclusion', 4000);
     if (current.status !== 'open') throw Problem.user.investigationState({ status: current.status });
     await db.query(sql`UPDATE field_data_investigations SET status = 'closed', disposition = ${body.disposition} WHERE id = ${current.id}`);
+    await replaceNotification(db, current.id, null);
     await addEvent(db, current.id, actorId, 'closed', { note: conclusion, disposition: body.disposition });
     await audit(db, actorId, project, 'field_data.investigation.close', { investigationId: current.id, disposition: body.disposition });
     return true;

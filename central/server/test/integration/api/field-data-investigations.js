@@ -61,6 +61,54 @@ describe('api: investigation records (F6)', () => {
     for (const query of [{ overdue: 'yes' }, { assignee: '0' }, { assignee: '9999999999' }]) await alice.get(base).query(query).expect(400);
     const chelsea = await service.login('chelsea'); await chelsea.get(base).query({ overdue: 'true' }).expect(403);
   }));
+  it('isolates assignment notifications, deduplicates retries and clears obsolete alerts', testService(async service => {
+    const alice = await service.login('alice');
+    const chelsea = await service.login('chelsea');
+    const aliceId = (await alice.get('/v1/users/current').expect(200)).body.id;
+    const chelseaId = (await chelsea.get('/v1/users/current').expect(200)).body.id;
+    const inbox = `${base}/notifications`;
+    const items = async client => (await client.get(inbox).expect(200)).body.items;
+    await chelsea.get(inbox).expect(403);
+    await alice.post(`/v1/projects/1/assignments/manager/${chelseaId}`).expect(200);
+
+    const creation = { requestId: uuid(501), title: 'Confidential test case', autoAssign: true };
+    const created = await alice.post(base).send(creation).expect(201);
+    assert.equal(created.body.assignedTo, aliceId);
+    const recipient = alice;
+    const other = chelsea;
+    const [initial] = await items(recipient);
+    assert.deepEqual(Object.keys(initial).sort(), ['createdAt', 'id', 'investigationId']);
+    assert.equal(initial.investigationId, created.body.id);
+    assert.deepEqual(await items(other), []);
+    await other.post(`${inbox}/${initial.id}/read`).expect(200);
+    await alice.post(base).send(creation).expect(201);
+    assert.deepEqual(await items(recipient), [initial]);
+    await recipient.post(`${inbox}/${initial.id}/read`).expect(200);
+    await recipient.post(`${inbox}/${initial.id}/read`).expect(200);
+    assert.deepEqual(await items(recipient), []);
+
+    const path = `${base}/${created.body.id}`;
+    const assign = (revision, assignedTo) => alice.post(`${path}/assignment`).set('If-Match', `"investigation-${revision}"`)
+      .send({ assignedTo, dueDate: null, reason: 'Review the evidence' }).expect(200);
+    await assign(1, chelseaId);
+    await assign(2, aliceId);
+    await assign(3, chelseaId);
+    const [replacement] = await items(chelsea);
+    assert.notEqual(replacement.id, initial.id);
+    await assign(4, chelseaId);
+    await chelsea.post(`${inbox}/${initial.id}/read`).expect(200);
+    assert.deepEqual(await items(chelsea), [replacement]);
+    await alice.delete(`/v1/projects/1/assignments/manager/${chelseaId}`).expect(200);
+    await chelsea.get(inbox).expect(403);
+    await chelsea.get(path).expect(403);
+    await chelsea.post(`${inbox}/${replacement.id}/read`).expect(403);
+    await assign(5, aliceId);
+    const [final] = await items(alice);
+    assert.equal(final.investigationId, created.body.id);
+    await alice.post(`${path}/close`).set('If-Match', '"investigation-6"')
+      .send({ disposition: 'data-error', conclusion: 'Resolved after review' }).expect(200);
+    assert.deepEqual(await items(alice), []);
+  }));
   it('opts into workload-based assignment once and retains the manual override', testService(async (service, container) => {
     const { alice, f } = await seed(service, container);
     const chelsea = await service.login('chelsea');

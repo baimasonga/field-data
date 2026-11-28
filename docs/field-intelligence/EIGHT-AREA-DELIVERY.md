@@ -76,7 +76,7 @@ also exist. Those features must not be re-labelled as full completion of this pr
   investigation counts by eligible manager, including separate unassigned and
   unavailable-assignee totals. See [F15](F15-investigation-workload.md).
   Managers can also opt into workload-based assignment when opening a case.
-  Notifications remain pending.
+  Recipients receive in-app alerts for new assignments. Due-date reminders remain pending.
 
 - Investigation work queue (F14): server-side status, assignee and overdue
   filters help managers find work before the 200-record list limit. Overdue is
@@ -86,8 +86,8 @@ also exist. Those features must not be re-labelled as full completion of this pr
 - Investigation assignment and due dates (F13): managers can assign an open
   investigation to an eligible manager, set a calendar due date, and record a
   reason under the existing revision and history controls. Revoked access is
-  shown as unavailable. See [F13](F13-investigation-assignment.md). Notifications
-  and investigation attachments remain pending.
+  shown as unavailable. See [F13](F13-investigation-assignment.md). Investigation
+  attachments remain pending.
 
 - Asset identity, source-linked temporal observations and age-based freshness:
   implemented, validated and merged in PR #52 (first bounded knowledge slice).

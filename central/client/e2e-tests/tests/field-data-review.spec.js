@@ -176,6 +176,13 @@ const setup = async (page, { comparisonUnavailable = false, failComparison = fal
       const id = path.split('/')[5]; const inv = state.investigations.find(v => v.id === id);
       return respond({ revision: inv?.revision ?? 1, status: inv?.status ?? 'open', canLink: inv?.status !== 'closed', canRemove: inv?.status !== 'closed', eventCount: 0, items: [], history: [], hiddenLinks: 0, hiddenEvents: 0, nextBefore: null });
     }
+    if (path === '/v1/projects/7/investigations/notifications') return respond({ items: state.investigationNotifications ?? [] });
+    const notificationRead = /^\/v1\/projects\/7\/investigations\/notifications\/([^/]+)\/read$/.exec(path);
+    if (notificationRead) {
+      state.investigationNotificationReads = [...(state.investigationNotificationReads ?? []), notificationRead[1]];
+      state.investigationNotifications = state.investigationNotifications.filter(item => item.id !== notificationRead[1]);
+      return respond({ ok: true });
+    }
     // F6 investigations, with revisions as the server keeps them.
     if (path === '/v1/projects/7/investigations/workload') {
       const open = state.investigations.filter(v => v.status === 'open');
@@ -1625,6 +1632,22 @@ test('a manager opens an investigation from a collector group, notes, closes and
   await expect(ended.locator('.outcomes-tables')).toHaveCount(0);
   await page.setViewportSize({ width: 360, height: 800 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= 360)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('opening an assignment notification loads the case and clears the unread alert', async ({ page }) => {
+  const { state, errors } = await setup(page, { manageProject: true });
+  const notifications = page.getByRole('region', { name: 'Assignment notifications' });
+  await expect(notifications).toContainText('No unread assignments.');
+  const id = 'inv-notification';
+  state.investigations.push({ id, title: 'Review a field finding', status: 'open', revision: 1, findings: [], events: [],
+    assignedTo: 1, assigneeName: 'Test reviewer', assigneeAvailable: true });
+  state.investigationNotifications = [{ id: 'alert-1', investigationId: id, createdAt: '2026-11-28T14:00:00Z' }];
+  await notifications.getByRole('button', { name: 'Refresh notifications' }).click();
+  await notifications.getByRole('button', { name: 'Open assigned investigation' }).click();
+  await expect(page.getByRole('article', { name: 'Review a field finding' })).toBeVisible();
+  await expect(notifications).toContainText('No unread assignments.');
+  expect(state.investigationNotificationReads).toEqual(['alert-1']);
   expect(errors).toEqual([]);
 });
 
