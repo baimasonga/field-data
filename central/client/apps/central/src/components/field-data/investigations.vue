@@ -13,6 +13,19 @@ Contract: docs/field-intelligence/F6-investigations.md -->
     </p>
     <p v-if="error" role="alert" class="investigations-error">{{ error }}</p>
 
+    <section class="investigation-notifications" aria-label="Assignment notifications">
+      <h3>Assignment notifications</h3>
+      <button type="button" class="btn btn-default" :disabled="notificationBusy" @click="loadNotifications">Refresh notifications</button>
+      <p v-if="notificationError" role="alert">{{ notificationError }}</p>
+      <p v-else-if="notifications?.length === 0" role="status">No unread assignments.</p>
+      <ul v-if="notifications?.length">
+        <li v-for="item in notifications" :key="item.id">
+          <button type="button" class="btn btn-link" :disabled="notificationBusy" @click="openNotification(item)">Open assigned investigation</button>
+          <record-date-time :iso="item.createdAt"/>
+        </li>
+      </ul>
+    </section>
+
     <form v-if="draft != null" class="investigations-new" @submit.prevent="create">
       <h3>New investigation</h3>
       <label>Title
@@ -176,6 +189,7 @@ import { computed, ref, watch } from 'vue';
 
 import Spinner from '../spinner.vue';
 import FieldDataInvestigationCases from './investigation-cases.vue';
+import RecordDateTime from '../date-time.vue';
 import useRequest from '../../composables/request';
 
 defineOptions({ name: 'FieldDataInvestigations' });
@@ -197,6 +211,10 @@ const list = ref(null); const current = ref(null); const draft = ref(null); cons
 const note = ref(''); const disposition = ref('benign-pattern'); const conclusion = ref(''); const reason = ref('');
 const assignees = ref(null); const assignedTo = ref(''); const dueDate = ref(''); const assignmentReason = ref('');
 const workload = ref(null);
+const notifications = ref(null);
+const notificationError = ref('');
+const notificationBusy = ref(false);
+let notificationGeneration = 0;
 const statusFilter = ref(''); const assigneeFilter = ref(''); const overdueFilter = ref(false);
 const hasFilters = computed(() => Boolean(statusFilter.value || assigneeFilter.value || overdueFilter.value));
 let listGeneration = 0;
@@ -225,9 +243,30 @@ const loadList = () => {
     .then(({ data }) => { if (generation !== listGeneration) return; if (!Array.isArray(data)) throw new Error('Unexpected response'); list.value = data; })
     .catch(() => { if (generation === listGeneration) error.value = 'Investigations could not be loaded. Try again.'; });
 };
+const loadNotifications = async () => {
+  notificationGeneration += 1;
+  const generation = notificationGeneration;
+  notificationBusy.value = true;
+  notificationError.value = '';
+  try {
+    const { data } = await request({ method: 'GET', url: `${base()}/notifications`, alert: false });
+    if (generation === notificationGeneration) {
+      if (!Array.isArray(data?.items)) throw new Error('Unexpected response');
+      notifications.value = data.items;
+    }
+  } catch {
+    if (generation === notificationGeneration) {
+      notifications.value = null;
+      notificationError.value = 'Assignment notifications could not be loaded. Try refreshing.';
+    }
+  } finally {
+    if (generation === notificationGeneration) notificationBusy.value = false;
+  }
+};
 const load = () => Promise.all([
   loadList(),
   loadOutcomes(),
+  loadNotifications(),
   request({ method: 'GET', url: `${base()}/workload`, alert: false })
     .then(({ data }) => { workload.value = data; })
     .catch(() => { workload.value = null; error.value = 'Investigation workload could not be loaded. Try again.'; }),
@@ -247,8 +286,22 @@ const outcomeTables = computed(() => [
   }
 ]);
 const open = (id) => request({ method: 'GET', url: `${base()}/${id}`, alert: false })
-  .then(({ data }) => { current.value = data; assignedTo.value = data.assigneeAvailable === false ? '' : String(data.assignedTo ?? ''); dueDate.value = data.dueDate ?? ''; assignmentReason.value = ''; })
+  .then(({ data }) => { current.value = data; assignedTo.value = data.assigneeAvailable === false ? '' : String(data.assignedTo ?? ''); dueDate.value = data.dueDate ?? ''; assignmentReason.value = ''; return true; })
   .catch(() => { error.value = 'The investigation could not be loaded. Try again.'; });
+const openNotification = async item => {
+  if (notificationBusy.value) return;
+  notificationBusy.value = true;
+  notificationError.value = '';
+  const opened = await open(item.investigationId);
+  try {
+    if (opened) await request({ method: 'POST', url: `${base()}/notifications/${item.id}/read`, alert: false });
+    await loadNotifications();
+  } catch {
+    notificationError.value = 'The notification could not be marked as read. Try again.';
+  } finally {
+    notificationBusy.value = false;
+  }
+};
 load();
 
 watch(() => props.prefill, (prefill) => {
