@@ -846,3 +846,11 @@ reviewed earlier paths before applying value mappings. The versioned manifest
 and ETag describe the changed behavior. See
 [S7-native-csv-moved-questions.md](S7-native-csv-moved-questions.md).
 OData overlays and repeat-path moves remain outside this export.
+
+### G5 field verification and uncertainty coverage
+
+Reviewers can dispatch approved Sentinel-2 candidates to independent collectors,
+link and review a field response, and inspect usable imagery and uncertainty by
+pixel or by coarse form-level cells. See [G5 field verification and coverage](G5-geospatial-field-verification.md).
+Field calibration against geographically and temporally held-out labelled observations
+remains an acceptance activity.

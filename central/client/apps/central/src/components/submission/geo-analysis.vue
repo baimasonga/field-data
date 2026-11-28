@@ -43,6 +43,7 @@
               </template>
               <p v-if="item.result.status === 'analysed'">Clear paired coverage: {{ percent(item.result.pairedCoverage) }}. Changed-pixel fraction: {{ percent(item.result.changedPixelFraction) }}. Mean NDVI delta: {{ item.result.meanNdviDelta }}.</p>
               <p v-if="item.result.status === 'analysed' && !item.result.candidates.length">No candidate exceeded this method's thresholds. This is not proof of no real-world change.</p>
+              <geo-coverage-map v-if="hasPixelGrid(item.result)" :result="item.result" :location="item.source.location"/>
               <p v-if="item.result.omittedCandidates">{{ item.result.omittedCandidates }} smaller candidates omitted from the bounded list.</p>
               <div v-for="candidate in item.result.candidates || []" :key="candidate.id" class="change-candidate">
                 <h4>Candidate {{ candidate.id }} · {{ candidate.kind }}</h4>
@@ -57,6 +58,7 @@
                   <button type="submit" class="btn btn-default" :disabled="busy || !!pending || (!!reviewPending && (reviewPending.analysisId !== item.id || reviewPending.body.candidateId !== candidate.id))">{{ reviewPending ? 'Retry same candidate review' : 'Save candidate review' }}</button>
                 </form>
               </div>
+              <geo-field-tasks v-if="item.result.status === 'analysed'" :key="`${item.id}:${item.revision}`" :path="`${base()}/${item.id}/field-tasks`" :item="item" :project-id="projectId"/>
               <details v-if="item.reviews.length"><summary>Candidate review history ({{ item.reviews.length }})</summary><ol><li v-for="entry in item.reviews" :key="entry.id">Candidate {{ entry.candidateId }} · {{ entry.action }} · {{ entry.actorName }} · {{ entry.reviewedAt }} · {{ entry.reason }}</li></ol></details>
             </template>
           </li>
@@ -67,6 +69,8 @@
 </template>
 <script setup>
 import { onBeforeUnmount, reactive, ref, watch } from 'vue';
+import GeoCoverageMap from './geo-coverage-map.vue';
+import GeoFieldTasks from './geo-field-tasks.vue';
 import useRequest from '../../composables/request';
 import { apiPaths } from '../../util/request';
 
@@ -75,6 +79,8 @@ const { request } = useRequest(); const data = ref(null); const busy = ref(false
 const mode = ref('footprint'); const beforeId = ref(''); const afterId = ref(''); const pending = ref(null); const reviewPending = ref(null); const decisions = reactive({}); let generation = 0;
 const base = () => `${apiPaths.submission(props.projectId, props.xmlFormId, props.instanceId)}/geo-assessments/analyses`;
 const percent = value => (Number.isFinite(value) ? `${Math.round(value * 1000) / 10}%` : 'unknown');
+const hasPixelGrid = result => result.grid?.width === 32 && result.grid?.height === 32 &&
+  ['before', 'after'].every(side => ['red', 'nir'].every(band => result[side]?.pixels?.[band]?.length === 1024));
 const latest = (item, id) => item.reviews.find(entry => entry.candidateId === id);
 const decision = (id, candidate) => { const key = `${id}:${candidate}`; if (!decisions[key]) decisions[key] = { action: 'unclear', reason: '', inspected: false }; return decisions[key]; };
 const valid = answer => answer && typeof answer.canRun === 'boolean' && Array.isArray(answer.items) && answer.items.length <= 20 &&
