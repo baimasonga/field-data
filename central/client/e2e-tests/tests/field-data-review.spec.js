@@ -202,6 +202,10 @@ const setup = async (page, { comparisonUnavailable = false, failComparison = fal
         const v = { id: `inv-${state.investigations.length + 1}`, title: data.title, status: 'open', disposition: null, revision: 1, openedByName: 'Test reviewer',
           findings: data.findingIds.map((f) => ({ id: f, rule: 'near-duplicate', title: `Finding ${f}`, outcome: 'inconclusive', xmlFormId: 'health', instanceId: `uuid:${f}`, relatedInstanceId: null })),
           hiddenFindings: 0, events: [event('opened', { findingIds: data.findingIds })] };
+        if (data.autoAssign) {
+          Object.assign(v, { assignedTo: 1, assigneeName: 'Test reviewer', assigneeAvailable: true });
+          v.events.push(event('note', { note: 'Automatically assigned to Test reviewer.' }));
+        }
         state.investigations.unshift(v);
         return route.fulfill({ status: 201, json: v });
       }
@@ -1551,19 +1555,23 @@ test('a manager opens an investigation from a collector group, notes, closes and
   // Prefilled from the group; a failed attempt is retried with the same request ID.
   await expect(section.getByLabel('Title')).toHaveValue('Collectors Bockarie, Aminata');
   await expect(section.locator('.investigations-new')).toContainText('2 findings to include.');
+  const autoAssign = section.getByRole('checkbox', { name: /Automatically assign/ });
+  await expect(autoAssign).not.toBeChecked();
+  await autoAssign.check();
   state.investigationFailures = 1;
   await section.getByRole('button', { name: 'Open investigation' }).click();
   await expect(section.getByRole('alert')).toHaveText('The investigation could not be saved. Try again.');
   await section.getByRole('button', { name: 'Open investigation' }).click();
   await expect(section.locator('.investigations-new')).toHaveCount(0);
   const [first, second] = state.investigationWrites;
-  expect(second.data).toEqual({ requestId: first.data.requestId, title: 'Collectors Bockarie, Aminata', findingIds: [11, 12] });
+  expect(second.data).toEqual({ requestId: first.data.requestId, title: 'Collectors Bockarie, Aminata', findingIds: [11, 12], autoAssign: true });
   const record = section.getByRole('article', { name: 'Collectors Bockarie, Aminata' });
   await expect(record.locator('.investigation-status')).toHaveText('Open · opened by Test reviewer');
   await expect(record.getByRole('link', { name: 'uuid:11' })).toHaveAttribute('href', '/projects/7/forms/health/submissions/uuid%3A11');
   await expect(section.locator('.investigations-list li')).toContainText('Open · 2 findings');
 
-  await record.getByLabel('Assigned manager').selectOption('1');
+  await expect(record.getByLabel('Assigned manager')).toHaveValue('1');
+  await expect(record).toContainText('Automatically assigned to Test reviewer.');
   await record.getByLabel('Due date').fill('2027-01-30');
   await record.getByLabel('Reason for assignment change').fill('Review the evidence');
   await record.getByRole('button', { name: 'Save assignment' }).click();
@@ -1583,7 +1591,7 @@ test('a manager opens an investigation from a collector group, notes, closes and
 
   await record.getByLabel('Note').fill('Both work the same villages.');
   await record.getByRole('button', { name: 'Add note' }).click();
-  await expect(record.locator('.investigation-history li')).toHaveCount(3);
+  await expect(record.locator('.investigation-history li')).toHaveCount(4);
   expect(state.investigationWrites.at(-1).ifMatch).toBe(null);
 
   // A stale revision reloads the record; the retry then closes it.

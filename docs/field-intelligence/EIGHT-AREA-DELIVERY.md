@@ -75,19 +75,19 @@ also exist. Those features must not be re-labelled as full completion of this pr
 - Investigation workload (F15): managers see project-wide open and overdue
   investigation counts by eligible manager, including separate unassigned and
   unavailable-assignee totals. See [F15](F15-investigation-workload.md).
-  Automatic assignment and notifications remain pending.
+  Managers can also opt into workload-based assignment when opening a case.
+  Notifications remain pending.
 
 - Investigation work queue (F14): server-side status, assignee and overdue
   filters help managers find work before the 200-record list limit. Overdue is
   based on open records and the UTC calendar date. See
-  [F14](F14-investigation-work-queue.md). Automatic assignment and notifications
-  remain pending.
+  [F14](F14-investigation-work-queue.md).
 
 - Investigation assignment and due dates (F13): managers can assign an open
   investigation to an eligible manager, set a calendar due date, and record a
   reason under the existing revision and history controls. Revoked access is
-  shown as unavailable. See [F13](F13-investigation-assignment.md). Automatic
-  assignment, notifications and investigation attachments remain pending.
+  shown as unavailable. See [F13](F13-investigation-assignment.md). Notifications
+  and investigation attachments remain pending.
 
 - Asset identity, source-linked temporal observations and age-based freshness:
   implemented, validated and merged in PR #52 (first bounded knowledge slice).
