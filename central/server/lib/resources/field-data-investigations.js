@@ -171,6 +171,7 @@ const detail = async (container, auth, project, id) => {
 
 module.exports = (service, endpoint) => {
   const base = '/projects/:projectId/investigations';
+  require('./field-data-investigation-attachment-review')(service, endpoint, { base, projectFor, audit });
   require('./field-data-investigation-attachments')(service, endpoint, { base, projectFor, getInvestigation, addEvent, audit });
   const respond = (response, revision) => {
     response.set('Cache-Control', 'private, no-store');

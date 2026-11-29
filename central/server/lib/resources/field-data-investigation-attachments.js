@@ -63,8 +63,10 @@ module.exports = (service, endpoint, { base, projectFor, getInvestigation, addEv
   service.get(root, endpoint(async (c, { auth, params }, _, response) => {
     const project = await scope(c, auth, params);
     const items = await inCase(c, auth, project, params, false, (db, current) => db.any(sql`
-      SELECT attachment.id, attachment.name, attachment.size, attachment.sha256, attachment."addedAt", a."displayName" AS "addedByName"
+      SELECT attachment.id, attachment.name, attachment.size, attachment.sha256, attachment."addedAt", a."displayName" AS "addedByName",
+        COALESCE(attachment."addedAt" <= CURRENT_TIMESTAMP - policy.days * interval '24 hours', FALSE) AS "reviewDue"
       FROM field_data_investigation_attachments attachment LEFT JOIN actors a ON a.id = attachment."addedBy" AND a."deletedAt" IS NULL
+      LEFT JOIN field_data_investigation_attachment_review policy ON policy."projectId" = ${project.id}
       WHERE attachment."investigationId" = ${current.id} AND attachment."removedAt" IS NULL
       ORDER BY attachment."addedAt" DESC, attachment.id`));
     noStore(response);

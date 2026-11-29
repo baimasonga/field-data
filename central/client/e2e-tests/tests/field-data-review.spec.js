@@ -183,6 +183,14 @@ const setup = async (page, { comparisonUnavailable = false, failComparison = fal
       state.investigationNotifications = state.investigationNotifications.filter(item => item.id !== notificationRead[1]);
       return respond({ ok: true });
     }
+    if (path === '/v1/projects/7/investigations/attachment-review') {
+      if (req.method() === 'PUT') {
+        state.attachmentReviewWrite = req.postDataJSON();
+        state.attachmentReviewDays = state.attachmentReviewWrite.days;
+      }
+      const days = state.attachmentReviewDays ?? null;
+      return respond({ days, items: days == null ? [] : (state.attachmentReviewItems ?? []), truncated: false });
+    }
     const attachmentsPath = /^\/v1\/projects\/7\/investigations\/([^/]+)\/attachments(?:\/([^/]+))?$/.exec(path);
     if (attachmentsPath) {
       const [, investigationId, id] = attachmentsPath;
@@ -1671,6 +1679,27 @@ test('opening an assignment notification loads the case and clears the unread al
   await notifications.getByRole('button', { name: 'Open overdue investigation (due 2026-11-27)' }).click();
   await expect(notifications).toContainText('No unread investigation notifications.');
   expect(state.investigationNotificationReads).toEqual(['alert-1', 'alert-2']);
+  expect(errors).toEqual([]);
+});
+
+test('a project manager sets a retention review period and opens a case with due files', async ({ page }) => {
+  const { state, errors } = await setup(page, { manageProject: true });
+  const id = 'retention-case';
+  const title = 'Review retained evidence';
+  state.investigations.push({ id, title, status: 'closed', revision: 1, findings: [], events: [], assignedTo: null });
+  state.attachmentReviewItems = [{ id, title, status: 'closed', dueFiles: 1 }];
+  state.investigationAttachments = [{ id: 'retained-file', investigationId: id, name: 'evidence.pdf', size: 32, reviewDue: true }];
+  await page.getByText('Attachment retention review', { exact: true }).click();
+  await expect(page.getByText('Retention review is off.')).toBeVisible();
+  await page.getByLabel('Review period in days').fill('30');
+  await page.getByLabel('Reason for changing the review period').fill('Review case files monthly');
+  await page.getByRole('button', { name: 'Save review period' }).click();
+  const queue = page.locator('.attachment-review');
+  await queue.getByRole('button', { name: title }).click();
+  expect(state.attachmentReviewWrite).toEqual({ days: 30, expectedDays: null, reason: 'Review case files monthly' });
+  const attachments = page.getByRole('region', { name: 'Investigation attachments' });
+  await attachments.getByRole('button', { name: 'Load attachments' }).click();
+  await expect(attachments).toContainText('Due for retention review');
   expect(errors).toEqual([]);
 });
 
