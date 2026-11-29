@@ -64,7 +64,7 @@ submissions), history, a note box, and close or reopen. Each collector group
 ## Not in this slice
 
 Assignment and due dates are covered by [F13](F13-investigation-assignment.md).
-Attachments and retention rules remain pending.
+Configurable retention rules remain pending.
 Metrics over dispositions were added by F7. Case linking and inspection of
 related readable backchecks are covered by
 [F8-investigation-case-links.md](F8-investigation-case-links.md).
@@ -78,3 +78,20 @@ related readable backchecks are covered by
   viewers and App Users refused; migration and rollback.
 - Browser: list, open from a collector group, add a note, close and reopen,
   failure handling.
+
+## Evidence attachments
+
+In Review → Investigations, managers can load and download files for the
+selected case. Open cases accept uploads and removals. Closed cases retain
+download access. Each case supports up to ten active files of 5 MiB each.
+
+Every request checks current project-management access. The API lists the
+name, size, SHA-256 hash, uploader and upload time. Downloads use an attachment
+response and an octet-stream content type. The server does not render uploads.
+
+Upload bytes with `PUT /:id/attachments/:attachmentId` and send the
+percent-encoded filename in `X-Attachment-Name`. An exact retry with the same
+UUID by the uploader returns the existing result, even after removal.
+`GET /:id/attachments` lists active files. Use `GET` or `DELETE` on the file
+URL to download or remove it. Removal clears the stored bytes and retains the
+metadata and audit trail. Additions and removals appear in case history.

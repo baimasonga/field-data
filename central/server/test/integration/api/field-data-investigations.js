@@ -61,6 +61,60 @@ describe('api: investigation records (F6)', () => {
     for (const query of [{ overdue: 'yes' }, { assignee: '0' }, { assignee: '9999999999' }]) await alice.get(base).query(query).expect(400);
     const chelsea = await service.login('chelsea'); await chelsea.get(base).query({ overdue: 'true' }).expect(403);
   }));
+  it('scopes attachment bytes and audit history to a case, with safe upload and removal retries', testService(async (service, container) => {
+    const alice = await service.login('alice');
+    const chelsea = await service.login('chelsea');
+    const chelseaId = (await chelsea.get('/v1/users/current').expect(200)).body.id;
+    const create = async id => (await alice.post(base).send({ requestId: uuid(id), title: `Evidence case ${id}` }).expect(201)).body;
+    const record = await create(601);
+    const other = await create(602);
+    const casePath = `${base}/${record.id}`;
+    const root = `${casePath}/attachments`;
+    const path = `${root}/${uuid(603)}`;
+    const name = 'Field résumé.pdf';
+    const bytes = Buffer.from([37, 80, 68, 70, 0, 255, 19]);
+    const put = (client, url, body = bytes, filename = name) => client.put(url).set('Content-Type', 'application/octet-stream')
+      .set('X-Attachment-Name', encodeURIComponent(filename)).send(body);
+    await put(chelsea, path).expect(403);
+    await put(alice, path, bytes, '../private.pdf').expect(400);
+    await put(alice, path, Buffer.alloc(5 * 1024 * 1024 + 1)).expect(400);
+    await put(alice, path).expect(201);
+    assert.equal((await put(alice, path).expect(200)).body.replayed, true);
+    await put(alice, path, Buffer.from('changed upload')).expect(400);
+    const list = await alice.get(root).expect(200);
+    assert.equal(list.headers['cache-control'], 'private, no-store');
+    assert.equal(list.body.items.length, 1);
+    assert.equal(list.body.items[0].name, name);
+    assert.equal(list.body.items[0].addedByName, 'Alice');
+    assert.equal(list.body.items[0].size, bytes.length);
+    assert.equal(Object.hasOwn(list.body.items[0], 'content'), false);
+    await alice.get(`${base}/${other.id}/attachments/${uuid(603)}`).expect(404);
+    await chelsea.get(path).expect(403);
+    await alice.post(`/v1/projects/1/assignments/manager/${chelseaId}`).expect(200);
+    const download = await chelsea.get(path).expect(200);
+    assert.deepEqual(download.body, bytes);
+    assert.match(download.headers['content-disposition'], /^attachment;.*filename\*=UTF-8''Field%20r%C3%A9sum%C3%A9\.pdf$/);
+    assert.equal(download.headers['x-content-type-options'], 'nosniff');
+    assert.equal(download.headers['cache-control'], 'private, no-store');
+    await alice.delete(`/v1/projects/1/assignments/manager/${chelseaId}`).expect(200);
+    await chelsea.get(path).expect(403);
+    await alice.post(`${casePath}/close`).set('If-Match', '"investigation-1"')
+      .send({ disposition: 'data-error', conclusion: 'Reviewed the evidence' }).expect(200);
+    await alice.get(path).expect(200);
+    await alice.delete(path).expect(409);
+    await put(alice, `${root}/${uuid(604)}`).expect(409);
+    await alice.post(`${casePath}/reopen`).set('If-Match', '"investigation-2"').send({ reason: 'Remove duplicate evidence' }).expect(200);
+    await alice.delete(path).expect(200);
+    await alice.delete(path).expect(200);
+    assert.equal((await put(alice, path).expect(200)).body.removed, true);
+    await alice.get(path).expect(404);
+    assert.deepEqual((await alice.get(root).expect(200)).body.items, []);
+    const { body: detail } = await alice.get(casePath).expect(200);
+    assert.deepEqual(detail.events.filter(event => event.note?.startsWith('Attachment ')).map(event => event.note),
+      [`Attachment added: ${name} (${bytes.length} bytes).`, `Attachment removed: ${name} (${bytes.length} bytes).`]);
+    assert.equal(await container.oneFirst(sql`SELECT count(*)::integer FROM audits WHERE action LIKE 'field_data.investigation.attachment.%'`), 2);
+    assert.equal(await container.oneFirst(sql`SELECT content IS NULL FROM field_data_investigation_attachments WHERE id = ${uuid(603)}`), true);
+  }));
   it('isolates assignment notifications, deduplicates retries and clears obsolete alerts', testService(async service => {
     const alice = await service.login('alice');
     const chelsea = await service.login('chelsea');

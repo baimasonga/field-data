@@ -146,6 +146,8 @@ Contract: docs/field-intelligence/F6-investigations.md -->
       </ul>
       <p v-if="current.hiddenFindings > 0" class="investigation-hidden">{{ current.hiddenFindings }} more on Forms you may not read.</p>
 
+      <field-data-investigation-attachments :key="current.id" :project-id="projectId" :investigation-id="current.id"
+        :open="current.status === 'open'" @changed="refreshCaseLinks"/>
       <field-data-investigation-cases :project-id="projectId" :investigation-id="current.id" :revision="current.revision" @changed="refreshCaseLinks"/>
 
       <h4>History</h4>
@@ -190,6 +192,7 @@ Contract: docs/field-intelligence/F6-investigations.md -->
 import { computed, ref, watch } from 'vue';
 
 import Spinner from '../spinner.vue';
+import FieldDataInvestigationAttachments from './investigation-attachments.vue';
 import FieldDataInvestigationCases from './investigation-cases.vue';
 import RecordDateTime from '../date-time.vue';
 import useRequest from '../../composables/request';
