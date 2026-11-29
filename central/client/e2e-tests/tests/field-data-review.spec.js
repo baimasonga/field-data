@@ -183,6 +183,25 @@ const setup = async (page, { comparisonUnavailable = false, failComparison = fal
       state.investigationNotifications = state.investigationNotifications.filter(item => item.id !== notificationRead[1]);
       return respond({ ok: true });
     }
+    const attachmentsPath = /^\/v1\/projects\/7\/investigations\/([^/]+)\/attachments(?:\/([^/]+))?$/.exec(path);
+    if (attachmentsPath) {
+      const [, investigationId, id] = attachmentsPath;
+      const attachments = state.investigationAttachments ?? [];
+      if (id == null) return respond({ items: attachments.filter(item => item.investigationId === investigationId), maxBytes: 5242880, maxFiles: 10 });
+      if (req.method() === 'PUT') {
+        const name = decodeURIComponent(req.headers()['x-attachment-name']);
+        const contents = req.postDataBuffer();
+        state.investigationAttachmentBytes = contents;
+        state.investigationAttachments = [...attachments, { id, investigationId, name, size: contents.length,
+          addedByName: 'Test reviewer', addedAt: '2026-11-29T01:00:00Z' }];
+        return route.fulfill({ status: 201, json: { replayed: false, removed: false } });
+      }
+      if (req.method() === 'DELETE') {
+        state.investigationAttachments = attachments.filter(item => item.id !== id);
+        return respond({ removed: true });
+      }
+      return route.fulfill({ contentType: 'application/octet-stream', body: state.investigationAttachmentBytes });
+    }
     // F6 investigations, with revisions as the server keeps them.
     if (path === '/v1/projects/7/investigations/workload') {
       const open = state.investigations.filter(v => v.status === 'open');
@@ -1652,6 +1671,30 @@ test('opening an assignment notification loads the case and clears the unread al
   await notifications.getByRole('button', { name: 'Open overdue investigation (due 2026-11-27)' }).click();
   await expect(notifications).toContainText('No unread investigation notifications.');
   expect(state.investigationNotificationReads).toEqual(['alert-1', 'alert-2']);
+  expect(errors).toEqual([]);
+});
+
+test('investigation attachments can be added, downloaded and removed from the case', async ({ page }) => {
+  const { state, errors } = await setup(page, { manageProject: true });
+  state.investigations.push({ id: 'attachment-case', title: 'Review field evidence', status: 'open', revision: 1,
+    findings: [], events: [], assignedTo: null });
+  await page.reload();
+  await page.getByRole('button', { name: 'Review field evidence' }).click();
+  const attachments = page.getByRole('region', { name: 'Investigation attachments' });
+  await attachments.getByRole('button', { name: 'Load attachments' }).click();
+  await expect(attachments).toContainText('No files attached.');
+  await attachments.getByLabel('Evidence file').setInputFiles({
+    name: 'visit.pdf', mimeType: 'application/pdf', buffer: Buffer.from('Field visit record')
+  });
+  await attachments.getByRole('button', { name: 'Attach file' }).click();
+  await expect(attachments).toContainText('Test reviewer');
+  expect(state.investigationAttachmentBytes.toString()).toBe('Field visit record');
+  const [download] = await Promise.all([page.waitForEvent('download'), attachments.getByRole('button', { name: 'Download visit.pdf' }).click()]);
+  expect(download.suggestedFilename()).toBe('visit.pdf');
+  await attachments.getByRole('button', { name: 'Remove visit.pdf' }).click();
+  await attachments.getByRole('button', { name: 'Confirm removal' }).click();
+  await expect(attachments).toContainText('Attachment removed.');
+  await expect(attachments).toContainText('No files attached.');
   expect(errors).toEqual([]);
 });
 

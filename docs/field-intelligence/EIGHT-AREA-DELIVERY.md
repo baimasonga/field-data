@@ -86,8 +86,9 @@ also exist. Those features must not be re-labelled as full completion of this pr
 - Investigation assignment and due dates (F13): managers can assign an open
   investigation to an eligible manager, set a calendar due date, and record a
   reason under the existing revision and history controls. Revoked access is
-  shown as unavailable. See [F13](F13-investigation-assignment.md). Investigation
-  attachments remain pending.
+  shown as unavailable. See [F13](F13-investigation-assignment.md). Managers
+  can also attach and download audited evidence files from an investigation.
+  See [F6](F6-investigations.md).
 
 - Asset identity, source-linked temporal observations and age-based freshness:
   implemented, validated and merged in PR #52 (first bounded knowledge slice).
