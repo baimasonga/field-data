@@ -1,5 +1,6 @@
 // Copyright 2026 Field Data Developers. Licensed under the Apache License, Version 2.0.
 const { sql } = require('slonik');
+const { isDue } = require('../util/investigation-attachment-review');
 const { lockGrant } = require('../util/knowledge-data');
 const Problem = require('../util/problem');
 
@@ -27,7 +28,7 @@ module.exports = (service, endpoint, { base, projectFor, audit }) => {
         FROM field_data_investigation_attachments attachment
         JOIN field_data_investigations v ON v.id = attachment."investigationId"
         WHERE v."projectId" = ${project.id} AND attachment."removedAt" IS NULL
-          AND attachment."addedAt" <= CURRENT_TIMESTAMP - ${days}::integer * interval '24 hours'
+          AND ${isDue(days)}
         GROUP BY v.id ORDER BY "oldestUpload", v.id LIMIT 101`);
       return { days, items: rows.slice(0, 100), truncated: rows.length > 100 };
     });

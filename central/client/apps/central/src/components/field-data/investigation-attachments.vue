@@ -4,14 +4,22 @@
     <h4>Attachments</h4>
     <p v-if="error" role="alert">{{ error }}</p>
     <p v-if="notice" role="status">{{ notice }}</p>
-    <button v-if="items == null" type="button" class="btn btn-default" :disabled="busy" @click="refresh">Load attachments</button>
-    <template v-else>
+    <button type="button" class="btn btn-default" :disabled="busy" @click="refresh">{{ items == null ? 'Load attachments' : 'Refresh attachments' }}</button>
+    <template v-if="items != null">
       <p v-if="items.length === 0">No files attached.</p>
       <ul v-else>
         <li v-for="item in items" :key="item.id">
           <button type="button" class="btn btn-link" :disabled="busy" @click="download(item)">Download {{ item.name }}</button>
           <span>{{ $n(item.size) }} bytes · {{ item.addedByName ?? 'Unavailable user' }} · <record-date-time :iso="item.addedAt"/></span>
           <strong v-if="item.reviewDue"> · Due for retention review</strong>
+          <span v-else-if="item.nextReviewDate"> · Next review {{ item.nextReviewDate }} UTC</span>
+          <button v-if="item.reviewDue && reviewId !== item.id" type="button" class="btn btn-link" :disabled="busy" @click="startReview(item)">Keep {{ item.name }}</button>
+          <form v-if="reviewId === item.id" @submit.prevent="review(item)">
+            <label>Next review date (UTC) <input v-model="nextReviewDate" required type="date" class="form-control" :disabled="busy"></label>
+            <label>Reason for keeping the file <textarea v-model.trim="keepReason" required maxlength="2000" class="form-control" :disabled="busy"></textarea></label>
+            <button type="submit" class="btn btn-primary" :disabled="busy || !nextReviewDate || !keepReason">Save retention decision</button>
+            <button type="button" class="btn btn-link" :disabled="busy" @click="reviewId = null">Cancel retention review</button>
+          </form>
           <template v-if="open">
             <button v-if="removeId !== item.id" type="button" class="btn btn-link" :disabled="busy" @click="removeId = item.id">Remove {{ item.name }}</button>
             <template v-else>
@@ -50,6 +58,9 @@ const maxFiles = ref(0);
 const input = ref(null);
 const selection = ref(null);
 const removeId = ref(null);
+const reviewId = ref(null);
+const nextReviewDate = ref('');
+const keepReason = ref('');
 const busy = ref(false);
 const error = ref('');
 const notice = ref('');
@@ -67,7 +78,7 @@ const fetchItems = async () => {
 const refresh = async () => {
   busy.value = true;
   error.value = '';
-  try { await fetchItems(); } catch { error.value = 'Attachments could not be loaded. Try again.'; } finally { busy.value = false; }
+  try { await fetchItems(); reviewId.value = null; } catch { error.value = 'Attachments could not be loaded. Try again.'; } finally { busy.value = false; }
 };
 const chooseFile = event => {
   const file = event.target.files[0];
@@ -91,6 +102,7 @@ const mutate = async (options, message, failedMessage) => {
     selection.value = null;
     if (input.value) input.value.value = '';
     removeId.value = null;
+    reviewId.value = null;
     notice.value = options.method === 'PUT' && data.removed ? 'That upload was already removed.' : message;
     emit('changed');
     try { await fetchItems(); } catch {
@@ -110,6 +122,21 @@ const upload = () => {
 const remove = item => {
   if (busy.value || !props.open) return;
   mutate({ method: 'DELETE', url: `${base()}/${item.id}` }, 'Attachment removed.', 'The attachment could not be removed. Try again.');
+};
+const startReview = item => {
+  reviewId.value = item.id;
+  nextReviewDate.value = '';
+  keepReason.value = '';
+  error.value = '';
+  notice.value = '';
+};
+const review = item => {
+  if (busy.value || !item.reviewDue) return;
+  mutate(
+    { method: 'POST', url: `${base()}/${item.id}/review`, data: { nextReviewDate: nextReviewDate.value, reason: keepReason.value } },
+    'Retention decision recorded.',
+    'The retention decision could not be saved. Check the date or refresh the attachments and try again.'
+  );
 };
 const download = async item => {
   busy.value = true;

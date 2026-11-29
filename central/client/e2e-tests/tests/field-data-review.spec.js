@@ -191,6 +191,16 @@ const setup = async (page, { comparisonUnavailable = false, failComparison = fal
       const days = state.attachmentReviewDays ?? null;
       return respond({ days, items: days == null ? [] : (state.attachmentReviewItems ?? []), truncated: false });
     }
+    const keepPath = /^\/v1\/projects\/7\/investigations\/([^/]+)\/attachments\/([^/]+)\/review$/.exec(path);
+    if (keepPath) {
+      const [, investigationId, id] = keepPath;
+      const decision = req.postDataJSON();
+      const attachment = state.investigationAttachments.find(item => item.investigationId === investigationId && item.id === id);
+      Object.assign(attachment, { reviewDue: false, nextReviewDate: decision.nextReviewDate });
+      state.attachmentReviewItems = state.attachmentReviewItems.filter(item => item.id !== investigationId);
+      state.keepDecision = decision;
+      return respond({ nextReviewDate: decision.nextReviewDate });
+    }
     const attachmentsPath = /^\/v1\/projects\/7\/investigations\/([^/]+)\/attachments(?:\/([^/]+))?$/.exec(path);
     if (attachmentsPath) {
       const [, investigationId, id] = attachmentsPath;
@@ -1700,6 +1710,14 @@ test('a project manager sets a retention review period and opens a case with due
   const attachments = page.getByRole('region', { name: 'Investigation attachments' });
   await attachments.getByRole('button', { name: 'Load attachments' }).click();
   await expect(attachments).toContainText('Due for retention review');
+  await attachments.getByRole('button', { name: 'Keep evidence.pdf' }).click();
+  await attachments.getByLabel('Next review date (UTC)').fill('2099-01-01');
+  await attachments.getByLabel('Reason for keeping the file').fill('Retain for scheduled audit');
+  await attachments.getByRole('button', { name: 'Save retention decision' }).click();
+  await expect(attachments).toContainText('Next review 2099-01-01 UTC');
+  expect(state.keepDecision).toEqual({ nextReviewDate: '2099-01-01', reason: 'Retain for scheduled audit' });
+  await queue.getByRole('button', { name: 'Refresh retention review' }).click();
+  await expect(queue).toContainText('No active attachments are due for review.');
   expect(errors).toEqual([]);
 });
 
