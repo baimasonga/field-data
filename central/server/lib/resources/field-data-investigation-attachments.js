@@ -63,9 +63,10 @@ module.exports = (service, endpoint, { base, projectFor, getInvestigation, addEv
   service.get(root, endpoint(async (c, { auth, params }, _, response) => {
     const project = await scope(c, auth, params);
     const items = await inCase(c, auth, project, params, false, (db, current) => db.any(sql`
-      SELECT f.id, f.name, f.size, f.sha256, f."addedAt", a."displayName" AS "addedByName"
-      FROM field_data_investigation_attachments f LEFT JOIN actors a ON a.id = f."addedBy" AND a."deletedAt" IS NULL
-      WHERE f."investigationId" = ${current.id} AND f."removedAt" IS NULL ORDER BY f."addedAt" DESC, f.id`));
+      SELECT attachment.id, attachment.name, attachment.size, attachment.sha256, attachment."addedAt", a."displayName" AS "addedByName"
+      FROM field_data_investigation_attachments attachment LEFT JOIN actors a ON a.id = attachment."addedBy" AND a."deletedAt" IS NULL
+      WHERE attachment."investigationId" = ${current.id} AND attachment."removedAt" IS NULL
+      ORDER BY attachment."addedAt" DESC, attachment.id`));
     noStore(response);
     return { items, maxBytes: MAX_BYTES, maxFiles: MAX_FILES };
   }));
