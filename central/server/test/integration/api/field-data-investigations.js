@@ -139,6 +139,27 @@ describe('api: investigation records (F6)', () => {
     assert.equal(due.items[0].dueFiles, 1);
     assert.equal((await alice.get(root).expect(200)).body.items[0].reviewDue, true);
     await alice.get(file).expect(200);
+    const casePath = `${base}/${investigation.id}`;
+    await alice.post(`${casePath}/close`).set('If-Match', '"investigation-1"')
+      .send({ disposition: 'data-error', conclusion: 'Evidence still needed for audit' }).expect(200);
+    const keepPath = `${file}/review`;
+    const tomorrow = await container.oneFirst(sql`SELECT to_char((CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date + 1, 'YYYY-MM-DD')`);
+    const keep = { nextReviewDate: tomorrow, reason: 'Retain for the audit' };
+    await viewer.post(keepPath).send(keep).expect(403);
+    await alice.post(keepPath).send({ ...keep, nextReviewDate: '2026-02-30' }).expect(400);
+    await alice.post(keepPath).send({ ...keep, nextReviewDate: '2000-01-01' }).expect(400);
+    await alice.post(keepPath).send(keep).expect(200);
+    await alice.post(keepPath).send(keep).expect(412);
+    assert.deepEqual((await alice.get(review).expect(200)).body.items, []);
+    const [retained] = (await alice.get(root).expect(200)).body.items;
+    assert.equal(retained.reviewDue, false);
+    assert.equal(retained.nextReviewDate, tomorrow);
+    assert.equal(await container.oneFirst(sql`SELECT count(*)::integer FROM audits
+      WHERE action = 'field_data.investigation.attachment.kept'`), 1);
+    await alice.get(file).expect(200);
+    await container.run(sql`UPDATE field_data_investigation_attachments
+      SET "nextReviewDate" = (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date WHERE id = ${uuid(612)}`);
+    assert.equal((await alice.get(review).expect(200)).body.items[0].dueFiles, 1);
     await alice.put(review).send({ days: 100, expectedDays: null, reason: 'Old setting' }).expect(412);
     await alice.put(review).send({ days: 100, expectedDays: 15, reason: 'New review period' }).expect(200);
     assert.deepEqual((await alice.get(review).expect(200)).body.items, []);

@@ -108,3 +108,9 @@ with the oldest due uploads first. Open the case to see which files are due.
 The policy flags files for human review. Files remain available until a manager
 removes them through the case attachment workflow. A closed case must be
 reopened before files can be removed.
+
+When a due file is still needed, select **Keep** and record a reason and a
+future UTC review date. This works on open and closed cases. The file leaves
+the queue until that date, then becomes eligible again if it also meets the
+project age rule. Each decision appears in case history and the audit log.
+A concurrent decision on the same due file must be refreshed before retrying.
