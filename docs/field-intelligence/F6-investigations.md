@@ -64,7 +64,7 @@ submissions), history, a note box, and close or reopen. Each collector group
 ## Not in this slice
 
 Assignment and due dates are covered by [F13](F13-investigation-assignment.md).
-Configurable retention rules remain pending.
+Retention review is described below.
 Metrics over dispositions were added by F7. Case linking and inspection of
 related readable backchecks are covered by
 [F8-investigation-case-links.md](F8-investigation-case-links.md).
@@ -95,3 +95,16 @@ UUID by the uploader returns the existing result, even after removal.
 `GET /:id/attachments` lists active files. Use `GET` or `DELETE` on the file
 URL to download or remove it. Removal clears the stored bytes and retains the
 metadata and audit trail. Additions and removals appear in case history.
+
+### Attachment retention review
+
+Project managers can set an optional project-wide review period of 1 to 3,650
+days under Review → Investigations → Attachment retention review. The period
+runs from each file's upload time in exact 24-hour days. A reason is required
+to change or disable the period, and the change appears in the project audit.
+
+The queue groups due files by investigation and shows up to 100 investigations
+with the oldest due uploads first. Open the case to see which files are due.
+The policy flags files for human review. Files remain available until a manager
+removes them through the case attachment workflow. A closed case must be
+reopened before files can be removed.

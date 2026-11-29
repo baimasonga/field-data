@@ -115,6 +115,39 @@ describe('api: investigation records (F6)', () => {
     assert.equal(await container.oneFirst(sql`SELECT count(*)::integer FROM audits WHERE action LIKE 'field_data.investigation.attachment.%'`), 2);
     assert.equal(await container.oneFirst(sql`SELECT content IS NULL FROM field_data_investigation_attachments WHERE id = ${uuid(603)}`), true);
   }));
+  it('lists case attachments due for a project retention review without deleting them', testService(async (service, container) => {
+    const alice = await service.login('alice');
+    const viewer = await service.login('chelsea');
+    const review = `${base}/attachment-review`;
+    await viewer.get(review).expect(403);
+    const { body: investigation } = await alice.post(base).send({ requestId: uuid(610), title: 'Retention test' }).expect(201);
+    const root = `${base}/${investigation.id}/attachments`;
+    const file = `${root}/${uuid(612)}`;
+    await alice.put(file).set('Content-Type', 'application/octet-stream').set('X-Attachment-Name', 'receipt.txt')
+      .send(Buffer.from('evidence')).expect(201);
+    await container.run(sql`UPDATE field_data_investigation_attachments SET "addedAt" = CURRENT_TIMESTAMP - interval '30 days'
+      WHERE id = ${uuid(612)}`);
+    assert.deepEqual((await alice.get(review).expect(200)).body, { days: null, items: [], truncated: false });
+    await alice.put(review).send({ days: 0, expectedDays: null, reason: 'Invalid' }).expect(400);
+    const policy = { days: 15, expectedDays: null, reason: 'Review old records' };
+    await viewer.put(review).send(policy).expect(403);
+    await alice.put(review).send(policy).expect(200);
+    await alice.put(review).send(policy).expect(200);
+    const due = (await alice.get(review).expect(200)).body;
+    assert.equal(due.days, 15);
+    assert.equal(due.items[0].id, investigation.id);
+    assert.equal(due.items[0].dueFiles, 1);
+    assert.equal((await alice.get(root).expect(200)).body.items[0].reviewDue, true);
+    await alice.get(file).expect(200);
+    await alice.put(review).send({ days: 100, expectedDays: null, reason: 'Old setting' }).expect(412);
+    await alice.put(review).send({ days: 100, expectedDays: 15, reason: 'New review period' }).expect(200);
+    assert.deepEqual((await alice.get(review).expect(200)).body.items, []);
+    assert.equal((await alice.get(root).expect(200)).body.items[0].reviewDue, false);
+    await alice.put(review).send({ days: null, expectedDays: 100, reason: 'Disable review' }).expect(200);
+    assert.equal((await alice.get(review).expect(200)).body.days, null);
+    assert.equal(await container.oneFirst(sql`SELECT count(*)::integer FROM audits
+      WHERE action = 'field_data.investigation.attachment_review.policy'`), 3);
+  }));
   it('isolates assignment notifications, deduplicates retries and clears obsolete alerts', testService(async service => {
     const alice = await service.login('alice');
     const chelsea = await service.login('chelsea');

@@ -28,6 +28,8 @@ Contract: docs/field-intelligence/F6-investigations.md -->
       </ul>
     </section>
 
+    <field-data-investigation-attachment-review :project-id="projectId" @open="open"/>
+
     <form v-if="draft != null" class="investigations-new" @submit.prevent="create">
       <h3>New investigation</h3>
       <label>Title
@@ -192,6 +194,7 @@ Contract: docs/field-intelligence/F6-investigations.md -->
 import { computed, ref, watch } from 'vue';
 
 import Spinner from '../spinner.vue';
+import FieldDataInvestigationAttachmentReview from './investigation-attachment-review.vue';
 import FieldDataInvestigationAttachments from './investigation-attachments.vue';
 import FieldDataInvestigationCases from './investigation-cases.vue';
 import RecordDateTime from '../date-time.vue';

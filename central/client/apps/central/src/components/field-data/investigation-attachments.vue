@@ -11,6 +11,7 @@
         <li v-for="item in items" :key="item.id">
           <button type="button" class="btn btn-link" :disabled="busy" @click="download(item)">Download {{ item.name }}</button>
           <span>{{ $n(item.size) }} bytes · {{ item.addedByName ?? 'Unavailable user' }} · <record-date-time :iso="item.addedAt"/></span>
+          <strong v-if="item.reviewDue"> · Due for retention review</strong>
           <template v-if="open">
             <button v-if="removeId !== item.id" type="button" class="btn btn-link" :disabled="busy" @click="removeId = item.id">Remove {{ item.name }}</button>
             <template v-else>
