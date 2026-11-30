@@ -34,3 +34,4 @@ import '@field-data/design/gradient-overrides.css';
 
 // Shared Field Data interface refinements, after the base design-system styles.
 import './assets/scss/interface.scss';
+import './assets/scss/data-views.scss';

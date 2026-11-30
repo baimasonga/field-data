@@ -234,28 +234,6 @@ export default {
 <style lang="scss">
 @import '../../assets/scss/variables';
 
-#form-subtabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 12px 15px;
-  border-bottom: 1px solid var(--border-subtle);
-
-  a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 8px 14px;
-    border-radius: 6px;
-    color: $color-text;
-    text-decoration: none;
-
-    &:hover { background: #eaf3f5; }
-    &:focus-visible { outline: 2px solid $color-accent-primary; outline-offset: 2px; }
-    &.active { background: #d9edf1; color: $color-accent-primary; font-weight: 700; }
-    &.disabled { color: #707d82; }
-  }
-}
 </style>
 
 

@@ -106,18 +106,22 @@
 @mixin filter-control {
   cursor: pointer;
   display: inline-flex;
-  height: 40px;
+  height: 36px;
   padding: 0 12px;
   justify-content: center;
   align-items: center;
   gap: 8px;
-  border-radius: 2px;
-  border: 1px solid #f1f1f6;
-  background: #FFF;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--color-surface);
+  font-size: 14px;
+  color: var(--text-secondary);
+
+  &:hover { border-color: var(--gray-500); }
 
   &.disabled {
     cursor: not-allowed;
-    background: #e0e0ea;
+    background: var(--color-surface-sunken);
     opacity: 0.65;
 
     .display-value {
@@ -130,9 +134,10 @@
     min-width: 22px;
     padding: 4px 8px;
     border-radius: 100px;
-    background: $color-action-light;
+    background: var(--color-surface-sunken);
     border: none;
-    color: $color-text;
+    color: var(--text-primary);
+    font-weight: 600;
     line-height: 16px;
   }
 }
