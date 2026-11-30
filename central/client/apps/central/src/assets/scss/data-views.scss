@@ -6,14 +6,14 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  padding: 10px 15px;
+  padding: 8px 15px;
   border-bottom: 1px solid var(--border-subtle);
 
   a {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 36px;
+    min-height: 44px; // touch target
     padding: 0 12px;
     border-radius: 999px;
     color: var(--text-secondary);
