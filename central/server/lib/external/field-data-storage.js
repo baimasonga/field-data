@@ -84,7 +84,7 @@ const initSupabaseStore = () => {
     const options = { method, headers, signal };
     if (body != null) {
       options.body = body;
-      if (!(Buffer.isBuffer(body) || typeof body === 'string')) options.duplex = 'half';
+      if (body instanceof Readable) options.duplex = 'half';
     }
     const response = await fetch(url, options);
     if (!response.ok) {
@@ -118,6 +118,12 @@ const initSupabaseStore = () => {
         input.destroy();
         counter.destroy();
       }
+    },
+    // A Blob from disk gives fetch a known Content-Length and streams the file.
+    putFile: async (key, filename, metadata = {}, { signal } = {}) => {
+      const body = await fs.openAsBlob(filename);
+      await signedRequest('PUT', key, body, metadata, signal);
+      return body.size;
     },
     getStream: async (key, { signal } = {}) => {
       const response = await signedRequest('GET', key, null, {}, signal);

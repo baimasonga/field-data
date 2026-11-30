@@ -760,6 +760,85 @@ test('backup worker records a fixed object-storage stage without exposing provid
   }
 });
 
+test('backup worker reports a dump that fails mid-stream as a dump failure, not an upload failure', async () => {
+  const previous = process.env.FIELD_DATA_BACKUP_PASSPHRASE;
+  process.env.FIELD_DATA_BACKUP_PASSPHRASE = 'test-passphrase-long-enough';
+  const { db, queries } = backupConnection();
+  try {
+    await runBackups(db, {
+      dump: async () => new Readable({ read() { this.destroy(new Error('pg_dump: error: server version mismatch')); } }),
+      storage: {
+        putStream: async () => assert.fail('an unfinished dump must not be uploaded'),
+        delete: async () => {}
+      }
+    });
+    const failure = queries.find(q => q.sql.includes("status='Failed'"));
+    assert.ok(failure.values.some(value => String(value).includes('during encrypted database dump.')));
+  } finally {
+    if (previous === undefined) delete process.env.FIELD_DATA_BACKUP_PASSPHRASE;
+    else process.env.FIELD_DATA_BACKUP_PASSPHRASE = previous;
+  }
+});
+
+test('backup worker records a dump that fails right after it starts', async () => {
+  const previous = process.env.FIELD_DATA_BACKUP_PASSPHRASE;
+  process.env.FIELD_DATA_BACKUP_PASSPHRASE = 'test-passphrase-long-enough';
+  const { db, queries } = backupConnection();
+  try {
+    await runBackups(db, {
+      dump: async () => {
+        const stream = new Readable({ read() {} });
+        setImmediate(() => stream.destroy(new Error('pg_dump exited early')));
+        return stream;
+      },
+      storage: { putStream: async () => assert.fail('must not upload'), delete: async () => {} }
+    });
+    const failure = queries.find(q => q.sql.includes("status='Failed'"));
+    assert.ok(failure.values.some(value => String(value).includes('during encrypted database dump.')));
+  } finally {
+    if (previous === undefined) delete process.env.FIELD_DATA_BACKUP_PASSPHRASE;
+    else process.env.FIELD_DATA_BACKUP_PASSPHRASE = previous;
+  }
+});
+
+test('backup worker uploads a finished file and keeps only the HTTP status and S3 code of a rejection', async () => {
+  const previous = process.env.FIELD_DATA_BACKUP_PASSPHRASE;
+  process.env.FIELD_DATA_BACKUP_PASSPHRASE = 'test-passphrase-long-enough';
+  const { db, queries } = backupConnection();
+  let uploaded;
+  try {
+    await runBackups(db, {
+      dump: async () => Readable.from(['encrypted ', 'fixture']),
+      storage: {
+        putFile: async (key, file) => {
+          uploaded = fs.readFileSync(file, 'utf8');
+          throw new Error('Supabase Storage PUT failed (413): <Error><Code>EntityTooLarge</Code><Message>secret-path/backups/x</Message></Error>');
+        },
+        delete: async () => {}
+      }
+    });
+    assert.equal(uploaded, 'encrypted fixture');
+    const failure = queries.find(q => q.sql.includes("status='Failed'"));
+    const recorded = failure.values.find(value => String(value).startsWith('Backup failed'));
+    assert.equal(recorded, 'Backup failed during object storage upload (HTTP 413 EntityTooLarge). Check the server logs and retry.');
+  } finally {
+    if (previous === undefined) delete process.env.FIELD_DATA_BACKUP_PASSPHRASE;
+    else process.env.FIELD_DATA_BACKUP_PASSPHRASE = previous;
+  }
+});
+
+test('Supabase file upload sends a known length rather than a chunked stream', async () => {
+  const fixture = path.join(os.tmpdir(), `field-data-putfile-${process.pid}.bin`);
+  fs.writeFileSync(fixture, Buffer.alloc(4096, 1));
+  let request;
+  const store = supabaseStore(async (_, options) => { request = options; return { ok: true }; });
+  try {
+    assert.equal(await store.putFile('backup', fixture, { 'Content-Type': 'application/octet-stream' }), 4096);
+    assert.equal(request.body.size, 4096);
+    assert.equal(request.duplex, undefined);
+  } finally { fs.rmSync(fixture, { force: true }); }
+});
+
 test('backup worker reports a fixed configuration stage when passphrase is unavailable', async () => {
   const previous = process.env.FIELD_DATA_BACKUP_PASSPHRASE;
   delete process.env.FIELD_DATA_BACKUP_PASSPHRASE;
