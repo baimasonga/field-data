@@ -55,6 +55,12 @@ jobs:
             sleep 2
           done
           docker exec database psql -U postgres -c 'CREATE SCHEMA field_data'
+          # Like Supabase, keep extensions in their own schema. A schema-scoped
+          # dump leaves them out, so a restore must provide them first.
+          docker exec database psql -U postgres -v ON_ERROR_STOP=1 \
+            -c 'CREATE SCHEMA extensions' \
+            -c 'CREATE EXTENSION citext SCHEMA extensions' \
+            -c 'CREATE EXTENSION pg_trgm SCHEMA extensions'
       - name: Exercise complete application startup
         run: |
           docker run -d --name app --network field-data-smoke -p 8080:8080 \
@@ -111,6 +117,11 @@ jobs:
             openssl enc -d -chacha20 -pbkdf2 -pass env:ODK_BACKUP_PASSPHRASE \
             -in /tmp/smoke-backup.enc.bin > /tmp/smoke-backup.pgdump
           docker exec database psql -U postgres -c 'CREATE DATABASE restore_check'
+          # The recovery steps in cloudflare/README.md: extensions come first.
+          docker exec database psql -U postgres -d restore_check -v ON_ERROR_STOP=1 \
+            -c 'CREATE SCHEMA extensions' \
+            -c 'CREATE EXTENSION citext SCHEMA extensions' \
+            -c 'CREATE EXTENSION pg_trgm SCHEMA extensions'
           docker exec -i database pg_restore -U postgres -d restore_check \
             --no-owner --no-acl --exit-on-error < /tmp/smoke-backup.pgdump
           count() { docker exec database psql -U postgres -d "$1" -Atc \
