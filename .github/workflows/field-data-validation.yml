@@ -172,7 +172,44 @@ jobs:
       - name: Test live Cloudflare and Supabase services
         env:
           LIVE_BASE_URL: ${{ inputs.base_url }}
-          LIVE_SMOKE_EMAIL: ${{ secrets.LIVE_SMOKE_EMAIL }}
-          LIVE_SMOKE_PASSWORD: ${{ secrets.LIVE_SMOKE_PASSWORD }}
+          # Falls back to the administrator the deploy workflow signs in with.
+          LIVE_SMOKE_EMAIL: ${{ secrets.LIVE_SMOKE_EMAIL || vars.SYSADMIN_EMAIL || 'admin@fielddata.quantixsl.com' }}
+          LIVE_SMOKE_PASSWORD: ${{ secrets.LIVE_SMOKE_PASSWORD || secrets.FIELD_DATA_ADMIN_PASSWORD }}
           LIVE_TEST_BACKUP: ${{ inputs.test_backup }}
+          LIVE_BACKUP_FILE: ${{ runner.temp }}/live-backup.enc.bin
         run: node cloudflare/live-smoke-test.mjs
+      # Restore drill: decrypt the backup just taken and restore it into a
+      # throwaway PostgreSQL 17 database on this runner. Nothing touches production.
+      - name: Restore the live backup into a disposable database
+        if: always() && inputs.test_backup
+        env:
+          BACKUP_FILE: ${{ runner.temp }}/live-backup.enc.bin
+          ODK_BACKUP_PASSPHRASE: ${{ secrets.FIELD_DATA_BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          if [[ ! -s "$BACKUP_FILE" ]]; then
+            echo "::error title=No backup to restore::The live backup was not downloaded, so there is nothing to restore."
+            exit 1
+          fi
+          if [[ -z "$ODK_BACKUP_PASSPHRASE" ]]; then
+            echo "::error title=Passphrase unavailable::FIELD_DATA_BACKUP_PASSPHRASE is not set for the production environment."
+            exit 1
+          fi
+          dump="$RUNNER_TEMP/live-backup.pgdump"
+          openssl enc -d -chacha20 -pbkdf2 -pass env:ODK_BACKUP_PASSPHRASE -in "$BACKUP_FILE" -out "$dump"
+          head -c 5 "$dump" | grep -q PGDMP || { echo "::error::Decryption did not produce a pg_dump archive."; exit 1; }
+          docker run -d --name restore-db -e POSTGRES_PASSWORD=restore-only -v "$dump:/backup.pgdump:ro" postgres:17-bookworm >/dev/null
+          for attempt in $(seq 1 30); do docker exec restore-db pg_isready -U postgres >/dev/null && break; sleep 2; done
+          docker exec restore-db psql -U postgres -v ON_ERROR_STOP=1 \
+            -c 'CREATE SCHEMA extensions' \
+            -c 'CREATE EXTENSION citext SCHEMA extensions' \
+            -c 'CREATE EXTENSION pg_trgm SCHEMA extensions'
+          docker exec restore-db pg_restore -U postgres -d postgres --no-owner --no-acl --exit-on-error /backup.pgdump
+          q() { docker exec restore-db psql -U postgres -Atc "$1"; }
+          tables=$(q "select count(*) from information_schema.tables where table_schema='field_data'")
+          echo "Restored field_data tables: $tables"
+          for t in users projects forms submissions field_data_backups; do
+            echo "  $t: $(q "select count(*) from field_data.$t" 2>/dev/null || echo 'not present')"
+          done
+          test "$tables" -gt 0
+          rm -f "$dump" "$BACKUP_FILE"
