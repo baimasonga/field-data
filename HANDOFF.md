@@ -112,29 +112,24 @@ chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/c
 
 ## 2. The outstanding work, in the order it is worth doing
 
-### A. Triage the 59 failing server integration tests — do this one first
+### A. Keep the server integration suite at zero failures
 
-This is the only outstanding item that might mean something is actually broken
-rather than merely untested.
+Cleared on 30 Nov 2026: **2977 passing, 0 failing, 5 pending.**
 
 ```bash
 cd central/server
 npm install --include=dev --no-audit --no-fund --ignore-scripts --engine-strict=false --force
 psql -h 127.0.0.1 -U postgres -c "create database jubilant_test owner jubilant"
 psql -h 127.0.0.1 -U postgres -d jubilant_test -c "create extension if not exists pgrowlocks"
-# config/test.json pointing at jubilant_test, then migrate it as above
-NODE_CONFIG_ENV=test BCRYPT=insecure npx mocha --recursive test/integration
+# The export and XLSForm tests need the form compiler on 127.0.0.1:5001:
+#   cd cloudflare/form-compiler && python -m venv venv && ./venv/bin/pip install -r requirements.txt
+#   ./venv/bin/gunicorn --bind 127.0.0.1:5001 app:application &
+NODE_ENV=test NODE_CONFIG_ENV=test BCRYPT=insecure npx mocha --recursive test/integration
 ```
 
-Baseline as of `6a7f702`: **2467 passing, 59 failing, 5 pending.** Every
-failure clusters on Enketo, because the fork replaced external Enketo with
-native Web Forms and the tests still expect Enketo ids.
-
-The question to answer, failure by failure: **is this a stale expectation, or
-is form rendering actually broken?** It matters because outside testers filling
-forms in a browser exercise exactly this path. Do not assume from the names.
-Open one, see what the endpoint returns now versus what the test expects, and
-decide. Fix the stale ones; report the real ones before fixing.
+Two traps: without `NODE_ENV=test` the webhook tests fail (loopback URLs are
+refused outside tests), and without the form compiler the export and XLSForm
+tests fail with 500 or 502. Neither means the product is broken.
 
 Note the suite could not run at all until `test/integration/fixtures/02-forms.js`
 stopped deleting a `formview` assignment that `Forms.createNew()` no longer
@@ -167,7 +162,7 @@ CHROME_BIN=/opt/pw-browsers/chromium-1194/chrome-linux/chrome \
 rm -f ../../public/index.html
 ```
 
-Baseline as of `6a7f702`: **277 failing, 3025 passing.** The ones sampled
+Baseline as of `6a7f702` was 277 failing; on 30 Nov 2026 all 3330 pass. The ones sampled
 assert the product is called "ODK Central" and are stale from the rebranding —
 but only a sample was checked. While they sit there, a real regression hides
 among them. Clear them, then keep the suite at zero.

@@ -103,8 +103,11 @@ describe('api: /projects/:id/forms (versions)', () => {
               .expect(200)
               .then(({ body }) => {
                 body.map((f) => f.version).should.eql([ '3', '2.1' ]);
-                body.map((f) => f.enketoId).should.eql([ '::abcdefgh', null ]);
-                body.map((f) => f.enketoOnceId).should.eql([ '::::abcdefgh', null ]);
+                // Only the current version carries the form's native link ids.
+                body[0].enketoId.should.match(/^wf[0-9a-f]{32}$/);
+                body[0].enketoOnceId.should.match(/^wo[0-9a-f]{32}$/);
+                should.not.exist(body[1].enketoId);
+                should.not.exist(body[1].enketoOnceId);
               })))));
 
       it('should return publishedBy if extended is requested', testService((service) =>
@@ -171,7 +174,8 @@ describe('api: /projects/:id/forms (versions)', () => {
               .expect(200)
               .then(({ body }) => {
                 body.map((f) => f.version).should.eql([ '3', '2.1' ]);
-                body.map((f) => f.enketoId).should.eql([ '::abcdefgh', null ]);
+                body[0].enketoId.should.match(/^wf[0-9a-f]{32}$/);
+                should.not.exist(body[1].enketoId);
               })))));
 
       it('should sort results desc by publishedAt', testService((service) =>

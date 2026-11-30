@@ -1259,6 +1259,9 @@ describe('api: /projects', () => {
                 .then(({ body }) => { body.should.eql([]); })
             ])))))));
 
+    // Field Data no longer creates formviewer assignments (Enketo is gone), but
+    // databases migrated from ODK Central still hold them, so a project PUT
+    // must keep leaving them alone. Create one by hand to stand in for that.
     it('should not delete enketo formviewer assignments', testService((service, container) =>
       service.login('bob', (asBob) => asBob.post('/v1/projects/1/app-users')
         .send({ displayName: 'test app user' })
@@ -1275,6 +1278,11 @@ describe('api: /projects', () => {
             .expect(200)
         ])
           .then(() => exhaust(container))
+          .then(async () => {
+            const viewer = await container.Actors.create(new Actor({ type: 'singleUse', displayName: 'legacy form viewer' }));
+            const form = (await container.Forms.getByProjectAndXmlFormId(1, 'simple2', Form.WithoutDef)).get();
+            await container.Assignments.grantSystem(viewer, 'formview', form);
+          })
           .then(() => asBob.put('/v1/projects/1')
             .set('Content-Type', 'application/json')
             .send({

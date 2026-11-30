@@ -7,16 +7,17 @@
 // including this file, may be copied, modified, propagated, or distributed
 // except according to the terms contained in the LICENSE file.
 
-const config = require('config');
 
 const { task } = require('./task');
 const { getConfiguration } = require('./config');
 const Problem = require('../util/problem');
 
 
+// The reporter knows whether an analytics endpoint is configured (a url,
+// formId and version), so ask it rather than reading the config here: that
+// keeps one definition of "configured", and lets tests supply a reporter.
 const runAnalytics = task.withContainer(({ Analytics, Audits, analyticsReporter }) => (force) => {
-  if (!config.has('default.external.analytics.url') ||
-    !config.has('default.external.analytics.formId'))
+  if (analyticsReporter.configured !== true)
     return Promise.reject(Problem.internal.analyticsNotConfigured());
 
   return getConfiguration('analytics')

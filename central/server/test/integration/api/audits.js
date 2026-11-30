@@ -180,8 +180,8 @@ describe('/audits', () => {
         'user.session.create'
       ]);
       const form = audits[0].actee;
-      form.enketoId.should.equal('::abcdefgh');
-      form.enketoOnceId.should.equal('::::abcdefgh');
+      form.enketoId.should.match(/^wf[0-9a-f]{32}$/);
+      form.enketoOnceId.should.match(/^wo[0-9a-f]{32}$/);
     }));
 
     it('should not expand actor if there is no actor', testService((service, { run }) =>

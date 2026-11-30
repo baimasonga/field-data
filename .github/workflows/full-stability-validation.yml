@@ -5,12 +5,11 @@ name: Full stability validation
 # The GATE jobs require clean server checks and a client suite with zero failures.
 # A successful client run must also report that tests actually executed.
 #
-# The REPORT job is the server integration suite. It cannot pass here yet: it
-# needs Enketo and pyxform, and neither is stood up in this workflow. Running
-# it anyway, in full and without --bail, produces the failure list that the
-# work of standing those services up will be driven from. It does not fail the
-# build, because a check that can never go green teaches a reviewer to ignore
-# every check.
+# The REPORT job is the server integration suite, run in full and without
+# --bail. It needs no Enketo (forms render natively), but the export and
+# XLSForm tests need the bundled form compiler on 127.0.0.1:5001, so the job
+# starts it from cloudflare/form-compiler. It is asked for on purpose rather
+# than run on every push, because it takes a long time.
 
 on:
   pull_request:
@@ -289,6 +288,28 @@ jobs:
         run: |
           NODE_CONFIG_DIR=../../config NODE_CONFIG_ENV=test \
             ./node_modules/.bin/knex migrate:latest --knexfile lib/model/knexfile.js
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      # The export and XLSForm tests call the form compiler the container runs
+      # beside the backend. Start the same app the same way entrypoint.sh does.
+      - name: Start the form compiler
+        working-directory: cloudflare/form-compiler
+        run: |
+          python -m venv venv
+          ./venv/bin/pip install --quiet -r requirements.txt
+          ./venv/bin/gunicorn --bind 127.0.0.1:5001 --workers 1 --threads 2 --timeout 120 \
+            app:application > "${{ runner.temp }}/form-compiler.log" 2>&1 &
+          for attempt in $(seq 60); do
+            curl --silent --fail http://127.0.0.1:5001/readyz && exit 0
+            sleep 1
+          done
+          cat "${{ runner.temp }}/form-compiler.log"
+          exit 1
       # No --bail. The whole point of this job is the count and the list; a run
       # that stops at the first failure produces neither.
       - name: Run the whole integration suite

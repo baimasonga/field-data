@@ -101,7 +101,7 @@ describe('task: emailing', () => {
       .then(identity, () => {
         const email = global.inbox.pop();
         email.to.should.eql([{ address: 'no-reply@getodk.org', name: '' }]);
-        email.subject.should.equal('ODK Central account password reset');
+        email.subject.should.equal('Field Data account password reset');
       }).should.be.fulfilled()));
 });
 
