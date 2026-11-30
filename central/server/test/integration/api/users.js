@@ -131,7 +131,7 @@ describe('api: /users', () => {
                 const email = global.inbox.pop();
                 global.inbox.length.should.equal(0);
                 email.to.should.eql([{ address: 'david@getodk.org', name: '' }]);
-                email.subject.should.equal('ODK Central account created');
+                email.subject.should.equal('Field Data account created');
               }))));
 
         it('should not send a token which can reset the new user password', testService((service) =>
@@ -191,7 +191,7 @@ describe('api: /users', () => {
                 const email = global.inbox.pop();
                 global.inbox.length.should.equal(0);
                 email.to.should.eql([{ address: 'david@getodk.org', name: '' }]);
-                email.subject.should.equal('ODK Central account created');
+                email.subject.should.equal('Field Data account created');
               }))));
 
         it('should send a token which can reset the new user password', testService((service) =>
@@ -305,7 +305,7 @@ describe('api: /users', () => {
                       const email = global.inbox.pop();
                       global.inbox.length.should.equal(0);
                       email.to.should.eql([{ address: 'chelsea@getodk.org', name: '' }]);
-                      email.subject.should.equal('ODK Central account password reset');
+                      email.subject.should.equal('Field Data account password reset');
                       email.html.should.match(/account has been deleted/);
                     })))))));
 
@@ -317,7 +317,7 @@ describe('api: /users', () => {
               const email = global.inbox.pop();
               global.inbox.length.should.equal(0);
               email.to.should.eql([{ address: 'alice@getodk.org', name: '' }]);
-              email.subject.should.equal('ODK Central account password reset');
+              email.subject.should.equal('Field Data account password reset');
               const token = /token=([a-z0-9!$]+)/i.exec(email.html)[1];
 
               return service.post('/v1/users/reset/verify')
@@ -397,7 +397,7 @@ describe('api: /users', () => {
                 const email = global.inbox.pop();
                 global.inbox.length.should.equal(0);
                 email.to.should.eql([{ address: 'bob@getodk.org', name: '' }]);
-                email.subject.should.equal('ODK Central account password reset');
+                email.subject.should.equal('Field Data account password reset');
 
                 return service.post('/v1/sessions')
                   .send({ email: 'bob@getodk.org', password: 'password4bob' })
@@ -662,8 +662,8 @@ describe('api: /users', () => {
                 const email = global.inbox.pop();
                 global.inbox.length.should.equal(0);
                 email.to.should.eql([{ address: 'alice@getodk.org', name: '' }]);
-                email.subject.should.equal('ODK Central account email changed');
-                email.html.should.equal('<html>Hello!<p><p>We are emailing because you have an ODK Central account, and somebody has just changed the email address associated with the account from this one you are reading right now (alice@getodk.org) to a new address (david123@getodk.org).</p><p>If this is expected, you can ignore this email. If it is not expected, please contact your ODK system administrator immediately.</p></html>');
+                email.subject.should.equal('Field Data account email changed');
+                email.html.should.equal('<html>Hello!<p><p>We are emailing because you have a Field Data account, and somebody has just changed the email address associated with the account from this one you are reading right now (alice@getodk.org) to a new address (david123@getodk.org).</p><p>If this is expected, you can ignore this email. If it is not expected, please contact your Field Data system administrator immediately.</p></html>');
               })))));
     }
 
@@ -802,7 +802,7 @@ describe('api: /users', () => {
                   const email = global.inbox.pop();
                   global.inbox.length.should.equal(0);
                   email.to.should.eql([{ address: 'alice@getodk.org', name: '' }]);
-                  email.subject.should.equal('ODK Central account password change');
+                  email.subject.should.equal('Field Data account password change');
                 })))));
 
         it('should log an audit on password change', testService((service, { Audits, Users }) =>

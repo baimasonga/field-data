@@ -10,7 +10,6 @@ const testData = require('../../../data/xml');
 const { publishWithNote } = require('../../../util/scenarios');
 const { Form } = require(appRoot + '/lib/model/frames');
 const { exhaust } = require(appRoot + '/lib/worker/worker');
-const { omit } = require(appRoot + '/lib/util/util');
 
 describe('api: /projects/:id/forms (create, read, update)', () => {
 
@@ -359,100 +358,60 @@ describe('api: /projects/:id/forms (create, read, update)', () => {
                 body.map((a) => a.action).should.eql(['form.update.publish', 'form.create']);
               }))))));
 
-    describe('Enketo ID for draft', () => {
-      it('should request an enketoId', testService(async (service, { env }) => {
+    // Field Data renders every form with the bundled Web Forms engine. The
+    // "enketoId" fields keep their names for API compatibility, but hold
+    // opaque native link ids that are generated locally: Enketo is never
+    // contacted, and its availability makes no difference.
+    describe('native web form link for draft', () => {
+      it('should assign a native draft link id without contacting Enketo', testService(async (service) => {
         const asAlice = await service.login('alice');
         const { body } = await asAlice.post('/v1/projects/1/forms')
           .set('Content-Type', 'application/xml')
           .send(testData.forms.simple2)
           .expect(200);
-        global.enketo.callCount.should.equal(1);
-        global.enketo.createData.should.eql({
-          openRosaUrl: `${env.domain}/v1/test/${body.draftToken}/projects/1/forms/simple2/draft`,
-          xmlFormId: 'simple2',
-          token: undefined
-        });
-        body.enketoId.should.equal('::abcdefgh');
+        global.enketo.callCount.should.equal(0);
+        body.enketoId.should.match(/^wd[0-9a-f]{32}$/);
         should.not.exist(body.enketoOnceId);
       }));
 
-      it('should return with success even if request to Enketo fails', testService(async (service) => {
+      it('should assign the link id even if Enketo is unavailable', testService(async (service) => {
         const asAlice = await service.login('alice');
         global.enketo.state = 'error';
         const { body } = await asAlice.post('/v1/projects/1/forms')
           .set('Content-Type', 'application/xml')
           .send(testData.forms.simple2)
           .expect(200);
-        should.not.exist(body.enketoId);
+        body.enketoId.should.match(/^wd[0-9a-f]{32}$/);
         should.not.exist(body.enketoOnceId);
       }));
 
-      it('should wait for Enketo only briefly @slow', testService(async (service) => {
+      it('should keep the same link id after the worker runs', testService(async (service, container) => {
         const asAlice = await service.login('alice');
-        global.enketo.wait = (done) => { setTimeout(done, 600); };
-        const { body } = await asAlice.post('/v1/projects/1/forms')
+        const { body: created } = await asAlice.post('/v1/projects/1/forms')
           .set('Content-Type', 'application/xml')
           .send(testData.forms.simple2)
           .expect(200);
-        should.not.exist(body.enketoId);
-        should.not.exist(body.enketoOnceId);
-      }));
-
-      it('should request an enketoId from worker if request from endpoint fails', testService(async (service, container) => {
-        const asAlice = await service.login('alice');
-
-        // First request to Enketo, from the endpoint
-        global.enketo.state = 'error';
-        await asAlice.post('/v1/projects/1/forms')
-          .set('Content-Type', 'application/xml')
-          .send(testData.forms.simple2)
-          .expect(200);
-
-        // Second request, from the worker
-        global.enketo.callCount.should.equal(1);
         await exhaust(container);
-        global.enketo.callCount.should.equal(2);
-        const { body } = await asAlice.get('/v1/projects/1/forms/simple2')
+        global.enketo.callCount.should.equal(0);
+        const { body } = await asAlice.get('/v1/projects/1/forms/simple2/draft')
           .expect(200);
-        global.enketo.createData.should.eql({
-          openRosaUrl: `${container.env.domain}/v1/test/${body.draftToken}/projects/1/forms/simple2/draft`,
-          xmlFormId: 'simple2',
-          token: undefined
-        });
-        body.enketoId.should.equal('::abcdefgh');
-        should.not.exist(body.enketoOnceId);
-      }));
-
-      it('should not request an enketoId from worker if request from endpoint succeeds', testService(async (service, container) => {
-        const asAlice = await service.login('alice');
-        await asAlice.post('/v1/projects/1/forms')
-          .set('Content-Type', 'application/xml')
-          .send(testData.forms.simple2)
-          .expect(200);
-        global.enketo.callCount.should.equal(1);
-        await exhaust(container);
-        global.enketo.callCount.should.equal(1);
+        body.enketoId.should.equal(created.enketoId);
       }));
     });
 
-    describe('Enketo IDs for published form', () => {
-      it('should request Enketo IDs', testService(async (service, { env }) => {
+    describe('native web form links for published form', () => {
+      it('should assign native link ids without contacting Enketo', testService(async (service) => {
         const asAlice = await service.login('alice');
         const { body } = await asAlice.post('/v1/projects/1/forms?publish=true')
           .set('Content-Type', 'application/xml')
           .send(testData.forms.simple2)
           .expect(200);
-        // This will make a published enketo token and a draft token even though the draft is not used
-        global.enketo.callCount.should.equal(2);
-        omit(['token'], global.enketo.createData).should.eql({
-          openRosaUrl: `${env.domain}/v1/projects/1`,
-          xmlFormId: 'simple2'
-        });
-        body.enketoId.should.equal('::abcdefgh');
-        body.enketoOnceId.should.equal('::::abcdefgh');
+        global.enketo.callCount.should.equal(0);
+        body.enketoId.should.match(/^wf[0-9a-f]{32}$/);
+        body.enketoOnceId.should.match(/^wo[0-9a-f]{32}$/);
       }));
 
-      it('should return with success even if request to Enketo fails', testService(async (service) => {
+      it('should assign the link ids even if Enketo is unavailable', testService(async (service) => {
         const asAlice = await service.login('alice');
         global.enketo.state = 'error';
         global.enketo.autoReset = false;
@@ -460,71 +419,36 @@ describe('api: /projects/:id/forms (create, read, update)', () => {
           .set('Content-Type', 'application/xml')
           .send(testData.forms.simple2)
           .expect(200);
-        should.not.exist(body.enketoId);
-        should.not.exist(body.enketoOnceId);
+        body.enketoId.should.match(/^wf[0-9a-f]{32}$/);
+        body.enketoOnceId.should.match(/^wo[0-9a-f]{32}$/);
       }));
 
-      it('should wait for Enketo only briefly @slow', testService(async (service) => {
-        const asAlice = await service.login('alice');
-        global.enketo.wait = (done) => { setTimeout(done, 600); };
-        global.enketo.autoReset = false;
-        const { body } = await asAlice.post('/v1/projects/1/forms?publish=true')
-          .set('Content-Type', 'application/xml')
-          .send(testData.forms.simple2)
-          .expect(200);
-        should.not.exist(body.enketoId);
-        should.not.exist(body.enketoOnceId);
-      }));
-
-      it('should wait for published Enketo only briefly @slow', testService(async (service) => {
+      it('should assign link ids when a draft is published', testService(async (service) => {
         const asAlice = await service.login('alice');
         await asAlice.post('/v1/projects/1/forms')
           .set('Content-Type', 'application/xml')
           .send(testData.forms.simple2)
           .expect(200);
-        global.enketo.wait = (done) => { setTimeout(done, 600); };
-        const { body } = await asAlice.post('/v1/projects/1/forms/simple2/draft/publish');
-        should.not.exist(body.enketoId);
-        should.not.exist(body.enketoOnceId);
-      }));
-
-      it('should request Enketo IDs from worker if request from endpoint fails', testService(async (service, container) => {
-        const asAlice = await service.login('alice');
-
-        // First request to Enketo, from the endpoint
-        global.enketo.state = 'error';
-        global.enketo.autoReset = false;
-        await asAlice.post('/v1/projects/1/forms?publish=true')
-          .set('Content-Type', 'application/xml')
-          .send(testData.forms.simple2)
+        await asAlice.post('/v1/projects/1/forms/simple2/draft/publish')
           .expect(200);
-
-        // reset enketo mock to its default behavior
-        // also resets callCount
-        global.enketo.reset();
-
-        // Second request, from the worker
-        await exhaust(container);
-        global.enketo.callCount.should.equal(1);
         const { body } = await asAlice.get('/v1/projects/1/forms/simple2')
           .expect(200);
-        omit(['token'], global.enketo.createData).should.eql({
-          openRosaUrl: `${container.env.domain}/v1/projects/1`,
-          xmlFormId: 'simple2'
-        });
-        body.enketoId.should.equal('::abcdefgh');
-        body.enketoOnceId.should.equal('::::abcdefgh');
+        body.enketoId.should.match(/^wf[0-9a-f]{32}$/);
+        body.enketoOnceId.should.match(/^wo[0-9a-f]{32}$/);
       }));
 
-      it('should not request Enketo IDs from worker if request from endpoint succeeds', testService(async (service, container) => {
+      it('should keep the same link ids after the worker runs', testService(async (service, container) => {
         const asAlice = await service.login('alice');
-        await asAlice.post('/v1/projects/1/forms?publish=true')
+        const { body: created } = await asAlice.post('/v1/projects/1/forms?publish=true')
           .set('Content-Type', 'application/xml')
           .send(testData.forms.simple2)
           .expect(200);
-        global.enketo.callCount.should.equal(2);
         await exhaust(container);
-        global.enketo.callCount.should.equal(2);
+        global.enketo.callCount.should.equal(0);
+        const { body } = await asAlice.get('/v1/projects/1/forms/simple2')
+          .expect(200);
+        body.enketoId.should.equal(created.enketoId);
+        body.enketoOnceId.should.equal(created.enketoOnceId);
       }));
     });
 
@@ -1075,24 +999,20 @@ describe('api: /projects/:id/forms (create, read, update)', () => {
                 body.submissions.should.equal(0);
               })))));
 
-      it('should return the correct enketoId', testService((service) =>
-        service.login('alice', (asAlice) =>
-          asAlice.post('/v1/projects/1/forms?publish=true')
-            .set('Content-Type', 'application/xml')
-            .send(testData.forms.simple2)
-            .expect(200)
-            .then(() => {
-              global.enketo.enketoId = '::ijklmnop';
-              return asAlice.post('/v1/projects/1/forms/simple2/draft')
-                .expect(200)
-                .then(() => asAlice.get('/v1/projects/1/forms/simple2')
-                  .set('X-Extended-Metadata', true)
-                  .expect(200)
-                  .then(({ body }) => {
-                    body.enketoId.should.equal('::abcdefgh');
-                    body.enketoOnceId.should.equal('::::abcdefgh');
-                  }));
-            }))));
+      it('should return the published enketoId, not the draft one', testService(async (service) => {
+        const asAlice = await service.login('alice');
+        const { body: published } = await asAlice.post('/v1/projects/1/forms?publish=true')
+          .set('Content-Type', 'application/xml')
+          .send(testData.forms.simple2)
+          .expect(200);
+        await asAlice.post('/v1/projects/1/forms/simple2/draft')
+          .expect(200);
+        const { body } = await asAlice.get('/v1/projects/1/forms/simple2')
+          .set('X-Extended-Metadata', true)
+          .expect(200);
+        body.enketoId.should.equal(published.enketoId);
+        body.enketoOnceId.should.equal(published.enketoOnceId);
+      }));
 
       describe('publishNotes', () => {
         it('should return publishNotes with extended metadata', testService(async (service) => {

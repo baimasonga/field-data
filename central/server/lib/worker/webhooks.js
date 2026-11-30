@@ -294,7 +294,11 @@ const googleAccessToken = (outcome) => {
 };
 
 const dispatchWebhooks = async (container, event) => {
-  const { all, run } = container;
+  const { all, run, oneFirst } = container;
+
+  // Most events in most deployments have no webhook to go to. Settle that
+  // with one cheap lookup before the matching query, which joins forms.
+  if (!await oneFirst(sql`select exists(select 1 from field_data_webhooks where active = true)`)) return;
 
   const webhooks = await all(sql`
     select id, url, secret, target, config, "formId" from field_data_webhooks

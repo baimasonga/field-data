@@ -22,6 +22,7 @@ const { buildSubmission } = require('../data/odk-reporter');
 
 // This is a stub reporter for when it is not configured
 const noopReporter = {
+  configured: false,
   submit: () => Promise.reject(Problem.internal.analyticsNotConfigured()),
 };
 
@@ -50,6 +51,7 @@ const odkReporter = (url, formId, version) => {
   });
 
   return {
+    configured: true,
     submit: _submit,
   };
 };

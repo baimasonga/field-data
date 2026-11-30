@@ -8,6 +8,15 @@ const setConfig = (Configs, value) =>
   Configs.set(Config.forKey('analytics').fromValue(value));
 
 describe('task: analytics', () => {
+  // Field Data ships with no analytics endpoint, so in a real deployment the
+  // task stops here. The tests below supply a configured mock reporter.
+  it('should refuse to run if no analytics endpoint is configured', testTask(({ Configs, analyticsReporter }) => {
+    analyticsReporter.configured = false; // eslint-disable-line no-param-reassign
+    return setConfig(Configs, { enabled: true })
+      .then(() => runAnalytics())
+      .should.be.rejectedWith(/not been configured to report Analytics/);
+  }));
+
   it('should not compute analytics if not enabled', testTask(() =>
     runAnalytics()
       .then((res) => {

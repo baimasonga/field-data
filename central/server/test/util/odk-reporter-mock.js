@@ -16,6 +16,7 @@ const { buildSubmission } = require(appRoot + '/lib/data/odk-reporter');
 class ODKReporterMock {
 
   resetMock() {
+    this.configured = true;
     this.dataSent = null;
     this.mockError = null;
   }

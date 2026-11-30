@@ -1537,14 +1537,17 @@ describe('api: /forms/:id/submissions', () => {
           asAlice.get('/v1/projects/1/forms/simple/submissions/one/edit')
             .expect(404)))));
 
-    it('should reject if the form does not have an enketoId', testService((service) =>
-      service.login('alice', (asAlice) =>
-        asAlice.post('/v1/projects/1/forms/simple/submissions')
-          .send(testData.instances.simple.one)
-          .set('Content-Type', 'application/xml')
-          .expect(200)
-          .then(() => asAlice.get('/v1/projects/1/forms/simple/submissions/one/edit')
-            .expect(409)))));
+    // Every form gets a native link id when it is created, so a form without one
+    // only exists in a database carried over from ODK Central. Clear it by hand.
+    it('should reject if the form does not have an enketoId', testService((service, { run }) =>
+      run(sql`update forms set "enketoId"=null`)
+        .then(() => service.login('alice', (asAlice) =>
+          asAlice.post('/v1/projects/1/forms/simple/submissions')
+            .send(testData.instances.simple.one)
+            .set('Content-Type', 'application/xml')
+            .expect(200)
+            .then(() => asAlice.get('/v1/projects/1/forms/simple/submissions/one/edit')
+              .expect(409))))));
 
     it('should reject if the form is closing', testService((service, { run }) =>
       run(sql`update forms set "enketoId"='myenketoid'`)
@@ -1563,12 +1566,13 @@ describe('api: /forms/:id/submissions', () => {
                 /trying to edit a submission of a Form that is in Closing or Closed/.test(body.message).should.equal(true);
               }))))));
 
+    // Field Data turns Web Forms on for every form and the API cannot turn them
+    // off, so the Enketo edit branch is only reachable for a form whose
+    // webformsEnabled was set false directly in the database.
     it('should redirect to the edit_url', testService((service, { run }) =>
-      run(sql`update forms set "enketoId"='myenketoid'`)
+      run(sql`update forms set "enketoId"='myenketoid', "webformsEnabled"=false`)
         .then(() => service.login('alice', (asAlice) =>
-          asAlice.patch('/v1/projects/1/forms/simple')
-            .send({ webformsEnabled: false })
-            .expect(200)
+          Promise.resolve()
             .then(() => asAlice.post('/v1/projects/1/forms/simple/submissions')
               .send(testData.instances.simple.one)
               .set('Content-Type', 'application/xml')
@@ -1584,9 +1588,7 @@ describe('api: /forms/:id/submissions', () => {
           .set('Content-Type', 'text/xml')
           .send(testData.forms.binaryType)
           .expect(200)
-          .then(() => asAlice.patch('/v1/projects/1/forms/binaryType')
-            .send({ webformsEnabled: false })
-            .expect(200)
+          .then(() => run(sql`update forms set "webformsEnabled"=false where "xmlFormId"='binaryType'`)
             .then(() => asAlice.post('/v1/projects/1/forms/binaryType/submissions')
               .send(testData.instances.binaryType.both)
               .set('Content-Type', 'application/xml')

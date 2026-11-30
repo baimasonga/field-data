@@ -36,40 +36,25 @@ describe('transaction integration', () => {
   });
 });
 
-// resolves in ms ms
-const sometime = (ms) => new Promise((done) => { setTimeout(done, ms); });
-
-describe('enketo worker transaction', () => {
-  it('should not allow a write conflict @slow', testContainerFullTrx(async (container) => {
-    let flush;
-    let workerTicket;
-
+// This used to prove that the worker held its lock on a form while it waited
+// for Enketo, so a concurrent update had to wait too. Field Data provisions
+// native link ids locally, so the publish job makes no outside request and has
+// nothing to wait on. What still matters is that the job leaves existing ids
+// alone and that a concurrent update goes through.
+describe('form publish worker transaction', () => {
+  it('should keep existing link ids and not block a concurrent update', testContainerFullTrx(async (container) => {
     const { Audits, Forms, oneFirst } = container;
 
-    try {
-      const simple = (await Forms.getByProjectAndXmlFormId(1, 'simple', Form.WithoutDef)).get();
-      await Audits.log(null, 'form.update.publish', simple);
+    const simple = (await Forms.getByProjectAndXmlFormId(1, 'simple', Form.WithoutDef)).get();
+    await Audits.log(null, 'form.update.publish', simple);
 
-      global.enketo.wait = (f) => { flush = f; };
-      workerTicket = exhaust(container);
-      // eslint-disable-next-line no-await-in-loop
-      while (flush == null) await sometime(50);
+    await Promise.all([ exhaust(container), Forms.update(simple, { state: 'closed' }) ]);
+    global.enketo.callCount.should.equal(0);
 
-      Forms.update(simple, { state: 'closed' });
-
-      // now we wait to see if we have deadlocked, which we want.
-      await sometime(400);
-      (await Forms.getByProjectAndXmlFormId(1, 'simple', Form.WithoutDef)).get()
-        .state.should.equal('open');
-    } finally {
-      // now finally resolve the locks.
-      flush?.();
-      if (workerTicket) await workerTicket;
-      await sometime(100); // TODO: oh NO why is this necessary now?
-
-      (await oneFirst(sql`select state from forms where "projectId"=1 and "xmlFormId"='simple'`))
-        .should.equal('closed');
-    }
+    const after = (await Forms.getByProjectAndXmlFormId(1, 'simple', Form.WithoutDef)).get();
+    after.enketoId.should.equal(simple.enketoId);
+    after.enketoOnceId.should.equal(simple.enketoOnceId);
+    (await oneFirst(sql`select state from forms where "projectId"=1 and "xmlFormId"='simple'`))
+      .should.equal('closed');
   }));
 });
-
