@@ -18,6 +18,8 @@ permissions:
   contents: read
 jobs:
   startup:
+    # The database matches Supabase's PostgreSQL major version. pg_dump refuses
+    # a newer server, so an older smoke database hid the backup failure.
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -42,7 +44,7 @@ jobs:
           docker network create field-data-smoke
           docker run -d --name database --network field-data-smoke \
             -e POSTGRES_PASSWORD=smoke-only-password \
-            -v /tmp/smoke-tls:/tls:ro --entrypoint bash postgres:15-bookworm -c '
+            -v /tmp/smoke-tls:/tls:ro --entrypoint bash postgres:17-bookworm -c '
               cp /tls/server.* /tmp/
               chown postgres:postgres /tmp/server.*
               chmod 600 /tmp/server.key
@@ -53,6 +55,12 @@ jobs:
             sleep 2
           done
           docker exec database psql -U postgres -c 'CREATE SCHEMA field_data'
+          # Like Supabase, keep extensions in their own schema. A schema-scoped
+          # dump leaves them out, so a restore must provide them first.
+          docker exec database psql -U postgres -v ON_ERROR_STOP=1 \
+            -c 'CREATE SCHEMA extensions' \
+            -c 'CREATE EXTENSION citext SCHEMA extensions' \
+            -c 'CREATE EXTENSION pg_trgm SCHEMA extensions'
       - name: Exercise complete application startup
         run: |
           docker run -d --name app --network field-data-smoke -p 8080:8080 \
@@ -92,6 +100,38 @@ jobs:
           done
           echo "Administrator login never succeeded (last status $code)."
           exit 1
+      - name: Back up with the image's pg_dump and restore into an empty database
+        # Uses the same function as the backup runner. The upload to object
+        # storage is not exercised here; the dump, encryption and restore are.
+        run: |
+          docker exec -e FIELD_DATA_BACKUP_PASSPHRASE=smoke-only-backup-passphrase -w /usr/odk app node -e '
+            const fs = require("node:fs");
+            const { pipeline } = require("node:stream/promises");
+            const { getEncryptedPgDumpStream } = require("./lib/util/backup");
+            (async () => {
+              const stream = await getEncryptedPgDumpStream(process.env.FIELD_DATA_BACKUP_PASSPHRASE);
+              await pipeline(stream, fs.createWriteStream("/tmp/smoke-backup.enc.bin"));
+              console.log(`Encrypted backup: ${fs.statSync("/tmp/smoke-backup.enc.bin").size} bytes`);
+            })().catch(error => { console.error(error.message); process.exit(1); });'
+          docker exec -e ODK_BACKUP_PASSPHRASE=smoke-only-backup-passphrase app \
+            openssl enc -d -chacha20 -pbkdf2 -pass env:ODK_BACKUP_PASSPHRASE \
+            -in /tmp/smoke-backup.enc.bin > /tmp/smoke-backup.pgdump
+          docker exec database psql -U postgres -c 'CREATE DATABASE restore_check'
+          # The recovery steps in cloudflare/README.md: extensions come first.
+          docker exec database psql -U postgres -d restore_check -v ON_ERROR_STOP=1 \
+            -c 'CREATE SCHEMA extensions' \
+            -c 'CREATE EXTENSION citext SCHEMA extensions' \
+            -c 'CREATE EXTENSION pg_trgm SCHEMA extensions'
+          docker exec -i database pg_restore -U postgres -d restore_check \
+            --no-owner --no-acl --exit-on-error < /tmp/smoke-backup.pgdump
+          count() { docker exec database psql -U postgres -d "$1" -Atc \
+            "select count(*) from information_schema.tables where table_schema='field_data'"; }
+          users() { docker exec database psql -U postgres -d "$1" -Atc 'select count(*) from field_data.users'; }
+          echo "Tables: source $(count postgres), restored $(count restore_check)"
+          echo "Users: source $(users postgres), restored $(users restore_check)"
+          test "$(count postgres)" -gt 0
+          test "$(count postgres)" = "$(count restore_check)"
+          test "$(users postgres)" = "$(users restore_check)"
       - name: Exercise startup without /dev/shm
         run: |
           # Cloudflare's container runtime does not mount /dev/shm, which the
