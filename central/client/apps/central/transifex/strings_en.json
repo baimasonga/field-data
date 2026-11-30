@@ -6253,41 +6253,75 @@
       }
     },
     "HomeSummary": {
-      "greet": {
-        "morning": {
-          "string": "Good morning"
+      "title": {
+        "string": "{count, plural, one {Today across {count} project} other {Today across {count} projects}}",
+        "developer_comment": "{count} is a number of projects."
+      },
+      "titleLoading": {
+        "string": "Today"
+      },
+      "figures": {
+        "string": "Key figures"
+      },
+      "unavailable": {
+        "string": "Unavailable"
+      },
+      "attention": {
+        "title": {
+          "string": "Needs your attention"
         },
-        "afternoon": {
-          "string": "Good afternoon"
+        "count": {
+          "string": "{count, plural, one {{count} item, most urgent first} other {{count} items, most urgent first}}"
         },
-        "evening": {
-          "string": "Good evening"
+        "none": {
+          "string": "Nothing needs you right now. New flags and drafts will show up here."
         },
-        "morningName": {
-          "string": "Good morning, {name}"
+        "issues": {
+          "string": "{count, plural, one {{count} submission marked as having issues} other {{count} submissions marked as having issues}}"
         },
-        "afternoonName": {
-          "string": "Good afternoon, {name}"
+        "received": {
+          "string": "{count, plural, one {{count} submission waiting for a first review} other {{count} submissions waiting for a first review}}"
         },
-        "eveningName": {
-          "string": "Good evening, {name}"
+        "quietOne": {
+          "string": "{count, plural, one {No submissions for {days} day} other {No submissions for {days} days}}"
+        },
+        "quietMany": {
+          "string": "{count, plural, one {{count} live form has had no submissions for {days} days or more} other {{count} live forms have had no submissions for {days} days or more}}"
+        },
+        "drafts": {
+          "string": "{count, plural, one {{count} form draft not yet published} other {{count} form drafts not yet published}}"
+        },
+        "acrossForms": {
+          "string": "{count, plural, one {Across {count} form} other {Across {count} forms}}"
+        },
+        "acrossProjects": {
+          "string": "{count, plural, one {Across {count} project} other {Across {count} projects}}"
+        },
+        "review": {
+          "string": "Review"
+        },
+        "open": {
+          "string": "Open"
+        },
+        "openDraft": {
+          "string": "Open"
         }
       },
-      "subtitle": {
-        "string": "Here’s what’s happening across your field operations."
-      },
       "stat": {
-        "projects": {
-          "string": "Active projects"
+        "submissions": {
+          "string": "Submissions, all time"
+        },
+        "issues": {
+          "string": "Marked as having issues"
         },
         "forms": {
-          "string": "Published forms"
+          "string": "Live forms"
         },
-        "submissions": {
-          "string": "Total submissions"
+        "formsNote": {
+          "string": "{count, plural, one {Across {count} project} other {Across {count} projects}}"
         },
         "users": {
-          "string": "Team members"
+          "string": "Web users"
         }
       }
     },
