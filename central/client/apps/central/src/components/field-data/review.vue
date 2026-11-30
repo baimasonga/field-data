@@ -32,8 +32,7 @@
             {{ $t('refresh') }}
           </button>
         </div>
-        <p v-if="forms.length === 0">{{ $t('noForms') }}</p>
-        <div v-else class="fd-review-layout">
+        <div class="fd-review-layout">
           <nav class="fd-review-toc" :aria-label="$t('toc.label')">
             <template v-for="group of tocGroups" :key="group.key">
               <p class="fd-review-toc-heading">{{ group.label }}</p>
@@ -43,7 +42,9 @@
           </nav>
           <div class="fd-review-blocks">
             <section id="review-claims" class="fd-review-block">
-              <submission-review-queue :key="`${projectId}:${xmlFormId}`"
+              <!-- Only the claim queue needs a form; project-level panels stay available. -->
+              <p v-if="forms.length === 0">{{ $t('noForms') }}</p>
+              <submission-review-queue v-else :key="`${projectId}:${xmlFormId}`"
                 :project-id="projectId" :xml-form-id="xmlFormId" :can-review="canReview"
                 @asset-source="sourceClaimVersionId = $event"/>
             </section>
