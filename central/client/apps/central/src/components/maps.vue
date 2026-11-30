@@ -227,7 +227,7 @@ const formatDate = iso => (iso == null
   "en": {
     "title": "Maps",
     "subtitle": "Where collection is happening, across {forms}",
-    "countForms": "no Forms | 1 Form | {count} Forms",
+    "countForms": "{count} Form | {count} Forms",
     "count": "{count} located Submissions",
     "countTruncated": "Showing the first {count} located Submissions",
     "filter": {
@@ -241,7 +241,7 @@ const formatDate = iso => (iso == null
       "lastSubmission": "Last Submission"
     },
     "action": {
-      "openSubmission": "Open this Form's Submissions"
+      "openSubmission": "Open this Form’s Submissions"
     },
     "empty": "No Submission in any Project you can see carries a location."
   }

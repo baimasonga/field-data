@@ -114,6 +114,42 @@
         "string": "Dashboard",
         "developer_comment": "This is the title of the Field Data operations section."
       },
+      "explore": {
+        "string": "Data Explorer",
+        "developer_comment": "This is the title of the Field Data operations section."
+      },
+      "review": {
+        "string": "Review Queue",
+        "developer_comment": "This is the title of the Field Data operations section."
+      },
+      "cleaning": {
+        "string": "Data Cleaning",
+        "developer_comment": "This is the title of the Field Data operations section."
+      },
+      "templates": {
+        "string": "Project Templates",
+        "developer_comment": "This is the title of the Field Data operations section."
+      },
+      "team": {
+        "string": "Field Teams",
+        "developer_comment": "This is the title of the Field Data operations section."
+      },
+      "cases": {
+        "string": "Cases",
+        "developer_comment": "This is the title of the Field Data operations section."
+      },
+      "assignments": {
+        "string": "Assignments",
+        "developer_comment": "This is the title of the Field Data operations section."
+      },
+      "report": {
+        "string": "Reports",
+        "developer_comment": "This is the title of the Field Data operations section."
+      },
+      "dhis2": {
+        "string": "DHIS2 Mapping",
+        "developer_comment": "This is the title of the Field Data operations section."
+      },
       "media": {
         "string": "Media Library",
         "developer_comment": "This is the title of the Field Data operations section."
@@ -564,7 +600,7 @@
   },
   "field": {
     "comment": {
-      "string": "Leave a commentâ€¦",
+      "string": "Leave a comment…",
       "developer_comment": "This is the text of a form field."
     },
     "dateRange": {
@@ -861,7 +897,7 @@
       "string": "The Submission has been restored."
     },
     "entityRestored": {
-      "string": "Entity â€œ{label}â€ has been restored."
+      "string": "Entity “{label}” has been restored."
     }
   },
   "moreInfo": {
@@ -892,7 +928,7 @@
   },
   "login": {
     "odkLogo": {
-      "string": "ODK logo"
+      "string": "Field Data logo"
     },
     "defaultTitle": {
       "string": "Welcome to Field Data"
@@ -903,20 +939,27 @@
     "heroImage": {
       "string": "Login image",
       "developer_comment": "An image shown on the login page"
+    },
+    "tagline": {
+      "string": "Offline Field Operations Platform",
+      "developer_comment": "Brand-panel tagline and region line on the account pages"
+    },
+    "region": {
+      "string": "Built for field teams across Sierra Leone & West Africa"
     }
   },
   "analytics": {
     "alwaysImprove": {
-      "string": "We are always trying to improve ODK Central."
+      "string": "We are always trying to improve Field Data."
     },
     "needFeedback": {
       "full": {
-        "string": "To do this, we need {your} feedback, so that we can understand how you are using Central, and how it could be better for you.",
-        "developer_comment": "\"This\" refers to improving Central.\n\n{your} is a separate string that will be translated below. Its text will be formatted within ODK Central, for example, it might be bold or a link. Its text is:\n\nyour"
+        "string": "To do this, we need {your} feedback, so that we can understand how you are using Field Data, and how it could be better for you.",
+        "developer_comment": "\"This\" refers to improving Field Data.\n\n{your} is a separate string that will be translated below. Its text will be formatted within ODK Central, for example, it might be bold or a link. Its text is:\n\nyour"
       },
       "your": {
         "string": "your",
-        "developer_comment": "This text will be formatted within ODK Central, for example, it might be bold or a link. It will be inserted where {your} is in the following text:\n\nTo do this, we need {your} feedback, so that we can understand how you are using Central, and how it could be better for you."
+        "developer_comment": "This text will be formatted within ODK Central, for example, it might be bold or a link. It will be inserted where {your} is in the following text:\n\nTo do this, we need {your} feedback, so that we can understand how you are using Field Data, and how it could be better for you."
       }
     },
     "mailingListOptIn": {
@@ -968,7 +1011,7 @@
       "developer_comment": "This is the UUID of an Entity."
     },
     "noProperties": {
-      "string": "This Form only sets the â€œlabelâ€."
+      "string": "This Form only sets the “label”."
     },
     "noEntity": {
       "string": "(none)"
@@ -1034,7 +1077,7 @@
       "string": "Last update"
     },
     "loading": {
-      "string": "Loadingâ€¦"
+      "string": "Loading…"
     },
     "map": {
       "string": "Map"
@@ -1118,7 +1161,7 @@
     "request": {
       "alert": {
         "fileSize": {
-          "string": "The file â€œ{name}â€ that you are trying to upload is larger than the 100 MB limit."
+          "string": "The file “{name}” that you are trying to upload is larger than the 100 MB limit."
         },
         "entityTooLarge": {
           "string": "The data that you are trying to upload is too large."
@@ -1133,7 +1176,7 @@
         "developer_comment": "{message} is a description of the problem."
       },
       "invalidCSV": {
-        "string": "The file â€œ{name}â€ is not a valid .csv file. It cannot be read."
+        "string": "The file “{name}” is not a valid .csv file. It cannot be read."
       },
       "rowError": {
         "string": "There is a problem on row {row} of the file: {message}",
@@ -1165,7 +1208,7 @@
       "problem": {
         "404_1": {
           "string": "The resource you are looking for cannot be found. The resource may have been deleted.",
-          "developer_comment": "A \"resource\" is a generic term for something in Central, for example, a Project, a Web User, or a Form."
+          "developer_comment": "A \"resource\" is a generic term for something in Field Data, for example, a Project, a Web User, or a Form."
         },
         "409_17": {
           "message": {
@@ -1240,13 +1283,13 @@
         },
         "error": {
           "auth-ok-user-not-found": {
-            "string": "There is no Central account associated with your email address. Please ask your Central administrator to create an account for you to continue."
+            "string": "There is no Field Data account associated with your email address. Please ask your Field Data administrator to create an account for you to continue."
           },
           "email-not-verified": {
             "string": "Your email address has not been verified by your login server. Please contact your server administrator."
           },
           "email-claim-not-provided": {
-            "string": "Central could not access the email address associated with your account. This could be because your server administrator has configured something incorrectly, or has not set an email address for your account. It could also be the result of privacy options that you can choose during the login process. If so, please try again and ensure that your email is shared."
+            "string": "Field Data could not access the email address associated with your account. This could be because your server administrator has configured something incorrectly, or has not set an email address for your account. It could also be the result of privacy options that you can choose during the login process. If so, please try again and ensure that your email is shared."
           },
           "internal-server-error": {
             "string": "Something went wrong during login. Please contact your server administrator."
@@ -1291,10 +1334,10 @@
           "0": {
             "full": {
               "string": "{weWillShare} and we accept the {termsOfService} and {privacyPolicy}.",
-              "developer_comment": "The following are separate strings that will be translated below. They will be formatted within ODK Central, for example, they might be bold or a link.\n\n- {weWillShare} has the text: We are willing to share anonymous usage data monthly with the Central team,\n- {termsOfService} has the text: Terms of Service\n- {privacyPolicy} has the text: Privacy Policy"
+              "developer_comment": "The following are separate strings that will be translated below. They will be formatted within ODK Central, for example, they might be bold or a link.\n\n- {weWillShare} has the text: We are willing to share anonymous usage data monthly with the Field Data team,\n- {termsOfService} has the text: Terms of Service\n- {privacyPolicy} has the text: Privacy Policy"
             },
             "weWillShare": {
-              "string": "We are willing to share anonymous usage data monthly with the Central team,",
+              "string": "We are willing to share anonymous usage data monthly with the Field Data team,",
               "developer_comment": "This text will be formatted within ODK Central, for example, it might be bold or a link. It will be inserted where {weWillShare} is in the following text:\n\n{weWillShare} and we accept the {termsOfService} and {privacyPolicy}."
             },
             "termsOfService": {
@@ -1315,7 +1358,7 @@
             "string": "We are not interested in sharing any information."
           },
           "1": {
-            "string": "You wonâ€™t see a reminder about this again."
+            "string": "You won’t see a reminder about this again."
           }
         }
       },
@@ -1324,7 +1367,7 @@
           "string": "I am willing to include my contact information with the report."
         },
         "1": {
-          "string": "We may contact you to learn more about your usage of Central."
+          "string": "We may contact you to learn more about your usage of Field Data."
         }
       },
       "field": {
@@ -1345,18 +1388,18 @@
     },
     "AnalyticsIntroduction": {
       "title": {
-        "string": "Help Improve Central!",
+        "string": "Help Improve Field Data!",
         "developer_comment": "This is the title at the top of a pop-up."
       },
       "introduction": {
         "0": {
           "full": {
-            "string": "In the {usageReporting} tab in System Settings, you can choose to share anonymized usage data or contact information with the Central team.",
+            "string": "In the {usageReporting} tab in System Settings, you can choose to share anonymized usage data or contact information with the Field Data team.",
             "developer_comment": "{usageReporting} is a separate string that will be translated below. Its text will be formatted within ODK Central, for example, it might be bold or a link. Its text is:\n\nUsage Reporting"
           },
           "usageReporting": {
             "string": "Usage Reporting",
-            "developer_comment": "This text will be formatted within ODK Central, for example, it might be bold or a link. It will be inserted where {usageReporting} is in the following text:\n\nIn the {usageReporting} tab in System Settings, you can choose to share anonymized usage data or contact information with the Central team."
+            "developer_comment": "This text will be formatted within ODK Central, for example, it might be bold or a link. It will be inserted where {usageReporting} is in the following text:\n\nIn the {usageReporting} tab in System Settings, you can choose to share anonymized usage data or contact information with the Field Data team."
           }
         },
         "1": {
@@ -1365,7 +1408,7 @@
       },
       "action": {
         "improveCentral": {
-          "string": "Improve Central",
+          "string": "Improve Field Data",
           "developer_comment": "This is the text for an action, for example, the text of a button."
         }
       }
@@ -1373,7 +1416,7 @@
     "AnalyticsList": {
       "heading": {
         "0": {
-          "string": "Below, you can choose whether this Central server will share anonymous usage information with the Central team. This setting affects the entire server."
+          "string": "Below, you can choose whether this Field Data server will share anonymous usage information with the Field Data team. This setting affects the entire server."
         }
       },
       "auditsTitle": {
@@ -1707,6 +1750,39 @@
         "developer_comment": "This is the title of a single table in the analytics metrics report of other additional metrics that don't fit into other categories"
       }
     },
+    "AppRail": {
+      "label": {
+        "string": "Main navigation"
+      },
+      "current": {
+        "string": "current",
+        "developer_comment": "Used by screen readers to identify the currently-selected destination"
+      },
+      "nav": {
+        "dashboard": {
+          "string": "Dashboard"
+        },
+        "media": {
+          "string": "Media"
+        },
+        "integrations": {
+          "string": "Integrations"
+        },
+        "organizations": {
+          "string": "Organizations"
+        },
+        "backups": {
+          "string": "Backups"
+        },
+        "system": {
+          "string": "System",
+          "developer_comment": "The server itself: audit log and customization."
+        },
+        "administration": {
+          "string": "Administration"
+        }
+      }
+    },
     "AsyncRoute": {
       "alert": {
         "loadError": {
@@ -1756,6 +1832,36 @@
         }
       }
     },
+    "ChartBars": {
+      "showTable": {
+        "string": "Show the numbers"
+      },
+      "header": {
+        "count": {
+          "string": "Submissions",
+          "developer_comment": "This is the text of a table column header."
+        },
+        "share": {
+          "string": "Share",
+          "developer_comment": "This is the text of a table column header."
+        }
+      }
+    },
+    "ChartTrend": {
+      "showTable": {
+        "string": "Show the numbers"
+      },
+      "header": {
+        "date": {
+          "string": "Date",
+          "developer_comment": "This is the text of a table column header."
+        },
+        "count": {
+          "string": "Submissions",
+          "developer_comment": "This is the text of a table column header."
+        }
+      }
+    },
     "CollectQr": {
       "draft": {
         "string": "Temporary Testing Code",
@@ -1764,11 +1870,11 @@
     },
     "ConfigError": {
       "title": {
-        "string": "Error Loading Central",
+        "string": "Error Loading Field Data",
         "developer_comment": "This is the title at the top of a panel."
       },
       "body": {
-        "string": "There was an error loading Central."
+        "string": "There was an error loading Field Data."
       }
     },
     "ConfigLogin": {
@@ -1845,7 +1951,7 @@
       },
       "introduction": {
         "0": {
-          "string": "Are you sure you want to delete the Entity List â€œ{name}â€? This cannot be undone."
+          "string": "Are you sure you want to delete the Entity List “{name}”? This cannot be undone."
         }
       }
     },
@@ -1899,7 +2005,7 @@
         "developer_comment": "This is the title at the top of a pop-up."
       },
       "encrypted": {
-        "string": "This Project is encrypted. Forms and Submissions will not be able to modify any Entities in this List. Entities must be managed through Central or the API.",
+        "string": "This Project is encrypted. Forms and Submissions will not be able to modify any Entities in this List. Entities must be managed through Field Data or the API.",
         "developer_comment": "This is shown in the introduction as a usage note/warning when the project is encrypted."
       },
       "entityListName": {
@@ -1908,7 +2014,7 @@
       },
       "success": {
         "0": {
-          "string": "The Entity List â€œ{name}â€ has been created."
+          "string": "The Entity List “{name}” has been created."
         },
         "1": {
           "string": "You can get started with it by adding its data properties directly on this page, or by uploading Forms that use it. In this case, any properties the Form calls out will be automatically created when you publish the Form."
@@ -1916,7 +2022,7 @@
       },
       "problem": {
         "409_3": {
-          "string": "An Entity List already exists in this Project with the name of â€œ{datasetName}â€."
+          "string": "An Entity List already exists in this Project with the name of “{datasetName}”."
         }
       }
     },
@@ -1943,12 +2049,12 @@
           "string": "Delete Property"
         },
         "body": {
-          "string": "Are you sure you want to delete the Property â€œ{propertyName}â€? This cannot be undone.",
+          "string": "Are you sure you want to delete the Property “{propertyName}”? This cannot be undone.",
           "developer_comment": "This is shown on a confirmation dialog box. {propertyName} is the name of the property that is being deleted."
         }
       },
       "deleted": {
-        "string": "Property â€œ{name}â€ has been deleted.",
+        "string": "Property “{name}” has been deleted.",
         "developer_comment": "This is shown after a Property has been successfully deleted. {name} is the name of the deleted property."
       }
     },
@@ -1957,7 +2063,7 @@
         "string": "Delete Property"
       },
       "intro": {
-        "string": "Before you can delete the Property â€œ{propertyName}â€, you must:",
+        "string": "Before you can delete the Property “{propertyName}”, you must:",
         "developer_comment": "This text is followed by a list of actions."
       },
       "clearEntities": {
@@ -1999,7 +2105,7 @@
       },
       "problem": {
         "409_3": {
-          "string": "A property already exists in this Entity List with the name of â€œ{propertyName}â€."
+          "string": "A property already exists in this Entity List with the name of “{propertyName}”."
         }
       }
     },
@@ -2043,7 +2149,7 @@
           "developer_comment": "Placeholder text shown on a access rule filter dropdown."
         },
         "userPropertyLabel": {
-          "string": "is equal to the userâ€˜s",
+          "string": "is equal to the user‘s",
           "developer_comment": "This text is shown above the access rule filter dropdown. Translators are free not to translate this literally"
         },
         "userPropertyPlaceholder": {
@@ -2120,7 +2226,7 @@
       },
       "explanation": {
         "userAction": {
-          "string": "You are setting Entity creation to occur when Submissions are first received by Central."
+          "string": "You are setting Entity creation to occur when Submissions are first received by Field Data."
         },
         "implication": {
           "full": {
@@ -2168,13 +2274,13 @@
       },
       "onReceipt": {
         "label": {
-          "string": "Create Entities as soon as Submissions are received by Central"
+          "string": "Create Entities as soon as Submissions are received by Field Data"
         },
         "description": {
           "string": "You will not have a chance to review or revise data before Entities are created."
         },
         "successMessage": {
-          "string": "Entities will be created as soon as Submissions are received by Central."
+          "string": "Entities will be created as soon as Submissions are received by Field Data."
         }
       },
       "onApproval": {
@@ -2196,17 +2302,17 @@
       },
       "alert": {
         "delete": {
-          "string": "The Entity List â€œ{name}â€ has been successfully deleted."
+          "string": "The Entity List “{name}” has been successfully deleted."
         }
       },
       "dependentForms": {
         "description": {
           "0": {
-            "string": "The Entity List â€œ{name}â€ is linked to {formsCount}.",
+            "string": "The Entity List “{name}” is linked to {formsCount}.",
             "developer_comment": "{formsCount} is the number of Forms that are dependent on the Entity List. Example: 4 Forms"
           },
           "1": {
-            "string": "Before you can delete it, youâ€™ll need to unlink it from the related Forms.",
+            "string": "Before you can delete it, you’ll need to unlink it from the related Forms.",
             "developer_comment": "\"It\" refers to an Entity List."
           },
           "2": {
@@ -2215,7 +2321,7 @@
         },
         "formsCount": {
           "string": "{count, plural, one {{count} Form} other {{count} Forms}}",
-          "developer_comment": "This text will be inserted where {formsCount} is in the following sentence:\n\nThe Entity List â€œ{name}â€ is linked to {formsCount}."
+          "developer_comment": "This text will be inserted where {formsCount} is in the following sentence:\n\nThe Entity List “{name}” is linked to {formsCount}."
         }
       }
     },
@@ -2284,7 +2390,7 @@
           "string": "Preview has not finished processing for this Form. Please refresh later and try again."
         },
         "notOpen": {
-          "string": "In this version of ODK Central, preview is only available for Forms in the Open state."
+          "string": "In this version of Field Data, preview is only available for Forms in the Open state."
         }
       }
     },
@@ -2333,7 +2439,7 @@
           "string": "If any values need to be adjusted, you can edit the Entity data directly."
         },
         "1": {
-          "string": "If everything looks okay, click â€œMark as resolvedâ€ to dismiss this warning."
+          "string": "If everything looks okay, click “Mark as resolved” to dismiss this warning."
         }
       },
       "confirmation": {
@@ -2399,7 +2505,7 @@
       },
       "introduction": {
         "0": {
-          "string": "Are you sure you want to delete â€œ{label}â€?",
+          "string": "Are you sure you want to delete “{label}”?",
           "developer_comment": "{label} is the label of an Entity."
         }
       },
@@ -2433,12 +2539,12 @@
       },
       "tab": {
         "baseDiff": {
-          "string": "Authorâ€™s View",
+          "string": "Author’s View",
           "developer_comment": "A comparison between two versions of an Entity, from the point of view of the data collector (the author)"
         },
         "serverDiff": {
-          "string": "Centralâ€™s View",
-          "developer_comment": "A comparison between two versions of an Entity, from the point of view of the Central server"
+          "string": "Central’s View",
+          "developer_comment": "A comparison between two versions of an Entity, from the point of view of the Field Data server"
         },
         "updating": {
           "string": "(updating {version})",
@@ -2465,14 +2571,14 @@
       },
       "comparing": {
         "string": "Comparing",
-        "developer_comment": "This is shown when Central displays a comparison of two versions of an Entity."
+        "developer_comment": "This is shown when Field Data displays a comparison of two versions of an Entity."
       },
       "version": {
         "string": "{version} ({source})",
         "developer_comment": "{version} is a short identifier of an Entity version, for example, \"v3\". {source} indicates what created the Entity version, for example, \"Update by Alice\"."
       },
       "accuracyWarning": {
-        "string": "In this case, the authorâ€™s view may not be accurate.",
+        "string": "In this case, the author’s view may not be accurate.",
         "developer_comment": "The author's view is a comparison between two versions of an Entity, from the point of view of the data collector (the author)."
       }
     },
@@ -2582,7 +2688,7 @@
           "developer_comment": "This is the text of a form field that shows the names of users that have created Entities."
         },
         "search": {
-          "string": "Search creatorsâ€¦",
+          "string": "Search creators…",
           "developer_comment": "This is the text of a form field."
         }
       },
@@ -2619,7 +2725,7 @@
       },
       "alert": {
         "delete": {
-          "string": "Entity â€œ{label}â€ has been deleted."
+          "string": "Entity “{label}” has been deleted."
         },
         "bulkDelete": {
           "string": "{count, plural, one {{count} Entity successfully deleted.} other {{count} Entities successfully deleted.}}"
@@ -2691,15 +2797,15 @@
     },
     "EntityResolve": {
       "title": {
-        "string": "Parallel updates to â€œ{label}â€",
+        "string": "Parallel updates to “{label}”",
         "developer_comment": "This is the title at the top of a pop-up. {label} is the label of an Entity."
       },
       "instructions": {
         "0": {
-          "string": "Updates were made to â€œ{label}â€ in parallel. This means changes may be in conflict with each other, as they were authored against older data than they were eventually applied to by Central."
+          "string": "Updates were made to “{label}” in parallel. This means changes may be in conflict with each other, as they were authored against older data than they were eventually applied to by Field Data."
         },
         "1": {
-          "string": "Review the updates, make any edits you need to, and if you are sure this Entity data is correct press â€œMark as resolvedâ€ to clear this warning message."
+          "string": "Review the updates, make any edits you need to, and if you are sure this Entity data is correct press “Mark as resolved” to clear this warning message."
         }
       },
       "action": {
@@ -2742,7 +2848,7 @@
       },
       "introduction": {
         "0": {
-          "string": "Are you sure you want to restore â€œ{label}â€?",
+          "string": "Are you sure you want to restore “{label}”?",
           "developer_comment": "{label} is the label of an Entity."
         },
         "1": {
@@ -2783,7 +2889,7 @@
         "developer_comment": "This is the title at the top of a pop-up. {label} is the label of an Entity."
       },
       "geometryDisabled": {
-        "string": "Geometry canâ€™t be updated from the map."
+        "string": "Geometry can’t be updated from the map."
       },
       "problem": {
         "409_15": {
@@ -2831,12 +2937,12 @@
     "EntityUploadDataTemplate": {
       "text": {
         "full": {
-          "string": "If you arenâ€™t sure, you can {downloadTemplate}",
+          "string": "If you aren’t sure, you can {downloadTemplate}",
           "developer_comment": "{downloadTemplate} is a separate string that will be translated below. Its text will be formatted within ODK Central, for example, it might be bold or a link. Its text is:\n\nDownload a data template (.csv)"
         },
         "downloadTemplate": {
           "string": "Download a data template (.csv)",
-          "developer_comment": "This text will be formatted within ODK Central, for example, it might be bold or a link. It will be inserted where {downloadTemplate} is in the following text:\n\nIf you arenâ€™t sure, you can {downloadTemplate}"
+          "developer_comment": "This text will be formatted within ODK Central, for example, it might be bold or a link. It will be inserted where {downloadTemplate} is in the following text:\n\nIf you aren’t sure, you can {downloadTemplate}"
         }
       }
     },
@@ -2852,7 +2958,7 @@
         }
       },
       "parsing": {
-        "string": "Reading dataâ€¦"
+        "string": "Reading data…"
       }
     },
     "EntityUploadHeaderErrors": {
@@ -2869,7 +2975,7 @@
           "string": "A quoted field is invalid. Check the header row of your file to see if there are any unusual values."
         },
         "missingLabel": {
-          "string": "A {label} property is required. The label indicates the name to use for each Entity throughout Central and elsewhere.",
+          "string": "A {label} property is required. The label indicates the name to use for each Entity throughout Field Data and elsewhere.",
           "developer_comment": "{label} will have the text \"label\" and refers to the \"label\" property. The name of the property is not translated."
         },
         "unknownProperty": {
@@ -2892,11 +2998,11 @@
       },
       "status": {
         "sending": {
-          "string": "Sending fileâ€¦ ({percentUploaded})",
+          "string": "Sending file… ({percentUploaded})",
           "developer_comment": "This text is shown while a file is being uploaded to the server."
         },
         "processing": {
-          "string": "Processing fileâ€¦",
+          "string": "Processing file…",
           "developer_comment": "This text is shown after a file has been uploaded to the server, but before the server has finished processing it."
         }
       }
@@ -2941,13 +3047,13 @@
     "ExtraTranslations": {
       "outdatedVersionHtml": {
         "heading": {
-          "string": "Youâ€™re using a significantly outdated version of ODK Central"
+          "string": "You’re using a significantly outdated version of Field Data"
         },
         "sentence1": {
           "string": "Upgrade now to protect your data and take advantage of the latest features."
         },
         "sentence2": {
-          "string": "If you donâ€™t want to maintain Central, try {OdkCloudLink}.",
+          "string": "If you don’t want to maintain Field Data, try {OdkCloudLink}.",
           "developer_comment": "{OdkCloudLink} is a hyperlink to the ODK Cloud webpage and the text of it is \"ODK Cloud\", which doesn't need to be translated."
         }
       }
@@ -2958,7 +3064,105 @@
         "developer_comment": "Text for a hovering feedback button shown anchored to right of screen. If your language doesn't have a single word or short phrase for \"feedback\", consider something like \"comments\" or \"reactions\"."
       }
     },
+    "FieldDataAssignments": {
+      "title": {
+        "string": "Assignments"
+      },
+      "subtitle": {
+        "string": "Dispatch field visits: who goes to which case, by when."
+      },
+      "field": {
+        "case": {
+          "string": "Case...",
+          "developer_comment": "This is the text of a form field."
+        },
+        "enumerator": {
+          "string": "Enumerator...",
+          "developer_comment": "This is the text of a form field."
+        },
+        "note": {
+          "string": "Instruction (optional)",
+          "developer_comment": "This is the text of a form field."
+        }
+      },
+      "action": {
+        "assign": {
+          "string": "Assign",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "done": {
+          "string": "Done",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "cancel": {
+          "string": "Cancel",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        }
+      },
+      "chip": {
+        "open": {
+          "string": "open"
+        },
+        "overdue": {
+          "string": "overdue"
+        },
+        "done": {
+          "string": "completed"
+        }
+      },
+      "th": {
+        "enumerator": {
+          "string": "Enumerator"
+        },
+        "case": {
+          "string": "Case"
+        },
+        "district": {
+          "string": "District"
+        },
+        "due": {
+          "string": "Due"
+        },
+        "note": {
+          "string": "Instruction"
+        },
+        "status": {
+          "string": "Status"
+        },
+        "actions": {
+          "string": "Actions"
+        }
+      },
+      "astatus": {
+        "assigned": {
+          "string": "Assigned"
+        },
+        "in_progress": {
+          "string": "In progress"
+        },
+        "done": {
+          "string": "Done"
+        },
+        "cancelled": {
+          "string": "Cancelled"
+        }
+      },
+      "alert": {
+        "created": {
+          "string": "Assignment created."
+        }
+      },
+      "empty": {
+        "string": "No assignments yet. Pick a case and an enumerator above to dispatch the first visit."
+      }
+    },
     "FieldDataBackups": {
+      "title": {
+        "string": "Backups"
+      },
+      "subtitle": {
+        "string": "Create encrypted recovery backups and review completed downloads."
+      },
       "action": {
         "backupNow": {
           "string": "Back up now",
@@ -2992,75 +3196,434 @@
       },
       "alert": {
         "started": {
-          "string": "Backup started. It will run in the background â€” refresh to see the result.",
+          "string": "Backup started. It will run in the background - refresh to see the result.",
           "developer_comment": "Shown after a manual backup is triggered; it runs in the background."
         }
       }
     },
-    "FieldDataDashboard": {
-      "kpi": {
-        "projects": {
-          "string": "Projects"
+    "FieldDataCaseDetail": {
+      "back": {
+        "string": "All cases"
+      },
+      "timeline": {
+        "string": "Visit history"
+      },
+      "assignments": {
+        "string": "Assignments"
+      },
+      "type": {
+        "household": {
+          "string": "Household"
         },
-        "forms": {
-          "string": "Forms"
+        "facility": {
+          "string": "Facility"
         },
-        "submissions": {
-          "string": "Submissions"
+        "school": {
+          "string": "School"
         },
-        "users": {
-          "string": "Users"
+        "other": {
+          "string": "Other"
         }
+      },
+      "status": {
+        "active": {
+          "string": "Active"
+        },
+        "closed": {
+          "string": "Closed"
+        }
+      },
+      "astatus": {
+        "assigned": {
+          "string": "Assigned"
+        },
+        "in_progress": {
+          "string": "In progress"
+        },
+        "done": {
+          "string": "Done"
+        },
+        "cancelled": {
+          "string": "Cancelled"
+        }
+      },
+      "review": {
+        "approved": {
+          "string": "Approved"
+        },
+        "rejected": {
+          "string": "Rejected"
+        },
+        "pending": {
+          "string": "Pending"
+        }
+      },
+      "field": {
+        "enumerator": {
+          "string": "Assign to...",
+          "developer_comment": "This is the text of a form field."
+        },
+        "note": {
+          "string": "Instruction (optional)",
+          "developer_comment": "This is the text of a form field."
+        }
+      },
+      "action": {
+        "assign": {
+          "string": "Assign visit",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "done": {
+          "string": "Done",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "cancel": {
+          "string": "Cancel",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "close": {
+          "string": "Close case",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "reopen": {
+          "string": "Reopen case",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        }
+      },
+      "due": {
+        "string": "due"
+      },
+      "unknown": {
+        "string": "(unknown)"
+      },
+      "alert": {
+        "assigned": {
+          "string": "Visit assigned."
+        }
+      },
+      "noVisits": {
+        "string": "No visits linked yet."
+      },
+      "noAssignments": {
+        "string": "No assignments for this case."
+      }
+    },
+    "FieldDataCases": {
+      "title": {
+        "string": "Cases"
+      },
+      "subtitle": {
+        "string": "Beneficiaries and sites you track across visits - households, facilities, schools."
+      },
+      "action": {
+        "new": {
+          "string": "New case",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "cancel": {
+          "string": "Cancel",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "create": {
+          "string": "Create case",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        }
+      },
+      "field": {
+        "name": {
+          "string": "Case name (e.g. Kamara household, Bo Govt. Hospital)",
+          "developer_comment": "This is the text of a form field."
+        },
+        "district": {
+          "string": "District...",
+          "developer_comment": "This is the text of a form field."
+        }
+      },
+      "type": {
+        "household": {
+          "string": "Household"
+        },
+        "facility": {
+          "string": "Facility"
+        },
+        "school": {
+          "string": "School"
+        },
+        "other": {
+          "string": "Other"
+        }
+      },
+      "stat": {
+        "total": {
+          "string": "Total cases"
+        },
+        "active": {
+          "string": "Active"
+        },
+        "closed": {
+          "string": "Closed"
+        }
+      },
+      "th": {
+        "name": {
+          "string": "Case"
+        },
+        "type": {
+          "string": "Type"
+        },
+        "district": {
+          "string": "District"
+        },
+        "visits": {
+          "string": "Visits"
+        },
+        "lastVisit": {
+          "string": "Last visit"
+        },
+        "open": {
+          "string": "Open assignments"
+        },
+        "status": {
+          "string": "Status"
+        }
+      },
+      "status": {
+        "active": {
+          "string": "Active"
+        },
+        "closed": {
+          "string": "Closed"
+        }
+      },
+      "alert": {
+        "created": {
+          "string": "\"{name}\" has been registered."
+        }
+      },
+      "empty": {
+        "string": "No cases yet. Register your first household, facility, or school to start tracking visits."
+      }
+    },
+    "FieldDataCleaning": {
+      "title": {
+        "string": "Data Cleaning"
+      },
+      "subtitle": {
+        "string": "Follow up submissions that were sent back for correction."
+      },
+      "refresh": {
+        "string": "Refresh"
+      },
+      "unknown": {
+        "string": "(unknown)"
+      },
+      "noNote": {
+        "string": "No correction note provided."
+      },
+      "stat": {
+        "open": {
+          "string": "open corrections"
+        },
+        "corrected": {
+          "string": "edited submissions"
+        },
+        "rejected": {
+          "string": "rejected"
+        }
+      },
+      "th": {
+        "form": {
+          "string": "Form"
+        },
+        "submitter": {
+          "string": "Submitter"
+        },
+        "district": {
+          "string": "District"
+        },
+        "requested": {
+          "string": "Requested"
+        },
+        "note": {
+          "string": "Correction note"
+        },
+        "actions": {
+          "string": "Actions"
+        }
+      },
+      "action": {
+        "open": {
+          "string": "Open",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "approve": {
+          "string": "Approve",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "reject": {
+          "string": "Reject",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        }
+      },
+      "rejectPrompt": {
+        "string": "Reason for rejecting this \"{form}\" submission (optional):"
+      },
+      "alert": {
+        "approved": {
+          "string": "Submission approved."
+        },
+        "rejected": {
+          "string": "Submission rejected."
+        }
+      },
+      "empty": {
+        "string": "No submissions are waiting for correction."
+      }
+    },
+    "FieldDataDashboard": {
+      "dashboard": {
+        "string": "Dashboard"
+      },
+      "projects": {
+        "string": "Projects"
+      },
+      "users": {
+        "string": "Users"
+      },
+      "topForms": {
+        "string": "Top Forms by Submissions"
+      },
+      "noProjects": {
+        "string": "No projects are available yet. Create a project to get started."
+      },
+      "loadFailed": {
+        "string": "The dashboard could not be loaded. Please try again."
+      },
+      "retry": {
+        "string": "Try again"
+      },
+      "welcome": {
+        "string": "Welcome back - here’s your field operations overview."
+      },
+      "welcomeName": {
+        "string": "Welcome back, {name} - here’s your field operations overview."
+      },
+      "kpi": {
+        "total": {
+          "string": "Total Submissions"
+        },
+        "approved": {
+          "string": "Approved"
+        },
+        "rejected": {
+          "string": "Rejected"
+        },
+        "inReview": {
+          "string": "In Review"
+        },
+        "activeForms": {
+          "string": "Active Forms"
+        }
+      },
+      "noChange": {
+        "string": "No change"
+      },
+      "vsLast7": {
+        "string": "vs last 7 days"
+      },
+      "overview": {
+        "string": "Submissions Overview"
+      },
+      "last7days": {
+        "string": "Last 7 days"
+      },
+      "byLocation": {
+        "string": "Submissions by Location"
       },
       "recentSubmissions": {
         "string": "Recent Submissions"
       },
-      "systemStatus": {
-        "string": "System Status"
+      "formSummary": {
+        "string": "Form Summary"
       },
-      "topForms": {
-        "string": "Top Forms"
+      "totalForms": {
+        "string": "Total Forms"
       },
       "header": {
-        "form": {
-          "string": "Form",
+        "id": {
+          "string": "ID",
           "developer_comment": "This is the text of a table column header."
         },
-        "project": {
-          "string": "Project",
+        "form": {
+          "string": "Form",
           "developer_comment": "This is the text of a table column header."
         },
         "submitter": {
           "string": "Submitter",
           "developer_comment": "This is the text of a table column header."
         },
-        "submitted": {
-          "string": "Submitted",
+        "location": {
+          "string": "Location",
           "developer_comment": "This is the text of a table column header."
         },
-        "submissions": {
-          "string": "Submissions",
+        "submitted": {
+          "string": "Date Submitted",
           "developer_comment": "This is the text of a table column header."
+        },
+        "status": {
+          "string": "Status",
+          "developer_comment": "This is the text of a table column header."
+        }
+      },
+      "review": {
+        "approved": {
+          "string": "Approved"
+        },
+        "rejected": {
+          "string": "Rejected"
+        },
+        "hasIssues": {
+          "string": "In Review"
+        },
+        "edited": {
+          "string": "Edited"
+        },
+        "received": {
+          "string": "Received"
+        }
+      },
+      "form": {
+        "active": {
+          "string": "Active"
+        },
+        "inactive": {
+          "string": "Inactive"
+        },
+        "archived": {
+          "string": "Archived"
+        },
+        "draft": {
+          "string": "Draft"
         }
       },
       "status": {
         "up": {
-          "string": "Online"
+          "string": "Operational"
         },
         "down": {
-          "string": "Offline"
+          "string": "Down"
         },
         "database": {
-          "string": "Database"
+          "string": "PostgreSQL"
         },
         "fileStorage": {
           "string": "File Storage"
         },
         "enketo": {
-          "string": "Web Forms (Enketo)"
+          "string": "Web Forms"
         },
         "pyxform": {
-          "string": "Form Conversion (pyxform)"
+          "string": "Form Conversion"
         },
         "emailService": {
           "string": "Email Service"
@@ -3072,35 +3635,221 @@
       "noSubmissions": {
         "string": "There are no submissions yet."
       },
-      "noForms": {
-        "string": "There are no forms with submissions yet."
+      "noRecentSubmissions": {
+        "string": "There are no submissions in the last seven days."
       }
     },
-    "FieldDataHome": {
+    "FieldDataDhis2": {
       "title": {
-        "string": "Field Data",
-        "developer_comment": "Title of the Field Data operations section"
+        "string": "DHIS2 Mapping"
+      },
+      "subtitle": {
+        "string": "Save DHIS2 IDs once so exports use the right data set, org unit, and data elements."
+      },
+      "section": {
+        "dataset": {
+          "string": "Data value set"
+        },
+        "elements": {
+          "string": "Aggregate data elements"
+        },
+        "preview": {
+          "string": "Preview export"
+        }
+      },
+      "field": {
+        "dataSet": {
+          "string": "Data set UID",
+          "developer_comment": "This is the text of a form field."
+        },
+        "orgUnit": {
+          "string": "Organisation unit UID",
+          "developer_comment": "This is the text of a form field."
+        },
+        "categoryOptionCombo": {
+          "string": "Category option combo UID",
+          "developer_comment": "This is the text of a form field."
+        },
+        "attributeOptionCombo": {
+          "string": "Attribute option combo UID",
+          "developer_comment": "This is the text of a form field."
+        }
+      },
+      "element": {
+        "submissions": {
+          "string": "Total submissions"
+        },
+        "approved": {
+          "string": "Approved submissions"
+        },
+        "rejected": {
+          "string": "Rejected submissions"
+        },
+        "inReview": {
+          "string": "Submissions in review"
+        },
+        "activeForms": {
+          "string": "Active forms"
+        }
+      },
+      "action": {
+        "save": {
+          "string": "Save Mapping",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "preview": {
+          "string": "Preview JSON",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "copy": {
+          "string": "Copy",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "download": {
+          "string": "Download",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        }
+      },
+      "alert": {
+        "saved": {
+          "string": "DHIS2 mapping saved."
+        },
+        "copied": {
+          "string": "DHIS2 JSON copied."
+        }
+      },
+      "empty": {
+        "preview": {
+          "string": "Preview the DHIS2 JSON after saving your mapping."
+        }
+      }
+    },
+    "FieldDataExplore": {
+      "title": {
+        "string": "Data Explorer"
+      },
+      "subtitle": {
+        "string": "Explore your submissions as a table, on a map, as photos, or as charts."
+      },
+      "allForms": {
+        "string": "All forms"
+      },
+      "downloadCsv": {
+        "string": "Download CSV"
+      },
+      "unknown": {
+        "string": "(unknown)"
       },
       "tab": {
-        "dashboard": {
-          "string": "Dashboard",
+        "table": {
+          "string": "Table",
           "developer_comment": "This is the text of a navigation tab, which may also be shown as the page title (browser tab)."
         },
-        "media": {
-          "string": "Media Library",
+        "map": {
+          "string": "Map",
           "developer_comment": "This is the text of a navigation tab, which may also be shown as the page title (browser tab)."
         },
-        "webhooks": {
-          "string": "Webhooks",
+        "photos": {
+          "string": "Photos",
           "developer_comment": "This is the text of a navigation tab, which may also be shown as the page title (browser tab)."
         },
-        "backups": {
-          "string": "Backups",
+        "charts": {
+          "string": "Charts",
           "developer_comment": "This is the text of a navigation tab, which may also be shown as the page title (browser tab)."
+        }
+      },
+      "th": {
+        "id": {
+          "string": "ID"
+        },
+        "form": {
+          "string": "Form"
+        },
+        "submitter": {
+          "string": "Submitter"
+        },
+        "district": {
+          "string": "District"
+        },
+        "date": {
+          "string": "Submitted"
+        },
+        "status": {
+          "string": "Status"
+        }
+      },
+      "status": {
+        "approved": {
+          "string": "Approved"
+        },
+        "rejected": {
+          "string": "Rejected"
+        },
+        "hasIssues": {
+          "string": "In review"
+        },
+        "edited": {
+          "string": "Edited"
+        },
+        "received": {
+          "string": "Received"
+        }
+      },
+      "chart": {
+        "status": {
+          "string": "By review status"
+        },
+        "district": {
+          "string": "By district"
+        },
+        "form": {
+          "string": "By form"
+        },
+        "trend": {
+          "string": "Submissions over time"
+        }
+      },
+      "map": {
+        "points": {
+          "string": "Points"
+        },
+        "districts": {
+          "string": "Districts"
+        }
+      },
+      "metric": {
+        "total": {
+          "string": "Total submissions"
+        },
+        "approved": {
+          "string": "Approved"
+        },
+        "needsReview": {
+          "string": "Needs review"
+        },
+        "rejected": {
+          "string": "Rejected"
+        }
+      },
+      "empty": {
+        "rows": {
+          "string": "No submissions to show."
+        },
+        "map": {
+          "string": "These submissions have no location data yet."
+        },
+        "photos": {
+          "string": "No photo attachments in these submissions yet."
         }
       }
     },
     "FieldDataMedia": {
+      "title": {
+        "string": "Media library"
+      },
+      "subtitle": {
+        "string": "Upload, browse and download files shared across your projects."
+      },
       "action": {
         "upload": {
           "string": "Upload file",
@@ -3141,25 +3890,624 @@
         "string": "No media has been uploaded yet."
       },
       "confirmDelete": {
-        "string": "Are you sure you want to delete â€œ{name}â€?"
+        "string": "Are you sure you want to delete \"{name}\"?"
       },
       "alert": {
         "uploaded": {
-          "string": "â€œ{name}â€ has been uploaded."
+          "string": "\"{name}\" has been uploaded."
         },
         "deleted": {
-          "string": "â€œ{name}â€ has been deleted."
+          "string": "\"{name}\" has been deleted."
+        }
+      }
+    },
+    "FieldDataOrganizations": {
+      "lead": {
+        "string": "An organization owns Projects. A role granted here applies to every Project the organization owns, which is what makes it different from granting somebody access to one Project at a time."
+      },
+      "none": {
+        "string": "No organizations yet."
+      },
+      "archived": {
+        "string": "Archived"
+      },
+      "noMembers": {
+        "string": "Nobody has been given a role in this organization yet."
+      },
+      "projectCount": {
+        "string": "{count, plural, one {{count} Project} other {{count} Projects}}"
+      },
+      "reaches": {
+        "string": "{count, plural, one {This applies to the organization’s {count} Project.} other {This applies to all {count} of the organization’s Projects.}}",
+        "developer_comment": "Shown beside the role description, so the reach of the grant is visible at the moment somebody chooses it."
+      },
+      "field": {
+        "name": {
+          "string": "Organization name",
+          "developer_comment": "This is the text of a form field."
+        },
+        "slug": {
+          "string": "Short name for links (optional)",
+          "developer_comment": "This is the text of a form field."
+        },
+        "person": {
+          "string": "Person",
+          "developer_comment": "This is the text of a form field."
+        },
+        "findPerson": {
+          "string": "Find somebody by email",
+          "developer_comment": "This is the text of a form field."
+        },
+        "noPerson": {
+          "string": "No account matches that. An exact email address always works; searching by name needs permission to list users.",
+          "developer_comment": "This is the text of a form field."
+        },
+        "role": {
+          "string": "Role",
+          "developer_comment": "This is the text of a form field."
+        }
+      },
+      "header": {
+        "person": {
+          "string": "Person",
+          "developer_comment": "This is the text of a table column header."
+        },
+        "role": {
+          "string": "Role",
+          "developer_comment": "This is the text of a table column header."
+        }
+      },
+      "action": {
+        "create": {
+          "string": "Add organization",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "members": {
+          "string": "Members",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "close": {
+          "string": "Close",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "archive": {
+          "string": "Archive",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "restore": {
+          "string": "Restore",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "add": {
+          "string": "Give role",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "remove": {
+          "string": "Remove",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        }
+      },
+      "confirmRemove": {
+        "string": "Remove {name} from {org}? Any access they were given directly on a Project stays as it is."
+      },
+      "alert": {
+        "created": {
+          "string": "Organization “{name}” has been created."
+        }
+      }
+    },
+    "FieldDataPublicReport": {
+      "gone": {
+        "title": {
+          "string": "This report link is not available"
+        },
+        "body": {
+          "string": "The link may have been revoked, or the address may be incorrect. Please ask the person who shared it for a new link."
+        }
+      }
+    },
+    "FieldDataReport": {
+      "title": {
+        "string": "Reports"
+      },
+      "subtitle": {
+        "string": "A donor-ready program summary. Print it, save it as PDF, or share a live link."
+      },
+      "action": {
+        "print": {
+          "string": "Print / Save PDF",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        }
+      },
+      "share": {
+        "title": {
+          "string": "Public share links"
+        },
+        "hint": {
+          "string": "Anyone with a link sees a live, read-only version of this report - aggregates only, no raw records. Revoke a link at any time."
+        },
+        "create": {
+          "string": "New share link"
+        },
+        "copy": {
+          "string": "Copy"
+        },
+        "revoke": {
+          "string": "Revoke"
+        },
+        "none": {
+          "string": "No active share links."
+        },
+        "created": {
+          "string": "Share link created."
+        },
+        "revoked": {
+          "string": "Share link revoked."
+        },
+        "copied": {
+          "string": "Link copied to clipboard."
+        }
+      },
+      "dhis2": {
+        "title": {
+          "string": "DHIS2 export"
+        },
+        "hint": {
+          "string": "Download a DHIS2 Data Value Set JSON payload using the saved DHIS2 mapping settings."
+        },
+        "copy": {
+          "string": "Copy JSON"
+        },
+        "download": {
+          "string": "Download JSON"
+        },
+        "copied": {
+          "string": "DHIS2 JSON copied."
+        }
+      }
+    },
+    "FieldDataReportBody": {
+      "title": {
+        "string": "Field Operations Report"
+      },
+      "generated": {
+        "string": "Generated"
+      },
+      "kpi": {
+        "submissions": {
+          "string": "Total submissions"
+        },
+        "approved": {
+          "string": "Approved"
+        },
+        "rejected": {
+          "string": "Rejected"
+        },
+        "inReview": {
+          "string": "In review"
+        },
+        "approvalRate": {
+          "string": "Approval rate"
+        },
+        "forms": {
+          "string": "Active forms"
+        }
+      },
+      "sec": {
+        "trend": {
+          "string": "Submissions - last 30 days"
+        },
+        "map": {
+          "string": "Coverage by district"
+        },
+        "forms": {
+          "string": "Forms"
+        },
+        "team": {
+          "string": "Field team"
+        }
+      },
+      "th": {
+        "form": {
+          "string": "Form"
+        },
+        "submissions": {
+          "string": "Submissions"
+        },
+        "approved": {
+          "string": "Approved"
+        },
+        "rejected": {
+          "string": "Rejected"
+        },
+        "enumerator": {
+          "string": "Enumerator"
+        }
+      },
+      "footer": {
+        "string": "Produced with Field Data - Offline Field Operations Platform."
+      }
+    },
+    "FieldDataReview": {
+      "title": {
+        "string": "Review Queue"
+      },
+      "subtitle": {
+        "string": "Choose a project and form to inspect claim versions, evidence, provenance, decisions and back-checks."
+      },
+      "qualityChecks": {
+        "string": "Submission quality checks and rules"
+      },
+      "project": {
+        "string": "Project"
+      },
+      "form": {
+        "string": "Form"
+      },
+      "refresh": {
+        "string": "Refresh projects"
+      },
+      "retry": {
+        "string": "Try again"
+      },
+      "loadFailed": {
+        "string": "Projects could not be loaded. Please try again."
+      },
+      "noProjects": {
+        "string": "No projects with submission read access are available."
+      },
+      "noForms": {
+        "string": "No forms are available in this project."
+      }
+    },
+    "FieldDataSidebar": {
+      "platform": {
+        "string": "Field operations"
+      },
+      "primaryNavigation": {
+        "string": "Primary navigation"
+      },
+      "openMenu": {
+        "string": "Open navigation"
+      },
+      "closeMenu": {
+        "string": "Close navigation"
+      },
+      "accountSettings": {
+        "string": "Account"
+      },
+      "group": {
+        "data": {
+          "string": "Data"
+        },
+        "quality": {
+          "string": "Quality"
+        },
+        "operations": {
+          "string": "Field operations"
+        },
+        "admin": {
+          "string": "Admin"
+        }
+      },
+      "nav": {
+        "home": {
+          "string": "Home"
+        },
+        "projects": {
+          "string": "Projects"
+        },
+        "submissions": {
+          "string": "Submissions"
+        },
+        "maps": {
+          "string": "Map"
+        },
+        "dashboard": {
+          "string": "Statistics"
+        },
+        "analysis": {
+          "string": "Analysis"
+        },
+        "explore": {
+          "string": "Data explorer"
+        },
+        "report": {
+          "string": "Reports"
+        },
+        "media": {
+          "string": "Media"
+        },
+        "review": {
+          "string": "Review"
+        },
+        "cleaning": {
+          "string": "Cleaning"
+        },
+        "cases": {
+          "string": "Cases"
+        },
+        "assignments": {
+          "string": "Assignments"
+        },
+        "team": {
+          "string": "Teams"
+        },
+        "users": {
+          "string": "Users"
+        },
+        "formBuilder": {
+          "string": "Form builder"
+        },
+        "templates": {
+          "string": "Project templates"
+        },
+        "catalog": {
+          "string": "Public catalogue"
+        },
+        "dhis2": {
+          "string": "DHIS2 mapping"
+        },
+        "webhooks": {
+          "string": "Webhooks"
+        },
+        "audits": {
+          "string": "Audit log"
+        },
+        "operations": {
+          "string": "Operations"
+        },
+        "backups": {
+          "string": "Backups"
+        }
+      }
+    },
+    "FieldDataSubmissionReview": {
+      "title": {
+        "string": "Submission quality review"
+      },
+      "subtitle": {
+        "string": "Manage submission status and quality rules. These actions are separate from claim-version review decisions."
+      },
+      "pending": {
+        "string": "pending review"
+      },
+      "flagged": {
+        "string": "flagged"
+      },
+      "refresh": {
+        "string": "Refresh"
+      },
+      "unassigned": {
+        "string": "(unassigned)"
+      },
+      "th": {
+        "form": {
+          "string": "Form"
+        },
+        "submitter": {
+          "string": "Submitter"
+        },
+        "district": {
+          "string": "District"
+        },
+        "submitted": {
+          "string": "Submitted"
+        },
+        "flags": {
+          "string": "Quality flags"
+        },
+        "actions": {
+          "string": "Decision"
+        }
+      },
+      "flag": {
+        "noLocation": {
+          "string": "No location"
+        },
+        "noSubmitter": {
+          "string": "No submitter"
+        },
+        "hasIssues": {
+          "string": "Has issues"
+        },
+        "rapidSuccession": {
+          "string": "Rapid succession"
+        },
+        "possibleDuplicate": {
+          "string": "Possible duplicate"
+        },
+        "offHours": {
+          "string": "Off-hours"
+        },
+        "unusualVolume": {
+          "string": "Unusual volume"
+        },
+        "clean": {
+          "string": "Clean"
+        }
+      },
+      "action": {
+        "approve": {
+          "string": "Approve",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "correct": {
+          "string": "Request correction",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "reject": {
+          "string": "Reject",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        }
+      },
+      "rules": {
+        "title": {
+          "string": "Quality rules"
+        }
+      },
+      "rejectPrompt": {
+        "string": "Reason for rejecting this \"{form}\" submission (optional):"
+      },
+      "correctionPrompt": {
+        "string": "What should be corrected in this \"{form}\" submission?"
+      },
+      "alert": {
+        "approved": {
+          "string": "Submission approved."
+        },
+        "rejected": {
+          "string": "Submission rejected."
+        },
+        "hasIssues": {
+          "string": "Correction requested."
+        }
+      },
+      "empty": {
+        "string": "Nothing to review - all caught up."
+      }
+    },
+    "FieldDataTeam": {
+      "title": {
+        "string": "Field Teams"
+      },
+      "subtitle": {
+        "string": "Submission volume, approval rate, and coverage per enumerator."
+      },
+      "stat": {
+        "enumerators": {
+          "string": "Enumerators"
+        },
+        "submissions": {
+          "string": "Submissions"
+        },
+        "avgApproval": {
+          "string": "Avg. approval rate"
+        }
+      },
+      "th": {
+        "name": {
+          "string": "Enumerator"
+        },
+        "submissions": {
+          "string": "Submissions"
+        },
+        "approved": {
+          "string": "Approved"
+        },
+        "rejected": {
+          "string": "Rejected"
+        },
+        "pending": {
+          "string": "Pending"
+        },
+        "approvalRate": {
+          "string": "Approval rate"
+        },
+        "districts": {
+          "string": "Districts"
+        },
+        "lastActive": {
+          "string": "Last active"
+        }
+      },
+      "empty": {
+        "string": "No enumerator activity yet."
+      }
+    },
+    "FieldDataTemplates": {
+      "title": {
+        "string": "Project Templates"
+      },
+      "subtitle": {
+        "string": "Reusable project setup patterns for repeated field operations."
+      },
+      "noDescription": {
+        "string": "No description provided."
+      },
+      "starter": {
+        "string": "Starter template"
+      },
+      "createdBy": {
+        "string": "Saved by {name}"
+      },
+      "summary": {
+        "templates": {
+          "string": "templates"
+        },
+        "rules": {
+          "string": "quality rules captured"
+        }
+      },
+      "section": {
+        "forms": {
+          "string": "Expected forms"
+        },
+        "workflow": {
+          "string": "Workflow"
+        },
+        "rules": {
+          "string": "Quality rules"
+        },
+        "integrations": {
+          "string": "Integrations"
+        }
+      },
+      "empty": {
+        "forms": {
+          "string": "Add forms when creating the project."
+        },
+        "rules": {
+          "string": "No active rules."
+        },
+        "integrations": {
+          "string": "No integrations."
+        }
+      },
+      "action": {
+        "save": {
+          "string": "Save Current Setup",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "delete": {
+          "string": "Delete template",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        }
+      },
+      "prompt": {
+        "name": {
+          "string": "Template name:"
+        },
+        "description": {
+          "string": "Template description (optional):"
+        },
+        "delete": {
+          "string": "Delete the \"{name}\" template?"
+        }
+      },
+      "alert": {
+        "saved": {
+          "string": "Template saved."
+        },
+        "deleted": {
+          "string": "Template deleted."
         }
       }
     },
     "FieldDataWebhooks": {
+      "title": {
+        "string": "Webhooks"
+      },
+      "subtitle": {
+        "string": "Connect project events to your external systems and review delivery attempts."
+      },
       "field": {
         "name": {
           "string": "Name",
           "developer_comment": "This is the text of a form field."
         },
         "url": {
-          "string": "URL (https://â€¦)",
+          "string": "URL (https://...)",
           "developer_comment": "This is the text of a form field."
         },
         "events": {
@@ -3219,14 +4567,14 @@
         "string": "No webhooks have been configured yet."
       },
       "confirmDelete": {
-        "string": "Are you sure you want to delete the webhook â€œ{name}â€?"
+        "string": "Are you sure you want to delete the webhook \"{name}\"?"
       },
       "alert": {
         "created": {
-          "string": "Webhook â€œ{name}â€ has been created."
+          "string": "Webhook \"{name}\" has been created."
         },
         "deleted": {
-          "string": "Webhook â€œ{name}â€ has been deleted."
+          "string": "Webhook \"{name}\" has been deleted."
         }
       },
       "detail": {
@@ -3258,7 +4606,7 @@
     },
     "FieldKeyEdit": {
       "title": {
-        "string": "Edit App User â€œ{displayName}â€",
+        "string": "Edit App User “{displayName}”",
         "developer_comment": "This is the title at the top of a pop-up for editing an App User. {displayName} is the the name of the App User"
       },
       "displayNameLabel": {
@@ -3276,12 +4624,12 @@
       "heading": {
         "0": {
           "full": {
-            "string": "App Users are used to collect data from an application such as {collect}. They typically represent a shared role such as â€œVaccinatorâ€ but may also represent individuals. App Users in this Project can only download and use Forms within this Project. When you create a new App User, it will not have access to any Forms at first. To set the Forms each App User may access, use the {formAccess} tab.",
+            "string": "App Users are used to collect data from an application such as {collect}. They typically represent a shared role such as “Vaccinator” but may also represent individuals. App Users in this Project can only download and use Forms within this Project. When you create a new App User, it will not have access to any Forms at first. To set the Forms each App User may access, use the {formAccess} tab.",
             "developer_comment": "{collect} is a link whose text is \"ODK Collect\".\n\n{formAccess} is a separate string that will be translated below. Its text will be formatted within ODK Central, for example, it might be bold or a link. Its text is:\n\nForm Access"
           },
           "formAccess": {
             "string": "Form Access",
-            "developer_comment": "This text will be formatted within ODK Central, for example, it might be bold or a link. It will be inserted where {formAccess} is in the following text:\n\nApp Users are used to collect data from an application such as {collect}. They typically represent a shared role such as â€œVaccinatorâ€ but may also represent individuals. App Users in this Project can only download and use Forms within this Project. When you create a new App User, it will not have access to any Forms at first. To set the Forms each App User may access, use the {formAccess} tab."
+            "developer_comment": "This text will be formatted within ODK Central, for example, it might be bold or a link. It will be inserted where {formAccess} is in the following text:\n\nApp Users are used to collect data from an application such as {collect}. They typically represent a shared role such as “Vaccinator” but may also represent individuals. App Users in this Project can only download and use Forms within this Project. When you create a new App User, it will not have access to any Forms at first. To set the Forms each App User may access, use the {formAccess} tab."
           }
         },
         "1": {
@@ -3314,13 +4662,13 @@
       },
       "alert": {
         "create": {
-          "string": "The App User â€œ{displayName}â€ was created successfully."
+          "string": "The App User “{displayName}” was created successfully."
         },
         "edit": {
-          "string": "The App User â€œ{displayName}â€ was updated successfully."
+          "string": "The App User “{displayName}” was updated successfully."
         },
         "revoke": {
-          "string": "App User {displayName}â€™s access successfully revoked."
+          "string": "App User {displayName}’s access successfully revoked."
         }
       }
     },
@@ -3336,20 +4684,20 @@
       },
       "success": {
         "0": {
-          "string": "The App User â€œ{displayName}â€ has been created."
+          "string": "The App User “{displayName}” has been created."
         },
         "1": {
-          "string": "You can configure a mobile device for â€œ{displayName}â€ right now, or you can do it later from the App Users table by clicking â€œSee code.â€",
+          "string": "You can configure a mobile device for “{displayName}” right now, or you can do it later from the App Users table by clicking “See code.”",
           "developer_comment": "Clicking \"See code\" displays a QR code."
         },
         "2": {
           "full": {
-            "string": "You may wish to visit this Projectâ€™s {formAccessSettings} to give this user access to Forms.",
+            "string": "You may wish to visit this Project’s {formAccessSettings} to give this user access to Forms.",
             "developer_comment": "{formAccessSettings} is a separate string that will be translated below. Its text will be formatted within ODK Central, for example, it might be bold or a link. Its text is:\n\nForm Access settings"
           },
           "formAccessSettings": {
             "string": "Form Access settings",
-            "developer_comment": "This text will be formatted within ODK Central, for example, it might be bold or a link. It will be inserted where {formAccessSettings} is in the following text:\n\nYou may wish to visit this Projectâ€™s {formAccessSettings} to give this user access to Forms."
+            "developer_comment": "This text will be formatted within ODK Central, for example, it might be bold or a link. It will be inserted where {formAccessSettings} is in the following text:\n\nYou may wish to visit this Project’s {formAccessSettings} to give this user access to Forms."
           }
         }
       },
@@ -3396,7 +4744,7 @@
         },
         "1": {
           "managed": {
-            "string": "Collect will exactly match the Forms available to â€œ{displayName}â€ including automatically applying updates. Users will not need to manually Get Blank Forms. Additionally, finalized Forms will be sent automatically as soon as a connection is found.",
+            "string": "Collect will exactly match the Forms available to “{displayName}” including automatically applying updates. Users will not need to manually Get Blank Forms. Additionally, finalized Forms will be sent automatically as soon as a connection is found.",
             "developer_comment": "\"Get Blank Form\" is the text of a button in ODK Collect."
           },
           "legacy": {
@@ -3435,7 +4783,7 @@
           }
         },
         "3": {
-          "string": "Scan this QR code to configure a device with the account â€œ{displayName}â€."
+          "string": "Scan this QR code to configure a device with the account “{displayName}”."
         }
       }
     },
@@ -3588,16 +4936,16 @@
         },
         "someUnmatched": {
           "full": {
-            "string": "{count, plural, one {{countOfFiles} has a name we donâ€™t recognize and will be ignored. To upload it, rename it or drag it onto its target.} other {{countOfFiles} have a name we donâ€™t recognize and will be ignored. To upload them, rename them or drag them individually onto their targets.}}",
+            "string": "{count, plural, one {{countOfFiles} has a name we don’t recognize and will be ignored. To upload it, rename it or drag it onto its target.} other {{countOfFiles} have a name we don’t recognize and will be ignored. To upload them, rename them or drag them individually onto their targets.}}",
             "developer_comment": "{countOfFiles} is a separate string that will be translated below. Its text will be formatted within ODK Central, for example, it might be bold or a link. In its plural form, its text is:\n\n{count} files"
           },
           "countOfFiles": {
             "string": "{count, plural, one {{count} file} other {{count} files}}",
-            "developer_comment": "This text will be formatted within ODK Central, for example, it might be bold or a link. It will be inserted where {countOfFiles} is in the following text. (The plural form of the text is shown.)\n\n{countOfFiles} have a name we donâ€™t recognize and will be ignored. To upload them, rename them or drag them individually onto their targets."
+            "developer_comment": "This text will be formatted within ODK Central, for example, it might be bold or a link. It will be inserted where {countOfFiles} is in the following text. (The plural form of the text is shown.)\n\n{countOfFiles} have a name we don’t recognize and will be ignored. To upload them, rename them or drag them individually onto their targets."
           }
         },
         "noneMatched": {
-          "string": "{count, plural, one {We donâ€™t recognize the file you are trying to upload. Please rename it to match the names listed above, or drag it individually onto its target.} other {We donâ€™t recognize any of the files you are trying to upload. Please rename them to match the names listed above, or drag them individually onto their targets.}}"
+          "string": "{count, plural, one {We don’t recognize the file you are trying to upload. Please rename it to match the names listed above, or drag it individually onto its target.} other {We don’t recognize any of the files you are trying to upload. Please rename them to match the names listed above, or drag them individually onto their targets.}}"
         }
       },
       "duringUpload": {
@@ -3696,6 +5044,141 @@
         }
       }
     },
+    "FormBuilder": {
+      "lead": {
+        "string": "Add the questions, and Field Data writes the XLSForm for you. The Form is created the same way an uploaded spreadsheet is, so it publishes, versions and downloads to phones exactly the same."
+      },
+      "noQuestions": {
+        "string": "No questions yet."
+      },
+      "footerNote": {
+        "string": "Use advanced authoring for nested groups, repeats, calculations, cascading choices and translations. Download the XLSForm for further editing."
+      },
+      "field": {
+        "title": {
+          "string": "Form title",
+          "developer_comment": "This is the text of a form field."
+        },
+        "titlePlaceholder": {
+          "string": "For example, Housing Survey 2026",
+          "developer_comment": "This is the text of a form field."
+        },
+        "formIdIs": {
+          "string": "Its Form ID will be",
+          "developer_comment": "This is the text of a form field."
+        },
+        "formIdWhy": {
+          "string": "— this is what appears in links and on the phone.",
+          "developer_comment": "This is the text of a form field."
+        },
+        "type": {
+          "string": "Question type",
+          "developer_comment": "This is the text of a form field."
+        },
+        "label": {
+          "string": "Question, as somebody reads it on the phone",
+          "developer_comment": "This is the text of a form field."
+        },
+        "name": {
+          "string": "Name",
+          "developer_comment": "This is the text of a form field."
+        },
+        "hint": {
+          "string": "Hint",
+          "developer_comment": "This is the text of a form field."
+        },
+        "required": {
+          "string": "An answer is required",
+          "developer_comment": "This is the text of a form field."
+        },
+        "choices": {
+          "string": "Choices",
+          "developer_comment": "This is the text of a form field."
+        },
+        "choiceLabel": {
+          "string": "Choice, as it is read",
+          "developer_comment": "This is the text of a form field."
+        },
+        "choiceName": {
+          "string": "Saved as",
+          "developer_comment": "This is the text of a form field."
+        }
+      },
+      "type": {
+        "text": {
+          "string": "Text"
+        },
+        "integer": {
+          "string": "Whole number"
+        },
+        "decimal": {
+          "string": "Decimal number"
+        },
+        "date": {
+          "string": "Date"
+        },
+        "time": {
+          "string": "Time"
+        },
+        "dateTime": {
+          "string": "Date and time"
+        },
+        "select_one": {
+          "string": "Choose one"
+        },
+        "select_multiple": {
+          "string": "Choose several"
+        },
+        "note": {
+          "string": "Note (no answer)"
+        },
+        "geopoint": {
+          "string": "Location"
+        },
+        "image": {
+          "string": "Photo"
+        }
+      },
+      "action": {
+        "addQuestion": {
+          "string": "Add question",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "removeQuestion": {
+          "string": "Remove question",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "moveUp": {
+          "string": "Move up",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "moveDown": {
+          "string": "Move down",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "addChoice": {
+          "string": "Add choice",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "removeChoice": {
+          "string": "Remove choice",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "create": {
+          "string": "Create Form",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "download": {
+          "string": "Download as XLSForm",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        }
+      },
+      "alert": {
+        "definitionNotSaved": {
+          "string": "The Form was created, but it could not be saved for reopening in the builder. You can still edit it by uploading a new spreadsheet."
+        }
+      }
+    },
     "FormDelete": {
       "title": {
         "string": "Delete Form",
@@ -3710,7 +5193,7 @@
         }
       },
       "noDeleteEntities": {
-        "string": "Any Entities created by this Formâ€™s Submissions will not be deleted. In a future version of Central, it will be possible to delete Entities."
+        "string": "Any Entities created by this Form’s Submissions will not be deleted. In a future version of Field Data, it will be possible to delete Entities."
       }
     },
     "FormDraftAbandon": {
@@ -3787,6 +5270,9 @@
         "string": "{count, plural, one {Publishing this draft will create {count} property.} other {Publishing this draft will create {count} properties.}}"
       },
       "problem": {
+        "publishFailed": {
+          "string": "The Draft was saved but could not be published: {message}"
+        },
         "409_6": {
           "string": "The version name of this Draft conflicts with a past version of this Form or a deleted Form. Please use the field below to change it to something new or upload a new Form definition."
         }
@@ -3799,7 +5285,7 @@
       },
       "placeholder": {
         "note": {
-          "string": "Describe this version (optional)â€¦"
+          "string": "Describe this version (optional)…"
         }
       }
     },
@@ -3997,12 +5483,12 @@
       },
       "description": {
         "full": {
-          "string": "Newly created Forms now use the ODK Web Forms experience by default for previews, web submissions and submission editing. Some advanced form features may not yet be fully supported, {learnMore}.",
+          "string": "Newly created Forms now use the Web Forms experience by default for previews, web submissions and submission editing. Some advanced form features may not yet be fully supported, {learnMore}.",
           "developer_comment": "{learnMore} is a separate string that will be translated below. Its text will be formatted within ODK Central, for example, it might be bold or a link. Its text is:\n\nlearn more"
         },
         "learnMore": {
           "string": "learn more",
-          "developer_comment": "This text will be formatted within ODK Central, for example, it might be bold or a link. It will be inserted where {learnMore} is in the following text:\n\nNewly created Forms now use the ODK Web Forms experience by default for previews, web submissions and submission editing. Some advanced form features may not yet be fully supported, {learnMore}."
+          "developer_comment": "This text will be formatted within ODK Central, for example, it might be bold or a link. It will be inserted where {learnMore} is in the following text:\n\nNewly created Forms now use the Web Forms experience by default for previews, web submissions and submission editing. Some advanced form features may not yet be fully supported, {learnMore}."
         }
       },
       "alert": {
@@ -4018,6 +5504,25 @@
             "string": "Back to Project Overview",
             "developer_comment": "This is the text for an action, for example, the text of a button."
           }
+        }
+      },
+      "subnav": {
+        "label": {
+          "string": "Views",
+          "developer_comment": "Names the row of views inside the open Form tab, for screen readers."
+        }
+      },
+      "group": {
+        "verification": {
+          "string": "Verification & planning"
+        },
+        "data": {
+          "string": "Data",
+          "developer_comment": "Tab grouping the Form's Submissions, summary, charts and photos."
+        },
+        "share": {
+          "string": "Share",
+          "developer_comment": "Tab grouping the ways this Form's data is shared outside the Project: public links and filtered datasets."
         }
       },
       "formNav": {
@@ -4071,7 +5576,7 @@
       },
       "alert": {
         "create": {
-          "string": "â€œ{name}â€ has been created as a Form Draft."
+          "string": "“{name}” has been created as a Form Draft."
         }
       }
     },
@@ -4089,12 +5594,12 @@
         },
         "1": {
           "full": {
-            "string": "If you donâ€™t already have one, there are {tools} to help you design your Form.",
+            "string": "If you don’t already have one, there are {tools} to help you design your Form.",
             "developer_comment": "{tools} is a separate string that will be translated below. Its text will be formatted within ODK Central, for example, it might be bold or a link. Its text is:\n\ntools available"
           },
           "tools": {
             "string": "tools available",
-            "developer_comment": "This text will be formatted within ODK Central, for example, it might be bold or a link. It will be inserted where {tools} is in the following text:\n\nIf you donâ€™t already have one, there are {tools} to help you design your Form."
+            "developer_comment": "This text will be formatted within ODK Central, for example, it might be bold or a link. It will be inserted where {tools} is in the following text:\n\nIf you don’t already have one, there are {tools} to help you design your Form."
           }
         },
         "2": {
@@ -4128,14 +5633,35 @@
       },
       "problem": {
         "400_8": {
-          "string": "The Form definition you have uploaded does not appear to be for this Form. It has the wrong formId (expected â€œ{expected}â€, got â€œ{actual}â€)."
+          "string": "The Form definition you have uploaded does not appear to be for this Form. It has the wrong formId (expected “{expected}”, got “{actual}”)."
         },
         "400_15": {
           "string": "The XLSForm could not be converted: {error}",
           "developer_comment": "The word \"XLSForm\" should not be translated."
         },
+        "400_15_invalid": {
+          "string": "There is a problem in your XLSForm that needs to be fixed in the spreadsheet: {error}",
+          "developer_comment": "The spreadsheet itself is wrong and its author can fix it."
+        },
+        "400_15_compile": {
+          "string": "Your spreadsheet was read, but the form it produces failed validation, so it was not saved: {error}",
+          "developer_comment": "The spreadsheet was read, but the form it produced was rejected by validation."
+        },
+        "502_4": {
+          "string": "Your file was not rejected. This server cannot validate forms right now because a required component (Java) is missing. This is a server problem, so please contact your administrator. You can upload an XForms XML file in the meantime.",
+          "developer_comment": "The file was never judged: the server cannot run the validator."
+        },
+        "502_2": {
+          "string": "Your file was not rejected. The server could not reach its XLSForm converter. This is a server problem, so please try again shortly or contact your administrator."
+        },
+        "501_3": {
+          "string": "XLSForm conversion is not turned on for this server. Upload an XForms XML file instead, or ask your administrator to enable it."
+        },
+        "400_1_xml": {
+          "string": "This file could not be read as XForms XML. Check that it is a complete, well-formed XForm."
+        },
         "409_3": {
-          "string": "A Form already exists in this Project with the Form ID of â€œ{xmlFormId}â€."
+          "string": "A Form already exists in this Project with the Form ID of “{xmlFormId}”."
         }
       },
       "fields": {
@@ -4154,13 +5680,13 @@
         },
         "3": {
           "deletedFormExists": {
-            "string": "There is a form with ID \"{value}\" in the Trash. If you upload this Form, you wonâ€™t be able to restore the other one with the matching ID."
+            "string": "There is a form with ID \"{value}\" in the Trash. If you upload this Form, you won’t be able to restore the other one with the matching ID."
           },
           "structureChanged": {
             "string": "The following fields have been deleted, renamed or are now in different groups or repeats. These fields will not be visible in the Submission table or included in exports by default."
           },
           "oldEntityVersion": {
-            "string": "Entities specification version â€œ{version}â€ is not compatible with Offline Entities. We recommend using version 2024.1.0 or later."
+            "string": "Entities specification version “{version}” is not compatible with Offline Entities. We recommend using version 2024.1.0 or later."
           }
         },
         "4": {
@@ -4179,6 +5705,18 @@
         "create": {
           "string": "Create Form",
           "developer_comment": "This is the title at the top of a page."
+        }
+      }
+    },
+    "FormNewPage": {
+      "tab": {
+        "upload": {
+          "string": "Upload a file",
+          "developer_comment": "This is the text of a navigation tab, which may also be shown as the page title (browser tab)."
+        },
+        "build": {
+          "string": "Build a Form",
+          "developer_comment": "Building the Form here instead of making a spreadsheet first."
         }
       }
     },
@@ -4231,12 +5769,12 @@
         },
         "body": {
           "full": {
-            "string": "To set this Formâ€™s state, please visit the Project {formAccessSettings}.",
+            "string": "To set this Form’s state, please visit the Project {formAccessSettings}.",
             "developer_comment": "{formAccessSettings} is a separate string that will be translated below. Its text will be formatted within ODK Central, for example, it might be bold or a link. Its text is:\n\nForm Access settings"
           },
           "formAccessSettings": {
             "string": "Form Access settings",
-            "developer_comment": "This text will be formatted within ODK Central, for example, it might be bold or a link. It will be inserted where {formAccessSettings} is in the following text:\n\nTo set this Formâ€™s state, please visit the Project {formAccessSettings}."
+            "developer_comment": "This text will be formatted within ODK Central, for example, it might be bold or a link. It will be inserted where {formAccessSettings} is in the following text:\n\nTo set this Form’s state, please visit the Project {formAccessSettings}."
           }
         }
       },
@@ -4248,7 +5786,7 @@
       },
       "alert": {
         "delete": {
-          "string": "The Form â€œ{name}â€ has been successfully deleted."
+          "string": "The Form “{name}” has been successfully deleted."
         }
       },
       "webFormsSetting": {
@@ -4257,11 +5795,11 @@
           "developer_comment": "Title of a section on Forms settings page, that allows users to choose which form experience they want to use"
         },
         "description": {
-          "string": "Fill out, preview and edit your â€œ{formName}â€ Form using",
+          "string": "Fill out, preview and edit your “{formName}” Form using",
           "developer_comment": "Description of a section. {formName} is replaced with the name of the Form"
         },
         "enketoDescription": {
-          "string": "No longer actively developed. Use for specialized features not yet supported by ODK Web Forms.",
+          "string": "No longer actively developed. Use for specialized features not yet supported by Web Forms.",
           "developer_comment": "This text is shown under the option of Enketo for Form settings."
         },
         "odkWebFormsDescription": {
@@ -4275,12 +5813,12 @@
           }
         },
         "enketoSelected": {
-          "string": "Youâ€™re now using Enketo to fill out, preview and edit your â€œ{formName}â€ form.",
+          "string": "You’re now using Enketo to fill out, preview and edit your “{formName}” form.",
           "developer_comment": "Success message when Enketo is selected as web form technology. {formName} is replaced with the name of the Form"
         },
         "owfSelected": {
-          "string": "Youâ€™re now using ODK Web Forms to fill out, preview and edit your â€œ{formName}â€ form.",
-          "developer_comment": "Success message when ODK Web Forms is selected as web form technology. {formName} is replaced with the name of the Form"
+          "string": "You’re now using Web Forms to fill out, preview and edit your “{formName}” form.",
+          "developer_comment": "Success message when Web Forms is selected as web form technology. {formName} is replaced with the name of the Form"
         }
       }
     },
@@ -4343,7 +5881,7 @@
       },
       "alert": {
         "restore": {
-          "string": "The Form â€œ{name}â€ has been successfully restored."
+          "string": "The Form “{name}” has been successfully restored."
         }
       },
       "message": {
@@ -4424,22 +5962,95 @@
     "FormWebFormsSettingsConfirmation": {
       "webformsConfirmation": {
         "description": {
-          "string": "Are you sure you want to switch from Enketo to ODK Web Forms?",
-          "developer_comment": "The words \"ODK Web Forms\" and \"Enketo\" should not be translated"
+          "string": "Are you sure you want to switch from Enketo to Web Forms?",
+          "developer_comment": "The words \"Web Forms\" and \"Enketo\" should not be translated"
         },
         "useOdkWebForms": {
-          "string": "Use ODK Web Forms",
-          "developer_comment": "The words \"ODK Web Forms\" should not be translated"
+          "string": "Use Web Forms",
+          "developer_comment": "The words \"Web Forms\" should not be translated"
         }
       },
       "enketoConfirmation": {
         "description": {
-          "string": "Are you sure you want to switch from ODK Web Forms to Enketo?",
-          "developer_comment": "The words \"Enketo\" and \"ODK Web Forms\" should not be translated"
+          "string": "Are you sure you want to switch from Web Forms to Enketo?",
+          "developer_comment": "The words \"Enketo\" and \"Web Forms\" should not be translated"
         },
         "useEnketo": {
           "string": "Use Enketo",
           "developer_comment": "The word \"Enketo\" should not be translated"
+        }
+      }
+    },
+    "Forms": {
+      "title": {
+        "string": "Forms"
+      },
+      "subtitle": {
+        "string": "{forms} across {projects}"
+      },
+      "countForms": {
+        "string": "{count, plural, one {{count} Form} other {{count} Forms}}"
+      },
+      "countProjects": {
+        "string": "{count, plural, one {{count} Project} other {{count} Projects}}"
+      },
+      "count": {
+        "string": "Showing {shown} of {total}"
+      },
+      "filter": {
+        "search": {
+          "string": "Search"
+        },
+        "searchPlaceholder": {
+          "string": "Form name, id or Project"
+        },
+        "allProjects": {
+          "string": "All Projects"
+        },
+        "state": {
+          "string": "State"
+        },
+        "anyState": {
+          "string": "Any state"
+        },
+        "quiet": {
+          "string": "No recent Submissions"
+        }
+      },
+      "state": {
+        "published": {
+          "string": "Published"
+        },
+        "draft": {
+          "string": "Draft"
+        },
+        "closed": {
+          "string": "Closed"
+        },
+        "quiet": {
+          "string": "Quiet"
+        }
+      },
+      "header": {
+        "form": {
+          "string": "Form",
+          "developer_comment": "This is the text of a table column header."
+        },
+        "submissions": {
+          "string": "Submissions",
+          "developer_comment": "This is the text of a table column header."
+        },
+        "lastSubmission": {
+          "string": "Last Submission",
+          "developer_comment": "This is the text of a table column header."
+        }
+      },
+      "empty": {
+        "none": {
+          "string": "There are no Forms in any Project you can see."
+        },
+        "filtered": {
+          "string": "No Form matches these filters."
         }
       }
     },
@@ -4464,35 +6075,219 @@
     "Home": {
       "heading": {
         "0": {
-          "string": "Welcome to Central."
+          "string": "Welcome to Field Data."
+        }
+      },
+      "help": {
+        "pre": {
+          "string": "Need a hand? Browse the"
+        },
+        "docs": {
+          "string": "documentation"
+        },
+        "or": {
+          "string": "or reach the"
+        },
+        "community": {
+          "string": "support community"
         }
       }
     },
-    "HomeNews": {
+    "HomeProgrammeDashboard": {
       "title": {
-        "string": "News",
-        "developer_comment": "This is a title shown above a section of the page."
+        "string": "Programme dashboard"
+      },
+      "intro": {
+        "string": "Which projects and forms are performing well, and what requires management action?"
+      },
+      "section": {
+        "keyMetrics": {
+          "string": "Key programme metrics"
+        }
+      },
+      "kpi": {
+        "activeProjects": {
+          "string": "Active projects"
+        },
+        "formsDeployed": {
+          "string": "Forms deployed"
+        },
+        "submissions": {
+          "string": "Submissions"
+        },
+        "approvalRate": {
+          "string": "Approval rate"
+        },
+        "change": {
+          "string": "{value}% vs the period before"
+        }
+      },
+      "action": {
+        "export": {
+          "string": "Export summary",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "review": {
+          "string": "Review submissions",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "open": {
+          "string": "Open",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "openItem": {
+          "string": "Open {item}",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "period": {
+          "string": "Reporting period",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "lastDays": {
+          "string": "Last {count} days",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        }
+      },
+      "trend": {
+        "title": {
+          "string": "Submissions by project"
+        },
+        "subtitle": {
+          "string": "Daily submissions across the reporting period"
+        },
+        "description": {
+          "string": "Stacked bar chart of submissions by project over {days} days, peaking at {max} in a day."
+        },
+        "empty": {
+          "string": "Daily submission activity will appear here after data is received."
+        }
+      },
+      "health": {
+        "title": {
+          "string": "Project health"
+        },
+        "subtitle": {
+          "string": "Live activity and review indicators"
+        },
+        "empty": {
+          "string": "There are no active projects to show."
+        },
+        "onTrack": {
+          "string": "On track"
+        },
+        "fair": {
+          "string": "Fair"
+        },
+        "attention": {
+          "string": "Needs attention"
+        },
+        "inactive": {
+          "string": "Inactive"
+        }
+      },
+      "header": {
+        "project": {
+          "string": "Project",
+          "developer_comment": "This is the text of a table column header."
+        },
+        "health": {
+          "string": "Overall health",
+          "developer_comment": "This is the text of a table column header."
+        },
+        "forms": {
+          "string": "Deployed forms",
+          "developer_comment": "This is the text of a table column header."
+        },
+        "submissions": {
+          "string": "Submissions",
+          "developer_comment": "This is the text of a table column header."
+        },
+        "lastActivity": {
+          "string": "Last activity",
+          "developer_comment": "This is the text of a table column header."
+        },
+        "action": {
+          "string": "Action",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        }
+      },
+      "quality": {
+        "title": {
+          "string": "Data quality"
+        },
+        "subtitle": {
+          "string": "Current submission review states"
+        },
+        "approved": {
+          "string": "Approved"
+        },
+        "issues": {
+          "string": "Has issues"
+        },
+        "rejected": {
+          "string": "Rejected"
+        },
+        "other": {
+          "string": "Other states"
+        },
+        "percent": {
+          "string": "{value}% of total"
+        }
+      },
+      "activity": {
+        "title": {
+          "string": "Activity and approvals"
+        },
+        "subtitle": {
+          "string": "Items that may require your attention"
+        },
+        "empty": {
+          "string": "No review or publishing actions need attention."
+        },
+        "reviewIssues": {
+          "string": "{count, plural, one {Review {count} flagged submission} other {Review {count} flagged submissions}}"
+        },
+        "unpublishedForms": {
+          "string": "{count, plural, one {Publish {count} draft form} other {Publish {count} draft forms}}"
+        }
       }
     },
     "HomeSummary": {
-      "projects": {
-        "body": {
-          "string": "Central is organized into Projects, each containing its own Forms and related data."
+      "greet": {
+        "morning": {
+          "string": "Good morning"
+        },
+        "afternoon": {
+          "string": "Good afternoon"
+        },
+        "evening": {
+          "string": "Good evening"
+        },
+        "morningName": {
+          "string": "Good morning, {name}"
+        },
+        "afternoonName": {
+          "string": "Good afternoon, {name}"
+        },
+        "eveningName": {
+          "string": "Good evening, {name}"
         }
       },
-      "users": {
-        "body": {
-          "string": "Users can be assigned to Projects to manage them, collect data, or review Submissions."
-        }
+      "subtitle": {
+        "string": "Here’s what’s happening across your field operations."
       },
-      "docs": {
-        "body": {
-          "string": "A Getting Started Guide and user documentation are available on the ODK Docs website."
-        }
-      },
-      "forum": {
-        "body": {
-          "string": "Need help? Visit the forum to ask questions or browse past discussions."
+      "stat": {
+        "projects": {
+          "string": "Active projects"
+        },
+        "forms": {
+          "string": "Published forms"
+        },
+        "submissions": {
+          "string": "Total submissions"
+        },
+        "users": {
+          "string": "Team members"
         }
       }
     },
@@ -4502,6 +6297,57 @@
           "string": "Back to list",
           "developer_comment": "This is the text for an action, for example, the text of a button."
         }
+      }
+    },
+    "Maps": {
+      "title": {
+        "string": "Maps"
+      },
+      "subtitle": {
+        "string": "Where collection is happening, across {forms}"
+      },
+      "countForms": {
+        "string": "{count, plural, one {{count} Form} other {{count} Forms}}"
+      },
+      "count": {
+        "string": "{count} located Submissions"
+      },
+      "countTruncated": {
+        "string": "Showing the first {count} located Submissions"
+      },
+      "filter": {
+        "allProjects": {
+          "string": "All Projects"
+        },
+        "points": {
+          "string": "Points"
+        },
+        "upTo": {
+          "string": "Up to {count}"
+        }
+      },
+      "header": {
+        "submissions": {
+          "string": "Submissions",
+          "developer_comment": "This is the text of a table column header."
+        },
+        "onMap": {
+          "string": "On this map",
+          "developer_comment": "This is the text of a table column header."
+        },
+        "lastSubmission": {
+          "string": "Last Submission",
+          "developer_comment": "This is the text of a table column header."
+        }
+      },
+      "action": {
+        "openSubmission": {
+          "string": "Open this Form’s Submissions",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        }
+      },
+      "empty": {
+        "string": "No Submission in any Project you can see carries a location."
       }
     },
     "MarkdownTextarea": {
@@ -4530,7 +6376,10 @@
         }
       },
       "analyticsNotice": {
-        "string": "Help improve Central!"
+        "string": "Help improve Field Data!"
+      },
+      "newForm": {
+        "string": "New form"
       }
     },
     "NavbarActions": {
@@ -4555,21 +6404,19 @@
         "string": "Help",
         "developer_comment": "This text is used to label a help menu that lists links to useful resources."
       },
+      "odkDocs": {
+        "string": "ODK documentation",
+        "developer_comment": "Names the destination, because it is another project's manual and says \"ODK Central\" throughout. Other locales fall back to this line."
+      },
       "version": {
         "string": "Version",
-        "developer_comment": "An identifier of a particular version of something (of Central, of a Form, of an Entity)"
-      }
-    },
-    "NavbarLinks": {
-      "current": {
-        "string": "current",
-        "developer_comment": "Used by screen readers to identify the currently-selected navigation tab"
+        "developer_comment": "An identifier of a particular version of something (of Field Data, of a Form, of an Entity)"
       }
     },
     "NavbarLocaleDropdown": {
       "helpTranslate": {
-        "string": "Help translate Central",
-        "developer_comment": "This is shown below the list of languages and links to the ODK Central translation guide."
+        "string": "Help translate Field Data",
+        "developer_comment": "This is shown below the list of languages and links to the Field Data translation guide."
       }
     },
     "NotFound": {
@@ -4588,15 +6435,15 @@
     "OdataLoadingMessage": {
       "entity": {
         "withoutCount": {
-          "string": "Loading Entitiesâ€¦",
+          "string": "Loading Entities…",
           "developer_comment": "This text is shown when the number of Entities loading is unknown."
         },
         "all": {
-          "string": "{count, plural, one {Loading {count} Entityâ€¦} other {Loading {count} Entitiesâ€¦}}"
+          "string": "{count, plural, one {Loading {count} Entity…} other {Loading {count} Entities…}}"
         },
         "filtered": {
           "withoutCount": {
-            "string": "Loading matching Entitiesâ€¦",
+            "string": "Loading matching Entities…",
             "developer_comment": "This text is shown when the number of Entities loading is unknown."
           }
         }
@@ -4611,7 +6458,7 @@
         "string": "Instructions to upgrade"
       },
       "instructionsToUpgradeTooltip": {
-        "string": "Click here to see instructions to upgrade Central"
+        "string": "Click here to see instructions to upgrade Field Data"
       },
       "dismiss": {
         "string": "Dismiss for 30 days"
@@ -4661,7 +6508,7 @@
       },
       "introduction": {
         "0": {
-          "string": "You are about to archive the Project â€œ{name}â€. It will still work as it does now, but it will be sorted to the bottom of the Project List on the Central homepage."
+          "string": "You are about to archive the Project “{name}”. It will still work as it does now, but it will be sorted to the bottom of the Project List on the Field Data homepage."
         },
         "1": {
           "full": {
@@ -4754,7 +6601,7 @@
                 "string": "Finalized Submission data will be encrypted on mobile devices."
               },
               "2": {
-                "string": "Submission data at rest will be encrypted on the Central server."
+                "string": "Submission data at rest will be encrypted on the Field Data server."
               },
               "3": {
                 "0": {
@@ -4762,7 +6609,7 @@
                   "developer_comment": "{submission} will have the text \"<submission>\", which is XML and will not be translated."
                 },
                 "1": {
-                  "string": "To use the automatic Central encryption process on these Forms, remove the {base64RsaPublicKey} configuration.",
+                  "string": "To use the automatic Field Data encryption process on these Forms, remove the {base64RsaPublicKey} configuration.",
                   "developer_comment": "{base64RsaPublicKey} will have the text \"base64RsaPublicKey\", which is code and will not be translated."
                 }
               },
@@ -4781,7 +6628,7 @@
             },
             "1": {
               "0": {
-                "string": "In addition, the following are true in this version of ODK Central:",
+                "string": "In addition, the following are true in this version of Field Data:",
                 "developer_comment": "don't translate this sentence, it is not used anywhere"
               },
               "1": {
@@ -4940,33 +6787,64 @@
         }
       }
     },
+    "ProjectFormRow": {
+      "toReview": {
+        "string": "to review",
+        "developer_comment": "Shown after the count of submissions that still need review."
+      }
+    },
     "ProjectHomeBlock": {
       "encrypted": {
-        "string": "Encrypted",
-        "developer_comment": "This text is shown in a small label next to a Project name to indicate that the Project is encrypted."
+        "string": "Encrypted"
       },
       "encryptionTip": {
         "string": "This Project uses managed encryption."
       },
+      "openProject": {
+        "string": "Open project"
+      },
+      "noForms": {
+        "string": "This project has no forms yet."
+      },
+      "th": {
+        "form": {
+          "string": "Form"
+        },
+        "submissions": {
+          "string": "Submissions"
+        },
+        "needsReview": {
+          "string": "Needs review"
+        },
+        "lastSubmission": {
+          "string": "Last submission"
+        },
+        "status": {
+          "string": "Status"
+        }
+      },
+      "summary": {
+        "forms": {
+          "string": "{count, plural, one {{count} form} other {{count} forms}}"
+        },
+        "subs": {
+          "string": "{count, plural, one {{count} submission} other {{count} submissions}}"
+        }
+      },
       "showMore": {
-        "string": "{count, plural, one {Show {count} total Form} other {Show {count} total Forms}}",
-        "developer_comment": "This clickable text is shown below a table of forms where only a few out of the total number (\"count\") of forms is shown."
+        "string": "{count, plural, one {Show {count} total Form} other {Show {count} total Forms}}"
       },
       "showMoreDatasets": {
-        "string": "{count, plural, one {Show {count} total Entity List} other {Show {count} total Entity Lists}}",
-        "developer_comment": "This clickable text is shown below a table of entity lists where only a few out of the total number (\"count\") of entity lists is shown."
+        "string": "{count, plural, one {Show {count} total Entity List} other {Show {count} total Entity Lists}}"
       },
       "showFewer": {
-        "string": "{count, plural, one {Show fewer of {count} total Form} other {Show fewer of {count} total Forms}}",
-        "developer_comment": "This clickable text is shown below an expanded table of forms that can be collapsed to hide some forms. \"Count\" refers to the number of forms."
+        "string": "{count, plural, one {Show fewer of {count} total Form} other {Show fewer of {count} total Forms}}"
       },
       "showFewerDatasets": {
-        "string": "{count, plural, one {Show fewer of {count} total Entity List} other {Show fewer of {count} total Entity Lists}}",
-        "developer_comment": "This clickable text is shown below an expanded table of entity lists that can be collapsed to hide some entity list. \"Count\" refers to the number of entity lists."
+        "string": "{count, plural, one {Show fewer of {count} total Entity List} other {Show fewer of {count} total Entity Lists}}"
       },
       "hidden": {
-        "string": "hidden",
-        "developer_comment": "Static text shown besides hidden Entity Lists with number of conflicts on the Homepage"
+        "string": "hidden"
       }
     },
     "ProjectList": {
@@ -4985,12 +6863,118 @@
           "string": "To get started, create a Project. Projects help you organize your data by grouping related Forms and Users."
         },
         "cannotCreate": {
-          "string": "There are no Projects to show. If you expect to see Projects here, talk to the person who gave you this account. They may need to assign a Project Role for Projects youâ€™re supposed to see."
+          "string": "There are no Projects to show. If you expect to see Projects here, talk to the person who gave you this account. They may need to assign a Project Role for Projects you’re supposed to see."
         }
       },
       "alert": {
         "create": {
           "string": "Your new Project has been successfully created."
+        }
+      }
+    },
+    "ProjectMergedDatasets": {
+      "create": {
+        "title": {
+          "string": "Pool several Forms"
+        },
+        "lead": {
+          "string": "A merged dataset shows the fields the chosen Forms genuinely have in common, as one read-only table. It never accepts Submissions of its own."
+        }
+      },
+      "field": {
+        "name": {
+          "string": "Name",
+          "developer_comment": "This is the text of a form field."
+        },
+        "namePlaceholder": {
+          "string": "For example, All 2026 rounds",
+          "developer_comment": "This is the text of a form field."
+        },
+        "forms": {
+          "string": "Forms to pool",
+          "developer_comment": "This is the text of a form field."
+        },
+        "formsHelp": {
+          "string": "Pick two or more. Only fields every chosen Form declares the same way become columns.",
+          "developer_comment": "This is the text of a form field."
+        },
+        "needTwo": {
+          "string": "This Project has fewer than two published Forms to pool.",
+          "developer_comment": "This is the text of a form field."
+        }
+      },
+      "saved": {
+        "title": {
+          "string": "Merged datasets"
+        },
+        "none": {
+          "string": "No merged datasets yet. Pool two or more Forms above to see how a whole round went rather than one Form at a time."
+        },
+        "formCount": {
+          "string": "{count, plural, one {{count} Form} other {{count} Forms}}"
+        }
+      },
+      "detail": {
+        "summary": {
+          "string": "{merged} fields merged · {excluded} excluded",
+          "developer_comment": "{merged} fields became columns; {excluded} did not."
+        },
+        "excludedTitle": {
+          "string": "Left out, and why"
+        },
+        "sourceForm": {
+          "string": "From"
+        },
+        "total": {
+          "string": "{count, plural, one {{count} row} other {{count} rows}}"
+        },
+        "noRows": {
+          "string": "No Submissions yet in any of these Forms."
+        },
+        "noFields": {
+          "string": "These Forms have no fields in common, so there is nothing to put in a table. What was excluded, and why, is listed above."
+        },
+        "coding": {
+          "string": "{path} shares no values at all between these Forms.",
+          "developer_comment": "Evidence of a coding clash gathered from submitted values."
+        },
+        "codingNote": {
+          "string": "That often means one Form records names where another records codes, which would merge into a column of nonsense. It can also just mean the Forms covered different places. Worth checking before you trust this column."
+        }
+      },
+      "excluded": {
+        "missing": {
+          "string": "not asked in {forms}"
+        },
+        "type": {
+          "string": "declared as different types ({types})"
+        },
+        "select": {
+          "string": "takes several answers in one Form and one in another"
+        },
+        "binary": {
+          "string": "an attachment, which has no value to put in a column"
+        },
+        "unsafe": {
+          "string": "its name is not one this can safely read"
+        }
+      },
+      "action": {
+        "create": {
+          "string": "Create merged dataset",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "inspect": {
+          "string": "Inspect",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "close": {
+          "string": "Close",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "delete": {
+          "string": "Delete",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
         }
       }
     },
@@ -5045,7 +7029,7 @@
               }
             },
             "1": {
-              "string": "In this version of ODK Central, you may not disable encryption once it is turned on."
+              "string": "In this version of Field Data, you may not disable encryption once it is turned on."
             }
           }
         },
@@ -5068,13 +7052,31 @@
             "string": "This Project has been archived."
           },
           "1": {
-            "string": "In this version of ODK Central, you may not unarchive a Project. However, the ability to unarchive a Project is planned for a future release."
+            "string": "In this version of Field Data, you may not unarchive a Project. However, the ability to unarchive a Project is planned for a future release."
           }
         }
       },
       "alert": {
         "archive": {
-          "string": "The Project â€œ{name}â€ has been archived."
+          "string": "The Project “{name}” has been archived."
+        }
+      }
+    },
+    "ProjectShow": {
+      "subnav": {
+        "label": {
+          "string": "Views",
+          "developer_comment": "Names the row of views inside the open Project tab, for screen readers."
+        }
+      },
+      "group": {
+        "data": {
+          "string": "Data",
+          "developer_comment": "Tab grouping the Project's summary, merged datasets, reports and Entity Lists."
+        },
+        "people": {
+          "string": "People",
+          "developer_comment": "Tab grouping who may work on this Project: its roles, App Users, Form Access and Custom Properties."
         }
       }
     },
@@ -5097,7 +7099,7 @@
       },
       "introduction": {
         "0": {
-          "string": "There are several options for submitting data to ODK Central:",
+          "string": "There are several options for submitting data to Field Data:",
           "developer_comment": "This text is shown above a list of options for submitting data."
         },
         "1": {
@@ -5122,17 +7124,64 @@
         },
         "3": {
           "full": {
-            "string": "Create a {webUser} with the Role of {dataCollector} for each individual who will be collecting data. These Users will log into Central to fill out this Form in a web browser. Project Managers can also create Submissions from a web browser.",
+            "string": "Create a {webUser} with the Role of {dataCollector} for each individual who will be collecting data. These Users will log into Field Data to fill out this Form in a web browser. Project Managers can also create Submissions from a web browser.",
             "developer_comment": "This text is shown in a list of options for submitting data.\n\nThe following are separate strings that will be translated below. They will be formatted within ODK Central, for example, they might be bold or a link.\n\n- {webUser} has the text: Web User\n- {dataCollector} has the text: Data Collector"
           },
           "webUser": {
             "string": "Web User",
-            "developer_comment": "This text will be formatted within ODK Central, for example, it might be bold or a link. It will be inserted where {webUser} is in the following text:\n\nCreate a {webUser} with the Role of {dataCollector} for each individual who will be collecting data. These Users will log into Central to fill out this Form in a web browser. Project Managers can also create Submissions from a web browser."
+            "developer_comment": "This text will be formatted within ODK Central, for example, it might be bold or a link. It will be inserted where {webUser} is in the following text:\n\nCreate a {webUser} with the Role of {dataCollector} for each individual who will be collecting data. These Users will log into Field Data to fill out this Form in a web browser. Project Managers can also create Submissions from a web browser."
           },
           "dataCollector": {
             "string": "Data Collector",
-            "developer_comment": "This text will be formatted within ODK Central, for example, it might be bold or a link. It will be inserted where {dataCollector} is in the following text:\n\nCreate a {webUser} with the Role of {dataCollector} for each individual who will be collecting data. These Users will log into Central to fill out this Form in a web browser. Project Managers can also create Submissions from a web browser."
+            "developer_comment": "This text will be formatted within ODK Central, for example, it might be bold or a link. It will be inserted where {dataCollector} is in the following text:\n\nCreate a {webUser} with the Role of {dataCollector} for each individual who will be collecting data. These Users will log into Field Data to fill out this Form in a web browser. Project Managers can also create Submissions from a web browser."
           }
+        }
+      }
+    },
+    "ProjectSummary": {
+      "noSubmissions": {
+        "string": "No Submissions have been received in this Project yet."
+      },
+      "kpi": {
+        "submissions": {
+          "string": "Submissions"
+        },
+        "formsInUse": {
+          "string": "Forms in Use"
+        },
+        "formsValue": {
+          "string": "{used} of {total}",
+          "developer_comment": "{used} is how many Forms have Submissions; {total} is how many exist."
+        },
+        "submitters": {
+          "string": "Submitters"
+        },
+        "lastSubmission": {
+          "string": "Latest Submission"
+        }
+      },
+      "chart": {
+        "overTime": {
+          "string": "Submissions over time"
+        },
+        "overTimeDescription": {
+          "string": "A line chart of Submissions received per day across the Project."
+        },
+        "byForm": {
+          "string": "Submissions by Form"
+        },
+        "reviewStates": {
+          "string": "Review state"
+        }
+      },
+      "header": {
+        "form": {
+          "string": "Form",
+          "developer_comment": "This is the text of a table column header."
+        },
+        "reviewState": {
+          "string": "Review state",
+          "developer_comment": "This is the text of a table column header."
         }
       }
     },
@@ -5176,11 +7225,11 @@
       "field": {
         "q": {
           "canList": {
-            "string": "Search for a userâ€¦",
+            "string": "Search for a user…",
             "developer_comment": "This is the text of a form field."
           },
           "cannotList": {
-            "string": "Enter exact user email addressâ€¦",
+            "string": "Enter exact user email address…",
             "developer_comment": "This is the text of a form field."
           }
         }
@@ -5200,13 +7249,13 @@
       },
       "alert": {
         "unassignWithoutReassign": {
-          "string": "Something went wrong. â€œ{displayName}â€ has been removed from the Project."
+          "string": "Something went wrong. “{displayName}” has been removed from the Project."
         },
         "assignRole": {
-          "string": "Success! â€œ{displayName}â€ has been given a Role of â€œ{roleName}â€ on this Project."
+          "string": "Success! “{displayName}” has been given a Role of “{roleName}” on this Project."
         },
         "unassignRole": {
-          "string": "â€œ{displayName}â€ has been removed from this Project."
+          "string": "“{displayName}” has been removed from this Project."
         }
       },
       "action": {
@@ -5225,6 +7274,140 @@
           "string": "Project Role",
           "developer_comment": "This is the text of a form field."
         }
+      }
+    },
+    "ProjectXlsReports": {
+      "guide": {
+        "title": {
+          "string": "Build the layout in Excel"
+        },
+        "lead": {
+          "string": "Put scalar placeholders anywhere. Put exactly one styled detail row between the submission markers; Field Data repeats it for every row while preserving the workbook layout. Field paths use their full /data/path names. Reports are limited to 10,000 rows."
+        }
+      },
+      "create": {
+        "title": {
+          "string": "Add report template"
+        }
+      },
+      "field": {
+        "name": {
+          "string": "Report name",
+          "developer_comment": "This is the text of a form field."
+        },
+        "namePlaceholder": {
+          "string": "For example, Monthly district report",
+          "developer_comment": "This is the text of a form field."
+        },
+        "source": {
+          "string": "Data source",
+          "developer_comment": "This is the text of a form field."
+        },
+        "chooseSource": {
+          "string": "Choose a data source",
+          "developer_comment": "This is the text of a form field."
+        },
+        "file": {
+          "string": "Excel template (.xlsx)",
+          "developer_comment": "This is the text of a form field."
+        }
+      },
+      "source": {
+        "forms": {
+          "string": "Forms"
+        },
+        "filtered": {
+          "string": "Filtered datasets"
+        },
+        "merged": {
+          "string": "Merged datasets"
+        },
+        "form": {
+          "string": "Form"
+        }
+      },
+      "saved": {
+        "title": {
+          "string": "Report templates"
+        },
+        "lead": {
+          "string": "Generate a fresh workbook whenever the underlying Submissions change."
+        },
+        "none": {
+          "string": "No report templates yet. Create the layout in Excel, add placeholders, and upload it above."
+        },
+        "placeholders": {
+          "string": "{count, plural, one {{count} placeholder} other {{count} placeholders}}"
+        },
+        "noRuns": {
+          "string": "This template has not generated a report yet."
+        }
+      },
+      "header": {
+        "status": {
+          "string": "Status",
+          "developer_comment": "This is the text of a table column header."
+        },
+        "rows": {
+          "string": "Rows",
+          "developer_comment": "This is the text of a table column header."
+        },
+        "requested": {
+          "string": "Requested",
+          "developer_comment": "This is the text of a table column header."
+        },
+        "result": {
+          "string": "Result",
+          "developer_comment": "This is the text of a table column header."
+        }
+      },
+      "action": {
+        "upload": {
+          "string": "Upload template",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "refresh": {
+          "string": "Refresh",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "template": {
+          "string": "Download template",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "generate": {
+          "string": "Generate report",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "queued": {
+          "string": "Generating…",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "download": {
+          "string": "Download report",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "cancel": {
+          "string": "Cancel",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "delete": {
+          "string": "Delete",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        }
+      },
+      "alert": {
+        "uploaded": {
+          "string": "Report template “{name}” was uploaded."
+        },
+        "queued": {
+          "string": "Report “{name}” was queued for background generation."
+        },
+        "deleted": {
+          "string": "Report template “{name}” was deleted."
+        }
+      },
+      "confirmDelete": {
+        "string": "Delete report template “{name}” and all of its generated reports?"
       }
     },
     "PublicLinkCreate": {
@@ -5250,7 +7433,7 @@
     },
     "PublicLinkEdit": {
       "title": {
-        "string": "Edit Public Access Link â€œ{displayName}â€",
+        "string": "Edit Public Access Link “{displayName}”",
         "developer_comment": "This is the title at the top of a pop-up for editing a Public Access Link. {displayName} is the display name of the Public Link"
       },
       "displayNameLabel": {
@@ -5295,10 +7478,10 @@
           "string": "Your Public Access Link has been created and is now live. Copy it below to distribute it."
         },
         "edit": {
-          "string": "The Public Access Link â€œ{displayName}â€ was updated successfully."
+          "string": "The Public Access Link “{displayName}” was updated successfully."
         },
         "revoke": {
-          "string": "The Public Access Link â€œ{displayName}â€ was revoked successfully. No further Submissions will be accepted using this Link."
+          "string": "The Public Access Link “{displayName}” was revoked successfully. No further Submissions will be accepted using this Link."
         }
       }
     },
@@ -5354,6 +7537,61 @@
         }
       }
     },
+    "SharedDashboard": {
+      "loading": {
+        "string": "Loading"
+      },
+      "unavailable": {
+        "string": "This link is no longer available. It may have been revoked, or it may have expired. Ask whoever shared it with you for a new one."
+      },
+      "noSubmissions": {
+        "string": "There are no Submissions yet, so there is nothing to show."
+      },
+      "kpi": {
+        "submissions": {
+          "string": "Submissions"
+        },
+        "submitters": {
+          "string": "Submitters"
+        },
+        "days": {
+          "string": "Days with Submissions"
+        },
+        "lastSubmission": {
+          "string": "Latest Submission"
+        }
+      },
+      "chart": {
+        "overTime": {
+          "string": "Submissions over time"
+        },
+        "overTimeDescription": {
+          "string": "A line chart of Submissions received per day."
+        },
+        "reviewStates": {
+          "string": "Review state"
+        }
+      },
+      "header": {
+        "reviewState": {
+          "string": "Review state",
+          "developer_comment": "This is the text of a table column header."
+        },
+        "answer": {
+          "string": "Answer",
+          "developer_comment": "This is the text of a table column header."
+        }
+      },
+      "other": {
+        "string": "{count, plural, one {Other ({count} answer)} other {Other ({count} answers)}}"
+      },
+      "aggregatesOnly": {
+        "string": "This page shows counts only. No individual Submission, photograph or contributor’s name is reachable from this link."
+      },
+      "expires": {
+        "string": "This link stops working on"
+      }
+    },
     "SubmissionAnalyze": {
       "title": {
         "string": "Using OData",
@@ -5394,11 +7632,11 @@
           }
         },
         "python": {
-          "string": "To connect to Central from Python, we recommend {pyODK}. pyODK is the official Python client for Central. It simplifies data analysis and workflow automation.",
+          "string": "To connect to Field Data from Python, we recommend {pyODK}. pyODK is the official Python client for Field Data. It simplifies data analysis and workflow automation.",
           "developer_comment": "{pyODK} is a link. Its text is \"pyODK\"."
         },
         "r": {
-          "string": "To connect to Central from R, we recommend {ruODK}. ruODK is developed and supported by ODK community members.",
+          "string": "To connect to Field Data from R, we recommend {ruODK}. ruODK is developed and supported by ODK community members.",
           "developer_comment": "{ruODK} is a link. Its text is \"ruODK\"."
         },
         "other": {
@@ -5447,6 +7685,54 @@
         "string": "You have made edits to this data. Please describe the changes you made."
       }
     },
+    "SubmissionCsvImport": {
+      "title": {
+        "string": "Import Submissions from CSV"
+      },
+      "lead": {
+        "string": "Validate a CSV against this published Form, then import the same file."
+      },
+      "guardrail": {
+        "string": "Import is available only while the Form has no Submissions. It never updates, replaces, or deletes data."
+      },
+      "downloadTemplate": {
+        "string": "Download CSV Template"
+      },
+      "file": {
+        "string": "CSV file"
+      },
+      "limits": {
+        "string": "Maximum 500 rows and 2 MB. Repeat and attachment fields are not supported."
+      },
+      "validate": {
+        "string": "Validate File"
+      },
+      "valid": {
+        "string": "{count, plural, one {{count} row is ready to import.} other {{count} rows are ready to import.}}"
+      },
+      "invalid": {
+        "string": "{count, plural, one {{count} validation error must be fixed.} other {{count} validation errors must be fixed.}}"
+      },
+      "allOrNothing": {
+        "string": "The whole file is imported or none of it is, so no rows are imported until every error is fixed."
+      },
+      "row": {
+        "string": "Row"
+      },
+      "field": {
+        "string": "Field",
+        "developer_comment": "This is the text of a form field."
+      },
+      "problem": {
+        "string": "Problem"
+      },
+      "import": {
+        "string": "{count, plural, one {Import {count} Submission} other {Import {count} Submissions}}"
+      },
+      "complete": {
+        "string": "Imported {count} Submissions."
+      }
+    },
     "SubmissionDecrypt": {
       "title": {
         "string": "Download Submissions",
@@ -5458,7 +7744,7 @@
       },
       "field": {
         "splitSelectMultiples": {
-          "string": "Split â€œselect multipleâ€ choices into columns",
+          "string": "Split “select multiple” choices into columns",
           "developer_comment": "This is the text of a form field."
         },
         "removeGroupNames": {
@@ -5516,7 +7802,7 @@
           "string": "The data download is not yet available. Please try again in a moment."
         },
         "submit": {
-          "string": "Data download should begin soon. Once it begins, you can close this message. If it hasnâ€™t started in 20 seconds, please try again."
+          "string": "Data download should begin soon. Once it begins, you can close this message. If it hasn’t started in 20 seconds, please try again."
         },
         "parseError": {
           "string": "Something went wrong while requesting your data."
@@ -5577,7 +7863,7 @@
       "title": {
         "create": {
           "string": "Submitted by {name}",
-          "developer_comment": "This text is shown in the list of actions performed on a Submission. There is an icon before the text that corresponds to the word \"Submitted\", so it is essential for \"Submitted\" to also come first in the translation. If that is unnatural in your language, you can also split the text into two parts. For example, instead of:\n\nSubmitted by {name}\n\nyou could split it into:\n\nSubmitted â€¢ {name}"
+          "developer_comment": "This text is shown in the list of actions performed on a Submission. There is an icon before the text that corresponds to the word \"Submitted\", so it is essential for \"Submitted\" to also come first in the translation. If that is unnatural in your language, you can also split the text into two parts. For example, instead of:\n\nSubmitted by {name}\n\nyou could split it into:\n\nSubmitted • {name}"
         },
         "entity": {
           "create": {
@@ -5594,7 +7880,7 @@
           "null": {
             "full": {
               "string": "{reviewState} per {name}",
-              "developer_comment": "This text is shown in the list of actions performed on a Submission. There is an icon before the text that corresponds to the Review State, so it is essential for the Review State to also come first in the translation. If that is unnatural in your language, you can also split the text into two parts. For example, instead of:\n\n{reviewState} per {name}\n\nyou could split it into:\n\n{reviewState} â€¢ {name}\n\n{reviewState} is a separate string that will be translated below. Its text will be formatted within ODK Central, for example, it might be bold or a link. Its text is:\n\nReceived"
+              "developer_comment": "This text is shown in the list of actions performed on a Submission. There is an icon before the text that corresponds to the Review State, so it is essential for the Review State to also come first in the translation. If that is unnatural in your language, you can also split the text into two parts. For example, instead of:\n\n{reviewState} per {name}\n\nyou could split it into:\n\n{reviewState} • {name}\n\n{reviewState} is a separate string that will be translated below. Its text will be formatted within ODK Central, for example, it might be bold or a link. Its text is:\n\nReceived"
             },
             "reviewState": {
               "string": "Received",
@@ -5604,7 +7890,7 @@
           "hasIssues": {
             "full": {
               "string": "{reviewState} per {name}",
-              "developer_comment": "This text is shown in the list of actions performed on a Submission. There is an icon before the text that corresponds to the Review State, so it is essential for the Review State to also come first in the translation. If that is unnatural in your language, you can also split the text into two parts. For example, instead of:\n\n{reviewState} per {name}\n\nyou could split it into:\n\n{reviewState} â€¢ {name}\n\n{reviewState} is a separate string that will be translated below. Its text will be formatted within ODK Central, for example, it might be bold or a link. Its text is:\n\nHas Issues"
+              "developer_comment": "This text is shown in the list of actions performed on a Submission. There is an icon before the text that corresponds to the Review State, so it is essential for the Review State to also come first in the translation. If that is unnatural in your language, you can also split the text into two parts. For example, instead of:\n\n{reviewState} per {name}\n\nyou could split it into:\n\n{reviewState} • {name}\n\n{reviewState} is a separate string that will be translated below. Its text will be formatted within ODK Central, for example, it might be bold or a link. Its text is:\n\nHas Issues"
             },
             "reviewState": {
               "string": "Has Issues",
@@ -5614,7 +7900,7 @@
           "edited": {
             "full": {
               "string": "{reviewState} by {name}",
-              "developer_comment": "This text is shown in the list of actions performed on a Submission. There is an icon before the text that corresponds to the Review State, so it is essential for the Review State to also come first in the translation. If that is unnatural in your language, you can also split the text into two parts. For example, instead of:\n\n{reviewState} by {name}\n\nyou could split it into:\n\n{reviewState} â€¢ {name}\n\n{reviewState} is a separate string that will be translated below. Its text will be formatted within ODK Central, for example, it might be bold or a link. Its text is:\n\nEdited"
+              "developer_comment": "This text is shown in the list of actions performed on a Submission. There is an icon before the text that corresponds to the Review State, so it is essential for the Review State to also come first in the translation. If that is unnatural in your language, you can also split the text into two parts. For example, instead of:\n\n{reviewState} by {name}\n\nyou could split it into:\n\n{reviewState} • {name}\n\n{reviewState} is a separate string that will be translated below. Its text will be formatted within ODK Central, for example, it might be bold or a link. Its text is:\n\nEdited"
             },
             "reviewState": {
               "string": "Edited",
@@ -5624,7 +7910,7 @@
           "approved": {
             "full": {
               "string": "{reviewState} by {name}",
-              "developer_comment": "This text is shown in the list of actions performed on a Submission. There is an icon before the text that corresponds to the Review State, so it is essential for the Review State to also come first in the translation. If that is unnatural in your language, you can also split the text into two parts. For example, instead of:\n\n{reviewState} by {name}\n\nyou could split it into:\n\n{reviewState} â€¢ {name}\n\n{reviewState} is a separate string that will be translated below. Its text will be formatted within ODK Central, for example, it might be bold or a link. Its text is:\n\nApproved"
+              "developer_comment": "This text is shown in the list of actions performed on a Submission. There is an icon before the text that corresponds to the Review State, so it is essential for the Review State to also come first in the translation. If that is unnatural in your language, you can also split the text into two parts. For example, instead of:\n\n{reviewState} by {name}\n\nyou could split it into:\n\n{reviewState} • {name}\n\n{reviewState} is a separate string that will be translated below. Its text will be formatted within ODK Central, for example, it might be bold or a link. Its text is:\n\nApproved"
             },
             "reviewState": {
               "string": "Approved",
@@ -5634,7 +7920,7 @@
           "rejected": {
             "full": {
               "string": "{reviewState} by {name}",
-              "developer_comment": "This text is shown in the list of actions performed on a Submission. There is an icon before the text that corresponds to the Review State, so it is essential for the Review State to also come first in the translation. If that is unnatural in your language, you can also split the text into two parts. For example, instead of:\n\n{reviewState} by {name}\n\nyou could split it into:\n\n{reviewState} â€¢ {name}\n\n{reviewState} is a separate string that will be translated below. Its text will be formatted within ODK Central, for example, it might be bold or a link. Its text is:\n\nRejected"
+              "developer_comment": "This text is shown in the list of actions performed on a Submission. There is an icon before the text that corresponds to the Review State, so it is essential for the Review State to also come first in the translation. If that is unnatural in your language, you can also split the text into two parts. For example, instead of:\n\n{reviewState} by {name}\n\nyou could split it into:\n\n{reviewState} • {name}\n\n{reviewState} is a separate string that will be translated below. Its text will be formatted within ODK Central, for example, it might be bold or a link. Its text is:\n\nRejected"
             },
             "reviewState": {
               "string": "Rejected",
@@ -5644,15 +7930,15 @@
         },
         "comment": {
           "string": "Comment by {name}",
-          "developer_comment": "This text is shown in the list of actions performed on a Submission. There is an icon before the text that corresponds to the word \"Comment\", so it is essential for \"Comment\" to also come first in the translation. If that is unnatural in your language, you can also split the text into two parts. For example, instead of:\n\nComment by {name}\n\nyou could split it into:\n\nComment â€¢ {name}"
+          "developer_comment": "This text is shown in the list of actions performed on a Submission. There is an icon before the text that corresponds to the word \"Comment\", so it is essential for \"Comment\" to also come first in the translation. If that is unnatural in your language, you can also split the text into two parts. For example, instead of:\n\nComment by {name}\n\nyou could split it into:\n\nComment • {name}"
         },
         "delete": {
           "string": "Deleted by {name}",
-          "developer_comment": "This text is shown in the list of actions performed on a Submission. There is an icon before the text that corresponds to the word \"Deleted\", so it is essential for \"Deleted\" to also come first in the translation. If that is unnatural in your language, you can also split the text into two parts. For example, instead of:\n\nDeleted by {name}\n\nyou could split it into:\n\nDeleted â€¢ {name}"
+          "developer_comment": "This text is shown in the list of actions performed on a Submission. There is an icon before the text that corresponds to the word \"Deleted\", so it is essential for \"Deleted\" to also come first in the translation. If that is unnatural in your language, you can also split the text into two parts. For example, instead of:\n\nDeleted by {name}\n\nyou could split it into:\n\nDeleted • {name}"
         },
         "undelete": {
           "string": "Restored by {name}",
-          "developer_comment": "This text is shown in the list of actions performed on a Submission. There is an icon before the text that corresponds to the word \"Restored\", so it is essential for \"Restored\" to also come first in the translation. If that is unnatural in your language, you can also split the text into two parts. For example, instead of:\n\nRestored by {name}\n\nyou could split it into:\n\nRestored â€¢ {name}"
+          "developer_comment": "This text is shown in the list of actions performed on a Submission. There is an icon before the text that corresponds to the word \"Restored\", so it is essential for \"Restored\" to also come first in the translation. If that is unnatural in your language, you can also split the text into two parts. For example, instead of:\n\nRestored by {name}\n\nyou could split it into:\n\nRestored • {name}"
         },
         "submissionBacklog": {
           "hold": {
@@ -5684,7 +7970,7 @@
           "developer_comment": "This is shown beneath text that indicates the number of columns that the user has selected to display in a table. For example, that text may read \"10 of 100\", where 10 is the number of columns selected, and 100 is the total number of columns."
         },
         "search": {
-          "string": "Search columnsâ€¦",
+          "string": "Search columns…",
           "developer_comment": "This is the text of a form field."
         }
       },
@@ -5700,6 +7986,228 @@
       },
       "warning": {
         "string": "Selecting too many columns might slow down your computer."
+      }
+    },
+    "SubmissionFilteredDatasets": {
+      "editor": {
+        "newTitle": {
+          "string": "Create a filtered dataset"
+        },
+        "editTitle": {
+          "string": "Edit filtered dataset"
+        },
+        "lead": {
+          "string": "Choose exactly which answers readers can see, then narrow the rows with simple conditions."
+        }
+      },
+      "field": {
+        "name": {
+          "string": "Dataset name",
+          "developer_comment": "This is the text of a form field."
+        },
+        "namePlaceholder": {
+          "string": "For example, Bombali household visits",
+          "developer_comment": "This is the text of a form field."
+        },
+        "columns": {
+          "string": "Visible fields",
+          "developer_comment": "This is the text of a form field."
+        },
+        "columnsHelp": {
+          "string": "Only checked fields appear in the dataset. A filter field does not become visible unless you also check it.",
+          "developer_comment": "This is the text of a form field."
+        },
+        "filters": {
+          "string": "Row filters",
+          "developer_comment": "This is the text of a form field."
+        },
+        "noFilters": {
+          "string": "No filters: every Submission will match.",
+          "developer_comment": "This is the text of a form field."
+        },
+        "condition": {
+          "string": "Condition",
+          "developer_comment": "This is the text of a form field."
+        },
+        "filterColumn": {
+          "string": "Filter field",
+          "developer_comment": "This is the text of a form field."
+        },
+        "chooseField": {
+          "string": "Choose a field",
+          "developer_comment": "This is the text of a form field."
+        },
+        "operator": {
+          "string": "Operator",
+          "developer_comment": "This is the text of a form field."
+        },
+        "value": {
+          "string": "Value",
+          "developer_comment": "This is the text of a form field."
+        }
+      },
+      "condition": {
+        "where": {
+          "string": "Where"
+        },
+        "and": {
+          "string": "and"
+        },
+        "or": {
+          "string": "or"
+        }
+      },
+      "action": {
+        "addFilter": {
+          "string": "Add filter",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "removeFilter": {
+          "string": "Remove filter",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "save": {
+          "string": "Save dataset",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "update": {
+          "string": "Save changes",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "cancel": {
+          "string": "Cancel edit",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "previewRows": {
+          "string": "Preview rows",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "edit": {
+          "string": "Edit",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "delete": {
+          "string": "Delete",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "exportCsv": {
+          "string": "CSV",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "exportXlsx": {
+          "string": "Excel",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "whatItExposes": {
+          "string": "What it exposes",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "close": {
+          "string": "Close",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "revoke": {
+          "string": "Stop sharing",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        }
+      },
+      "preview": {
+        "matching": {
+          "string": "{count, plural, one {matching Submission} other {matching Submissions}}"
+        },
+        "chooseColumns": {
+          "string": "Choose at least one visible field to see a live row count."
+        },
+        "malformed": {
+          "string": "{count} malformed XML row excluded"
+        }
+      },
+      "saved": {
+        "title": {
+          "string": "Saved filtered datasets"
+        },
+        "empty": {
+          "string": "No filtered datasets have been saved for this Form."
+        },
+        "columns": {
+          "string": "{count, plural, one {{count} visible field} other {{count} visible fields}}"
+        },
+        "filters": {
+          "string": "{count, plural, one {{count} filter} other {{count} filters}}"
+        },
+        "noMatches": {
+          "string": "No rows match this dataset."
+        },
+        "totalMatches": {
+          "string": "{count, plural, one {{count} matching row} other {{count} matching rows}}"
+        }
+      },
+      "stale": {
+        "filterGone": {
+          "string": "This dataset filters on {fields}, which the Form no longer has. No rows are shown, because showing them without that filter could reveal rows the dataset was set up to hide. Edit the dataset to choose a new filter.",
+          "developer_comment": "Shown when the source Form was republished without a field this dataset filters on. No rows are served, because the filter was what kept them narrowed."
+        },
+        "allGone": {
+          "string": "The Form no longer has any of the fields this dataset shows. Edit the dataset to choose fields it still has."
+        },
+        "columnsGone": {
+          "string": "The Form no longer has {fields}, so that column is not shown. The rest of the dataset is unaffected."
+        }
+      },
+      "elsewhere": {
+        "title": {
+          "string": "Where this Form’s data goes",
+          "developer_comment": "Datasets of this Form that serve a different Project. Their readers were given access to that Project, not to this Form, so this is the only place a Form's administrator can see the arrangement or end it."
+        },
+        "lead": {
+          "string": "These filtered datasets serve this Form’s rows into other Projects. Anyone who can read Submissions in the Project named can read the fields listed, without being given access to this Form.",
+          "developer_comment": "Datasets of this Form that serve a different Project. Their readers were given access to that Project, not to this Form, so this is the only place a Form's administrator can see the arrangement or end it."
+        },
+        "servesProject": {
+          "string": "Serves {project}",
+          "developer_comment": "Datasets of this Form that serve a different Project. Their readers were given access to that Project, not to this Form, so this is the only place a Form's administrator can see the arrangement or end it."
+        },
+        "createdBy": {
+          "string": "Set up by {name}",
+          "developer_comment": "Datasets of this Form that serve a different Project. Their readers were given access to that Project, not to this Form, so this is the only place a Form's administrator can see the arrangement or end it."
+        },
+        "reach": {
+          "string": "Every person who can read Submissions in {project} can read these rows.",
+          "developer_comment": "Datasets of this Form that serve a different Project. Their readers were given access to that Project, not to this Form, so this is the only place a Form's administrator can see the arrangement or end it."
+        },
+        "visibleFields": {
+          "string": "Visible fields",
+          "developer_comment": "Datasets of this Form that serve a different Project. Their readers were given access to that Project, not to this Form, so this is the only place a Form's administrator can see the arrangement or end it."
+        },
+        "rowFilters": {
+          "string": "Row filters",
+          "developer_comment": "Datasets of this Form that serve a different Project. Their readers were given access to that Project, not to this Form, so this is the only place a Form's administrator can see the arrangement or end it."
+        },
+        "everyRow": {
+          "string": "None: every Submission of this Form is served.",
+          "developer_comment": "Datasets of this Form that serve a different Project. Their readers were given access to that Project, not to this Form, so this is the only place a Form's administrator can see the arrangement or end it."
+        }
+      },
+      "confirmDelete": {
+        "string": "Delete “{name}”? This cannot be undone."
+      },
+      "confirmRevoke": {
+        "string": "Stop sharing “{name}” with {project}? Readers there lose access to this Form’s rows immediately. Any charts built on this dataset are removed with it.",
+        "developer_comment": "Revoking is one-sided on purpose: it only ever takes access away, so this Form’s administrator does not need the other Project’s agreement."
+      },
+      "alert": {
+        "created": {
+          "string": "Filtered dataset created."
+        },
+        "updated": {
+          "string": "Filtered dataset updated."
+        },
+        "deleted": {
+          "string": "Filtered dataset deleted."
+        },
+        "revoked": {
+          "string": "This Form is no longer shared with {project}."
+        }
       }
     },
     "SubmissionFilters": {
@@ -5733,7 +8241,7 @@
           "developer_comment": "This is the text of a form field that shows the names of users and Public Access Links that have submitted Submissions."
         },
         "search": {
-          "string": "Search submittersâ€¦",
+          "string": "Search submitters…",
           "developer_comment": "This is the text of a form field."
         }
       },
@@ -5796,15 +8304,15 @@
       },
       "loading": {
         "withoutCount": {
-          "string": "Loading Submissionsâ€¦",
+          "string": "Loading Submissions…",
           "developer_comment": "This text is shown when the number of Submissions loading is unknown."
         },
         "all": {
-          "string": "{count, plural, one {Loading {count} Submissionâ€¦} other {Loading {count} Submissionsâ€¦}}"
+          "string": "{count, plural, one {Loading {count} Submission…} other {Loading {count} Submissions…}}"
         },
         "filtered": {
           "withoutCount": {
-            "string": "Loading matching Submissionsâ€¦",
+            "string": "Loading matching Submissions…",
             "developer_comment": "This text is shown when the number of Submissions loading is unknown."
           }
         }
@@ -5812,7 +8320,7 @@
     },
     "SubmissionMapPopup": {
       "missingField": {
-        "string": "This Submission was mapped using {field}, which isnâ€™t in the published Form version.",
+        "string": "This Submission was mapped using {field}, which isn’t in the published Form version.",
         "developer_comment": "{field} is the name of a Form field."
       },
       "mappedField": {
@@ -5822,10 +8330,44 @@
     },
     "SubmissionMapView": {
       "loading": {
-        "string": "Preparing map â€” loading known Submissions and scanning for new ones. This could take a while."
+        "string": "Preparing map — loading known Submissions and scanning for new ones. This could take a while."
       },
       "overlapTitle": {
         "string": "{count, plural, one {{count} Submission in this area} other {{count} Submissions in this area}}"
+      }
+    },
+    "SubmissionPhotos": {
+      "emptyGallery": {
+        "string": "This Form has not collected any photographs yet."
+      },
+      "count": {
+        "string": "{count, plural, one {{count} photograph} other {{count} photographs}}",
+        "developer_comment": "{count} is the number of photographs in the Form."
+      },
+      "unknownSubmitter": {
+        "string": "(unknown)"
+      },
+      "alt": {
+        "string": "Photograph {name}, submitted by {submitter}",
+        "developer_comment": "{name} is a file name. {submitter} is the person who sent it in."
+      },
+      "action": {
+        "showMore": {
+          "string": "Show more",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "openSubmission": {
+          "string": "Open Submission",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "download": {
+          "string": "Download",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "close": {
+          "string": "Close",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        }
       }
     },
     "SubmissionRestore": {
@@ -5851,6 +8393,91 @@
         }
       }
     },
+    "SubmissionShare": {
+      "title": {
+        "string": "Shared links"
+      },
+      "explanation": {
+        "string": "A shared link shows this Form’s counts to anyone who opens it, without an account. No individual Submission, photograph or contributor’s name is reachable through one."
+      },
+      "field": {
+        "name": {
+          "string": "Who is this link for?",
+          "developer_comment": "This is the text of a form field."
+        },
+        "expiry": {
+          "string": "Expires",
+          "developer_comment": "This is the text of a form field."
+        }
+      },
+      "expiry": {
+        "never": {
+          "string": "Never expires"
+        },
+        "days": {
+          "string": "{count, plural, one {Expires in {count} day} other {Expires in {count} days}}"
+        }
+      },
+      "issued": {
+        "heading": {
+          "string": "Your shared link"
+        },
+        "onceOnly": {
+          "string": "Copy it now. It is not stored, and cannot be shown again — if you lose it, revoke this link and create another."
+        }
+      },
+      "header": {
+        "name": {
+          "string": "For",
+          "developer_comment": "This is the text of a table column header."
+        },
+        "created": {
+          "string": "Created",
+          "developer_comment": "This is the text of a table column header."
+        },
+        "expires": {
+          "string": "Expires",
+          "developer_comment": "This is the text of a table column header."
+        },
+        "views": {
+          "string": "Views",
+          "developer_comment": "This is the text of a table column header."
+        },
+        "actions": {
+          "string": "Actions",
+          "developer_comment": "This is the text of a table column header."
+        }
+      },
+      "action": {
+        "create": {
+          "string": "Create link",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "copy": {
+          "string": "Copy",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "copied": {
+          "string": "Copied",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "dismiss": {
+          "string": "Done",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "revoke": {
+          "string": "Revoke",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        }
+      },
+      "noShares": {
+        "string": "No links have been shared for this Form."
+      },
+      "confirmRevoke": {
+        "string": "Revoke the link for “{name}”? Anyone holding it will stop being able to open it.",
+        "developer_comment": "{name} is who the link was created for."
+      }
+    },
     "SubmissionShow": {
       "back": {
         "title": {
@@ -5861,6 +8488,57 @@
           "string": "Back to Submissions Table",
           "developer_comment": "This is shown at the top of the page."
         }
+      }
+    },
+    "SubmissionSummary": {
+      "noSubmissions": {
+        "string": "There are no Submissions yet, so there is nothing to summarize."
+      },
+      "kpi": {
+        "submissions": {
+          "string": "Submissions"
+        },
+        "submitters": {
+          "string": "Submitters"
+        },
+        "days": {
+          "string": "Days with Submissions"
+        },
+        "lastSubmission": {
+          "string": "Latest Submission"
+        }
+      },
+      "chart": {
+        "overTime": {
+          "string": "Submissions over time"
+        },
+        "overTimeDescription": {
+          "string": "A line chart of Submissions received per day."
+        },
+        "reviewStates": {
+          "string": "Review state"
+        }
+      },
+      "header": {
+        "reviewState": {
+          "string": "Review state",
+          "developer_comment": "This is the text of a table column header."
+        },
+        "answer": {
+          "string": "Answer",
+          "developer_comment": "This is the text of a table column header."
+        }
+      },
+      "other": {
+        "string": "{count, plural, one {Other ({count} answer)} other {Other ({count} answers)}}",
+        "developer_comment": "{count} is a number of answers not shown individually."
+      },
+      "unanswered": {
+        "string": "{count} blank",
+        "developer_comment": "{count} is a number of Submissions that left the question blank."
+      },
+      "truncated": {
+        "string": "Only the first questions with repeating answers are charted. Questions whose answers are nearly all different, like names and notes, are left out because a chart of them says nothing."
       }
     },
     "SubmissionTable": {
@@ -5887,6 +8565,575 @@
         }
       }
     },
+    "SubmissionVerification": {
+      "evidence": {
+        "title": {
+          "string": "What the evidence shows"
+        },
+        "lead": {
+          "string": "Checks can only say as much as the evidence allows. This is what these Submissions carry."
+        },
+        "submissions": {
+          "string": "Submissions"
+        },
+        "captureTime": {
+          "string": "With a device capture time"
+        },
+        "location": {
+          "string": "With a usable location"
+        },
+        "outOf": {
+          "string": "{some} of {total}",
+          "developer_comment": "{some} of {total} Submissions."
+        },
+        "limitsTitle": {
+          "string": "What these readings cannot establish"
+        }
+      },
+      "findings": {
+        "title": {
+          "string": "Findings"
+        },
+        "lead": {
+          "string": "Each finding is a question for a reviewer, not a conclusion. Nothing here rejects a Submission or marks a collector."
+        },
+        "none": {
+          "string": "No findings. Either the checks have not been run, or they found nothing worth a second look."
+        },
+        "ranReport": {
+          "string": "Examined {examined} Submissions from {collectors} collectors: {concerns} to look at, {inconclusive} the evidence could not settle.",
+          "developer_comment": "A summary of the last run."
+        },
+        "rule": {
+          "string": "Rule {rule} v{version}, above {speed} km/h."
+        },
+        "alternatives": {
+          "string": "This would also be explained by:"
+        },
+        "openSubmission": {
+          "string": "Open this Submission"
+        },
+        "openPrevious": {
+          "string": "Open the previous one"
+        },
+        "openEarliest": {
+          "string": "Open the earliest with this location"
+        },
+        "openSimilar": {
+          "string": "Open the earlier, similar Submission"
+        },
+        "locationRule": {
+          "string": "{name} v{version}: {concerns} to look at.",
+          "developer_comment": "{name} is a rule name such as \"Location accuracy\"."
+        },
+        "locationRuleSkipped": {
+          "string": "{name}: not run."
+        },
+        "nearDuplicateRule": {
+          "string": "Near-duplicate answers v{version}: {concerns} to look at ({questions} questions compared).",
+          "developer_comment": "{concerns} is a count of findings; {questions} of questions compared."
+        },
+        "nearDuplicateSkipped": {
+          "encrypted-form": {
+            "string": "Near-duplicate answers: not checked, the Form is encrypted."
+          },
+          "too-many-submissions": {
+            "string": "Near-duplicate answers: not checked, the Form has more Submissions than can be compared."
+          }
+        },
+        "contradictionRule": {
+          "string": "Contradiction \"{title}\" v{version}: {matched} found, {unknown} could not be checked.",
+          "developer_comment": "{title} is a contradiction rule's title."
+        },
+        "contradictionRuleSkipped": {
+          "string": "Contradiction \"{title}\": not run, the Form no longer has what it checks."
+        },
+        "identityKey": {
+          "string": "Identity \"{title}\" v{version}: {reused} used too often, {inconsistent} with changed answers, {noKey} without a usable key.",
+          "developer_comment": "{title} is an identity key's title."
+        },
+        "identityKeySkipped": {
+          "changed": {
+            "string": "Identity \"{title}\": not run, the Form no longer has what it uses."
+          },
+          "encrypted-form": {
+            "string": "Identity \"{title}\": not run, the Form is encrypted."
+          },
+          "too-many-submissions": {
+            "string": "Identity \"{title}\": not run, the Form has more Submissions than identity checks handle."
+          }
+        },
+        "openEarliestKey": {
+          "string": "Open the earliest with this key"
+        },
+        "withdrawnReport": {
+          "string": "{count} earlier findings are no longer found and were withdrawn."
+        },
+        "withdrawnNote": {
+          "string": "A later run no longer found this. It no longer holds up a review, and any decision recorded here is kept."
+        }
+      },
+      "outcome": {
+        "concern": {
+          "string": "Worth a look"
+        },
+        "inconclusive": {
+          "string": "Could not tell"
+        },
+        "withdrawn": {
+          "string": "No longer found"
+        }
+      },
+      "ruleName": {
+        "implausible-travel": {
+          "string": "Travel between Submissions"
+        },
+        "location-accuracy": {
+          "string": "Location accuracy"
+        },
+        "outside-project-area": {
+          "string": "Outside the project area"
+        },
+        "repeated-location": {
+          "string": "Repeated location"
+        },
+        "near-duplicate": {
+          "string": "Near-duplicate answers"
+        },
+        "contradiction": {
+          "string": "Contradiction: {title}",
+          "developer_comment": "{title} is the title a project manager gave the rule."
+        },
+        "identity-reused": {
+          "string": "Repeated identity: {title}",
+          "developer_comment": "{title} is the title a project manager gave the identity key."
+        },
+        "identity-inconsistent": {
+          "string": "Changed details: {title}"
+        }
+      },
+      "identity": {
+        "reusedLead": {
+          "string": "{count} Submissions share this key; {allowed} allowed.",
+          "developer_comment": "{count} Submissions share the key; {allowed} are allowed."
+        },
+        "inconsistentLead": {
+          "string": "The same key appears with different answers to questions that should stay the same."
+        },
+        "submission": {
+          "string": "Submission"
+        },
+        "received": {
+          "string": "Received"
+        },
+        "this": {
+          "string": "This one"
+        },
+        "other": {
+          "string": "Other"
+        },
+        "gone": {
+          "string": "Deleted or not available to you; answers not shown"
+        }
+      },
+      "answers": {
+        "blank": {
+          "string": "(blank)"
+        },
+        "counted": {
+          "string": "counted {count}",
+          "developer_comment": "{count} is a number of repeat entries."
+        },
+        "compared": {
+          "string": "(compared with {answer})",
+          "developer_comment": "{answer} is the other question's answer."
+        }
+      },
+      "location": {
+        "area": {
+          "string": "Project area"
+        },
+        "areaUnusable": {
+          "no-area-set": {
+            "string": "Not set. Upload a boundary and mark it as the project area to check locations against it."
+          },
+          "remote-layer": {
+            "string": "The chosen layer is a remote map and has no boundary to check against."
+          },
+          "no-polygon": {
+            "string": "The chosen layer has no polygon."
+          },
+          "antimeridian": {
+            "string": "The chosen boundary crosses the antimeridian, which is not supported."
+          },
+          "self-intersecting": {
+            "string": "The chosen boundary crosses itself, so it cannot be checked against. Correct and upload it again."
+          }
+        },
+        "setArea": {
+          "string": "Set project area"
+        },
+        "closeArea": {
+          "string": "Close"
+        },
+        "areaHelp": {
+          "string": "Upload the project boundary as GeoJSON (WGS84 polygons), then press “Use as project area” on it. Location checks flag readings outside it, after allowing for each reading’s accuracy. Run the checks again afterwards."
+        },
+        "where": {
+          "string": "Where readings fall"
+        },
+        "accuracy": {
+          "string": "Reported accuracy"
+        },
+        "encrypted": {
+          "string": "This Form is encrypted, so its locations cannot be read and the location checks do not run."
+        },
+        "withinArea": {
+          "inside": {
+            "string": "{count} inside"
+          },
+          "near-edge": {
+            "string": "{count} near the edge"
+          },
+          "outside": {
+            "string": "{count} outside"
+          },
+          "no-area-set": {
+            "string": "{count} not checked (no area)"
+          },
+          "not-checked": {
+            "string": "{count} without a location"
+          }
+        },
+        "band": {
+          "≤10": {
+            "string": "{count} within 10 m"
+          },
+          "≤30": {
+            "string": "{count} within 30 m"
+          },
+          "≤100": {
+            "string": "{count} within 100 m"
+          },
+          ">100": {
+            "string": "{count} worse than 100 m"
+          },
+          "unknown": {
+            "string": "{count} not reported"
+          },
+          "none": {
+            "string": "{count} without a location"
+          }
+        }
+      },
+      "status": {
+        "open": {
+          "string": "Not yet reviewed"
+        },
+        "investigating": {
+          "string": "Being looked into"
+        },
+        "resolved": {
+          "string": "Reviewed"
+        }
+      },
+      "describe": {
+        "concern": {
+          "string": "Getting from the previous Submission to this one would have meant travelling faster than the threshold, even by the shortest possible path and after allowing for the accuracy both readings reported."
+        },
+        "inconclusive": {
+          "string": "The check ran and could not reach a conclusion."
+        },
+        "no-capture-time": {
+          "string": "This Submission carries no device capture time, so it cannot be placed in order. Server receipt time is when the upload arrived, not when the interview happened."
+        },
+        "no-location": {
+          "string": "One of the two Submissions has no usable location, so the distance between them is unknown."
+        },
+        "accuracy-too-poor": {
+          "string": "At least one reading was too vague to compare positions against."
+        },
+        "interval-too-short": {
+          "string": "The two captures are too close together in time for clock differences not to decide the answer."
+        }
+      },
+      "evidenceLabel": {
+        "distance": {
+          "string": "Distance"
+        },
+        "distanceValue": {
+          "string": "at least {least} m (straight line {straight} m)",
+          "developer_comment": "{least} is the distance after allowing for accuracy; {straight} is the straight line."
+        },
+        "apart": {
+          "string": "Time between"
+        },
+        "minutes": {
+          "string": "{minutes} minutes"
+        },
+        "implied": {
+          "string": "Implied speed"
+        },
+        "speed": {
+          "string": "{speed} km/h"
+        },
+        "reportedAccuracy": {
+          "string": "Reported accuracy"
+        },
+        "threshold": {
+          "string": "Limit"
+        },
+        "metres": {
+          "string": "{m} m"
+        },
+        "outsideBy": {
+          "string": "Outside by"
+        },
+        "allowed": {
+          "string": "Allowed for"
+        },
+        "tolerance": {
+          "reported-accuracy": {
+            "string": "{m} m (reported accuracy)"
+          },
+          "default-no-accuracy-reported": {
+            "string": "{m} m (no accuracy reported)"
+          }
+        },
+        "coordinates": {
+          "string": "Coordinates"
+        },
+        "sameCollector": {
+          "string": "Same collector"
+        },
+        "identicalAnswers": {
+          "string": "Identical answers"
+        },
+        "identicalOf": {
+          "string": "{identical} of {compared} compared",
+          "developer_comment": "{identical} of {compared} compared answers are identical."
+        },
+        "differing": {
+          "string": "Questions that differ"
+        },
+        "alsoSimilar": {
+          "string": "Other earlier Submissions as similar"
+        },
+        "sameDevice": {
+          "string": "Same device"
+        },
+        "yes": {
+          "string": "Yes"
+        },
+        "no": {
+          "string": "No"
+        }
+      },
+      "decision": {
+        "explained": {
+          "string": "Explained"
+        },
+        "data-error": {
+          "string": "Data error, corrected"
+        },
+        "unresolved": {
+          "string": "Still unresolved"
+        },
+        "substantiated": {
+          "string": "Substantiated through review"
+        }
+      },
+      "review": {
+        "decision": {
+          "string": "Record a decision"
+        },
+        "note": {
+          "string": "Reason (required to substantiate)"
+        }
+      },
+      "action": {
+        "run": {
+          "string": "Run checks",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "record": {
+          "string": "Record",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        }
+      }
+    },
+    "SubmissionWidgets": {
+      "create": {
+        "title": {
+          "string": "Add a chart"
+        },
+        "lead": {
+          "string": "A chart you add here keeps its title and its place, and is here next time you open this Form."
+        }
+      },
+      "field": {
+        "title": {
+          "string": "Chart title",
+          "developer_comment": "This is the text of a form field."
+        },
+        "titlePlaceholder": {
+          "string": "For example, Households by district",
+          "developer_comment": "This is the text of a form field."
+        },
+        "aggregation": {
+          "string": "Show",
+          "developer_comment": "This is the text of a form field."
+        },
+        "column": {
+          "string": "Field",
+          "developer_comment": "This is the text of a form field."
+        },
+        "number": {
+          "string": "Number to work out",
+          "developer_comment": "This is the text of a form field."
+        },
+        "groupBy": {
+          "string": "For each",
+          "developer_comment": "This is the text of a form field."
+        },
+        "choose": {
+          "string": "Choose a field",
+          "developer_comment": "This is the text of a form field."
+        }
+      },
+      "aggregation": {
+        "count": {
+          "string": "How many Submissions"
+        },
+        "mean": {
+          "string": "Average"
+        },
+        "median": {
+          "string": "Median"
+        },
+        "sum": {
+          "string": "Total"
+        }
+      },
+      "saved": {
+        "title": {
+          "string": "Saved charts"
+        },
+        "none": {
+          "string": "No saved charts yet. A chart you add here keeps the title you give it and stays in the order you arrange, unlike the Summary tab’s charts, which are worked out fresh each time and not kept."
+        },
+        "noData": {
+          "string": "No Submissions have answered this field yet."
+        },
+        "coverageCount": {
+          "string": "{name} · answered by {answered} of {total} Submissions",
+          "developer_comment": "{answered} of {total} Submissions answered the field being counted."
+        },
+        "coverageValue": {
+          "string": "{aggregation} of {name} · across {answered} of {total} Submissions"
+        },
+        "groupLabel": {
+          "string": "{group} ({rows})",
+          "developer_comment": "A bar label on an aggregated chart: the group, and how many rows it rests on."
+        },
+        "omitted": {
+          "string": "Showing the largest {shown} of {total}.",
+          "developer_comment": "Said rather than truncating silently."
+        }
+      },
+      "stale": {
+        "fieldGone": {
+          "string": "The Form no longer has {fields}, so this chart cannot be drawn. Delete it or add one for a field the Form still has."
+        },
+        "filterGone": {
+          "string": "The filtered dataset behind this chart cannot be applied since the Form was republished, so no rows are shown."
+        },
+        "tooManyCategories": {
+          "string": "This field has {count} different answers, which would draw one bar per Submission rather than a chart. It is closer to free text than a category."
+        }
+      },
+      "action": {
+        "add": {
+          "string": "Add chart",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "delete": {
+          "string": "Delete",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "moveUp": {
+          "string": "Move up",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        },
+        "moveDown": {
+          "string": "Move down",
+          "developer_comment": "This is the text for an action, for example, the text of a button."
+        }
+      }
+    },
+    "Submissions": {
+      "title": {
+        "string": "Submissions"
+      },
+      "subtitle": {
+        "string": "Everything received across every Project, newest first"
+      },
+      "matching": {
+        "string": "{count} matching"
+      },
+      "range": {
+        "string": "{from}–{to} of {total}"
+      },
+      "unknownSubmitter": {
+        "string": "Unknown"
+      },
+      "filter": {
+        "allProjects": {
+          "string": "All Projects"
+        },
+        "reviewState": {
+          "string": "Review state"
+        },
+        "anyState": {
+          "string": "Any state"
+        },
+        "since": {
+          "string": "Received"
+        },
+        "anyTime": {
+          "string": "Any time"
+        },
+        "lastDays": {
+          "string": "Last {count} days"
+        }
+      },
+      "header": {
+        "submitted": {
+          "string": "Submitted",
+          "developer_comment": "This is the text of a table column header."
+        },
+        "submittedBy": {
+          "string": "Submitted by",
+          "developer_comment": "This is the text of a table column header."
+        }
+      },
+      "pager": {
+        "previous": {
+          "string": "Previous"
+        },
+        "next": {
+          "string": "Next"
+        }
+      },
+      "empty": {
+        "none": {
+          "string": "No Submissions have been received in any Project you can see."
+        },
+        "filtered": {
+          "string": "No Submission matches these filters."
+        }
+      }
+    },
     "TableRefreshBar": {
       "dataRefreshTime": {
         "string": "Data last refreshed on {date} at {time}",
@@ -5905,7 +9152,7 @@
         "developer_comment": "This is a title shown above a section of the page."
       },
       "emailDisabled": {
-        "string": "Your email address cannot be changed. It is used between Central and your login server to ensure your identity."
+        "string": "Your email address cannot be changed. It is used between Field Data and your login server to ensure your identity."
       },
       "action": {
         "update": {
@@ -5930,7 +9177,7 @@
         "developer_comment": "This is a title shown above a section of the page."
       },
       "oidcBody": {
-        "string": "This Central server does not manage any login passwords."
+        "string": "This Field Data server does not manage any login passwords."
       },
       "action": {
         "change": {
@@ -5965,7 +9212,7 @@
       },
       "heading": {
         "0": {
-          "string": "Web Users have accounts on this website to oversee and administer the Projects on this server. Administrators can manage anything on the site. Users with no Sitewide Role can be given a Role on any Project, from that Projectâ€™s settings. Sitewide Administrators and some Project Roles can use a web browser to fill out Forms. To submit data through an application such as {collect}, create App Users for each Project.",
+          "string": "Web Users have accounts on this website to oversee and administer the Projects on this server. Administrators can manage anything on the site. Users with no Sitewide Role can be given a Role on any Project, from that Project’s settings. Sitewide Administrators and some Project Roles can use a web browser to fill out Forms. To submit data through an application such as {collect}, create App Users for each Project.",
           "developer_comment": "{collect} is a link whose text is \"ODK Collect\"."
         }
       },
@@ -5981,16 +9228,16 @@
       },
       "alert": {
         "create": {
-          "string": "A user was created successfully for â€œ{displayName}â€."
+          "string": "A user was created successfully for “{displayName}”."
         },
         "assignRole": {
-          "string": "Success! â€œ{displayName}â€ has been given a Sitewide Role of â€œ{roleName}â€."
+          "string": "Success! “{displayName}” has been given a Sitewide Role of “{roleName}”."
         },
         "resetPassword": {
-          "string": "The password for â€œ{displayName}â€ has been invalidated. An email has been sent to {email} with instructions on how to proceed."
+          "string": "The password for “{displayName}” has been invalidated. An email has been sent to {email} with instructions on how to proceed."
         },
         "retire": {
-          "string": "The user â€œ{displayName}â€ has been retired."
+          "string": "The user “{displayName}” has been retired."
         }
       }
     },
@@ -6006,7 +9253,7 @@
       },
       "oidcIntroduction": {
         "0": {
-          "string": "Users on your login server must have a Central account to log in to Central. Once you create this account, the user on your login server with the email address you provide will be able to log in to Central."
+          "string": "Users on your login server must have a Field Data account to log in to Field Data. Once you create this account, the user on your login server with the email address you provide will be able to log in to Field Data."
         }
       },
       "problem": {
@@ -6022,12 +9269,12 @@
       },
       "introduction": {
         "full": {
-          "string": "Once you click {resetPassword} below, the password for the user â€œ{displayName}â€ <{email}> will be immediately invalidated. An email will be sent to {email} with instructions on how to proceed.",
+          "string": "Once you click {resetPassword} below, the password for the user “{displayName}” <{email}> will be immediately invalidated. An email will be sent to {email} with instructions on how to proceed.",
           "developer_comment": "{resetPassword} is a separate string that will be translated below. Its text will be formatted within ODK Central, for example, it might be bold or a link. Its text is:\n\nReset password"
         },
         "resetPassword": {
           "string": "Reset password",
-          "developer_comment": "This text will be formatted within ODK Central, for example, it might be bold or a link. It will be inserted where {resetPassword} is in the following text:\n\nOnce you click {resetPassword} below, the password for the user â€œ{displayName}â€ <{email}> will be immediately invalidated. An email will be sent to {email} with instructions on how to proceed."
+          "developer_comment": "This text will be formatted within ODK Central, for example, it might be bold or a link. It will be inserted where {resetPassword} is in the following text:\n\nOnce you click {resetPassword} below, the password for the user “{displayName}” <{email}> will be immediately invalidated. An email will be sent to {email} with instructions on how to proceed."
         }
       }
     },
@@ -6038,7 +9285,7 @@
       },
       "introduction": {
         "0": {
-          "string": "You are about to retire the user account â€œ{displayName}â€ <{email}>. That user will be immediately barred from performing any actions and logged out."
+          "string": "You are about to retire the user account “{displayName}” <{email}>. That user will be immediately barred from performing any actions and logged out."
         },
         "1": {
           "full": {
@@ -6082,7 +9329,7 @@
     },
     "WhatsNew": {
       "title": {
-        "string": "Entity Filtering ðŸŽ¯ and ODK Web Forms by Default ðŸŒ",
+        "string": "Entity Filtering 🎯 and Web Forms by Default 🌐",
         "developer_comment": "This is the title at the top of a pop-up."
       },
       "body": {

@@ -8,20 +8,26 @@
     <template v-if="catalogue">
       <p v-if="!catalogue.signingAvailable" role="status">Delegation changes are unavailable: the project is archived or server signing is not configured.</p>
       <p v-if="catalogue.candidatesTruncated">Only the first 200 readable accounts are listed. Search the existing project assignments to review access.</p>
-      <form @submit.prevent="saveGrant"><fieldset :disabled="busy || pending != null || !catalogue.signingAvailable"><legend>Time-bounded form permission</legend>
+      <form @submit.prevent="saveGrant">
+<fieldset :disabled="busy || pending != null || !catalogue.signingAvailable">
+<legend>Time-bounded form permission</legend>
         <label for="witness-delegate">Reader account</label><select id="witness-delegate" v-model="delegateId" class="form-control" required><option value="">Choose a current form reader</option><option v-for="person of catalogue.candidates" :key="person.id" :value="person.id">{{ person.displayName }} · account #{{ person.id }}</option></select>
         <label>Permission expires (UTC)<input v-model="expiresAt" type="datetime-local" class="form-control" required></label>
-        <label>Reason for delegated witnessing<textarea v-model="reason" class="form-control" minlength="10" maxlength="2000" required/></label>
+        <label>Reason for delegated witnessing<textarea v-model="reason" class="form-control" minlength="10" maxlength="2000" required></textarea></label>
         <label><input v-model="confirmed" type="checkbox" required> I authorize this reader to witness challenged photos for this form until expiry or revocation.</label>
         <button type="submit" class="btn btn-primary" :disabled="!confirmed || reason.trim().length < 10">Grant witness permission</button>
-      </fieldset></form>
+      </fieldset>
+</form>
       <button v-if="pending" type="button" class="btn btn-default" :disabled="busy" @click="sendPending">Retry exact delegation change</button>
       <p v-if="pending">An earlier change has not been confirmed. Retry it exactly, or refresh history before starting another change.</p>
       <h3>Active form permissions</h3><p v-if="!catalogue.active.length">No active delegated witnesses.</p>
-      <ul><li v-for="item of catalogue.active" :key="item.id"><strong>{{ item.delegateName }}</strong> · expires {{ item.expiresAt }}<p>{{ item.reason }}</p>
-        <label>Reason to revoke {{ item.delegateName }}<textarea v-model="revokeReasons[item.id]" class="form-control" maxlength="2000" :disabled="busy || pending != null || !catalogue.signingAvailable"/></label>
+      <ul>
+<li v-for="item of catalogue.active" :key="item.id">
+<strong>{{ item.delegateName }}</strong> · expires {{ item.expiresAt }}<p>{{ item.reason }}</p>
+        <label>Reason to revoke {{ item.delegateName }}<textarea v-model="revokeReasons[item.id]" class="form-control" maxlength="2000" :disabled="busy || pending != null || !catalogue.signingAvailable"></textarea></label>
         <button type="button" class="btn btn-default" :disabled="busy || pending != null || !catalogue.signingAvailable || (revokeReasons[item.id] ?? '').trim().length < 10" @click="revoke(item)">Revoke permission for {{ item.delegateName }}</button>
-      </li></ul>
+      </li>
+</ul>
       <h3>Signed permission history</h3><p>Expiry or revocation stops new statements and corrections. Previously authorized statements remain in history. With current read access, an owner can still withdraw a statement or revoke its signing key.</p>
       <ol><li v-for="item of catalogue.history.items" :key="item.id">{{ item.kind === 'grant' ? 'Granted' : 'Revoked' }} · {{ item.delegateName }} · {{ item.grantedAt ?? item.revokedAt }}<p>{{ item.reason }}</p><button type="button" class="btn btn-link" @click="download(item)">Download signed permission event</button></li></ol>
       <button v-if="catalogue.history.nextBefore != null" type="button" class="btn btn-default" :disabled="busy || pending != null" @click="load(true)">Load earlier permission history</button>
@@ -49,16 +55,12 @@ const read = async earlier => {
   await Promise.all([...data.active, ...data.history.items].map(verifyItem)); return data;
 };
 const load = async earlier => {
-  if (busy.value) return; const current = ++generation; busy.value = true; error.value = '';
-  try { const data = await read(earlier); if (current !== generation) return; catalogue.value = earlier ? { ...data, history: { ...data.history, items: [...catalogue.value.history.items, ...data.history.items] } } : data; pending.value = null; reason.value = ''; confirmed.value = false; revokeReasons.value = {}; }
-  catch { if (current === generation) { catalogue.value = null; error.value = 'Witness permission history could not be loaded or verified. Refresh to check access.'; } }
-  finally { if (current === generation) busy.value = false; }
+  if (busy.value) return; generation += 1; const current = generation; busy.value = true; error.value = '';
+  try { const data = await read(earlier); if (current !== generation) return; catalogue.value = earlier ? { ...data, history: { ...data.history, items: [...catalogue.value.history.items, ...data.history.items] } } : data; pending.value = null; reason.value = ''; confirmed.value = false; revokeReasons.value = {}; } catch { if (current === generation) { catalogue.value = null; error.value = 'Witness permission history could not be loaded or verified. Refresh to check access.'; } } finally { if (current === generation) busy.value = false; }
 };
 const sendPending = async () => {
   if (busy.value || !pending.value) return; const current = generation; busy.value = true; error.value = ''; let saved = false;
-  try { const { data } = await request({ method: 'POST', url: pending.value.url, data: pending.value.body, alert: false }); await verifyItem(data.item); if (current !== generation) return; pending.value = null; saved = true; const fresh = await read(false); if (current === generation) { catalogue.value = fresh; reason.value = ''; confirmed.value = false; revokeReasons.value = {}; } }
-  catch (failure) { if (current === generation) { if ([400, 403, 404, 409].includes(failure.response?.status)) pending.value = null; if ([403, 404].includes(failure.response?.status)) catalogue.value = null; error.value = saved ? 'Permission was recorded, but history could not refresh. Refresh before relying on its status.' : 'Permission change could not be confirmed. Retry the exact change or refresh its history before making another change.'; } }
-  finally { if (current === generation) busy.value = false; }
+  try { const { data } = await request({ method: 'POST', url: pending.value.url, data: pending.value.body, alert: false }); await verifyItem(data.item); if (current !== generation) return; pending.value = null; saved = true; const fresh = await read(false); if (current === generation) { catalogue.value = fresh; reason.value = ''; confirmed.value = false; revokeReasons.value = {}; } } catch (failure) { if (current === generation) { if ([400, 403, 404, 409].includes(failure.response?.status)) pending.value = null; if ([403, 404].includes(failure.response?.status)) catalogue.value = null; error.value = saved ? 'Permission was recorded, but history could not refresh. Refresh before relying on its status.' : 'Permission change could not be confirmed. Retry the exact change or refresh its history before making another change.'; } } finally { if (current === generation) busy.value = false; }
 };
 const saveGrant = () => {
   if (pending.value || !confirmed.value || !delegateId.value || !expiresAt.value || reason.value.trim().length < 10) return;

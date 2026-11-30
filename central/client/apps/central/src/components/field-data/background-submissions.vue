@@ -48,6 +48,7 @@ import verifyXmlCourierProof from '../../util/xml-couriers';
 import { backgroundRequest, backgroundWorker } from '../../util/background-submissions';
 import { decode } from '../../util/offline-media';
 import { submissionIdentity, XML_LIMIT } from '../../util/offline-submissions';
+
 defineOptions({ name: 'FieldDataBackgroundSubmissions' });
 const props = defineProps({ connected: Boolean, parentBusy: Boolean, identity: { type: Object, required: true }, opened: { type: Object, default: null }, send: { type: Function, required: true }, courierSend: { type: Function, required: true } });
 const emit = defineEmits(['delivered']);
@@ -62,12 +63,11 @@ watch(() => props.connected, value => { if (!value) clear(); });
 watch(() => `${props.identity.actorId}/${props.identity.projectId}`, clear);
 watch(selected, () => { baseHash.value = ''; consent.value = false; courierChecked.value = null; });
 watch(courierGrantId, () => { courierChecked.value = null; baseHash.value = ''; consent.value = false; });
-watch(() => props.opened ? `${props.opened.createdAt}/${props.opened.actorId}/${props.opened.projectId}` : null, () => { generation += 1; busy.value = false; courierGrantId.value = ''; courierChecked.value = null; selected.value = 0; baseHash.value = ''; consent.value = false; });
+watch(() => (props.opened ? `${props.opened.createdAt}/${props.opened.actorId}/${props.opened.projectId}` : null), () => { generation += 1; busy.value = false; courierGrantId.value = ''; courierChecked.value = null; selected.value = 0; baseHash.value = ''; consent.value = false; });
 const perform = async action => {
   if (busy.value || props.parentBusy) return;
   const current = generation; busy.value = true; message.value = ''; error.value = '';
-  try { await action(current); } catch { if (current === generation) error.value = 'Background operation stopped. Check Background Sync support, access, connectivity, expiry and storage. An uncertain authorization can be retried exactly. The original encrypted package remains available.'; }
-  finally { if (current === generation) busy.value = false; }
+  try { await action(current); } catch { if (current === generation) error.value = 'Background operation stopped. Check Background Sync support, access, connectivity, expiry and storage. An uncertain authorization can be retried exactly. The original encrypted package remains available.'; } finally { if (current === generation) busy.value = false; }
 };
 const local = async current => {
   const rows = await backgroundRequest('list');
@@ -114,7 +114,7 @@ const refresh = (selectedOnly = false) => perform(async current => {
 const inspect = job => perform(async current => {
   const proof = await props.send(`/${encodeURIComponent(job.id)}`, 'GET'); const checked = await backgroundRequest('verify', { proof, projectId: props.identity.projectId });
   if (checked.details.id !== job.id || ![checked.details.ownerId, checked.details.senderId].includes(props.identity.actorId)) throw new Error('Wrong background receipt');
-  if (current === generation) { jobs.value = jobs.value.map(item => item.id === job.id ? { ...item, proof, checked, status: checked.delivery ? 'accepted' : checked.revoked ? 'cancelled' : item.status } : item); message.value = 'Background receipt inspected.'; }
+  if (current === generation) { jobs.value = jobs.value.map(item => (item.id === job.id ? { ...item, proof, checked, status: checked.delivery ? 'accepted' : checked.revoked ? 'cancelled' : item.status } : item)); message.value = 'Background receipt inspected.'; }
 });
 const cancel = job => perform(async current => {
   await backgroundRequest('cancel', { id: job.id }); await local(current);
@@ -128,7 +128,7 @@ const acknowledge = job => perform(async current => {
   if (!canAcknowledge(job)) return;
   const proof = await props.send(`/${encodeURIComponent(job.id)}`, 'GET'); const checked = await backgroundRequest('verify', { proof, projectId: props.identity.projectId });
   if (current !== generation) return;
-  jobs.value = jobs.value.map(item => item.id === job.id ? { ...item, proof, checked } : item);
+  jobs.value = jobs.value.map(item => (item.id === job.id ? { ...item, proof, checked } : item));
   if (!checked.delivery || checked.details.id !== job.id || ![checked.details.ownerId, checked.details.senderId].includes(props.identity.actorId) || proof.sourceAvailable !== true || checked.details.manifest.sha256 !== job.body.manifest.sha256) throw new Error('Current XML is unavailable');
   emit('delivered', checked.details.manifest);
 });

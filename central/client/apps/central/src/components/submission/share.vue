@@ -158,7 +158,7 @@ const copy = async () => {
 {
   "en": {
     "title": "Shared links",
-    "explanation": "A shared link shows this Form's counts to anyone who opens it, without an account. No individual Submission, photograph or contributor's name is reachable through one.",
+    "explanation": "A shared link shows this Form’s counts to anyone who opens it, without an account. No individual Submission, photograph or contributor’s name is reachable through one.",
     "field": {
       "name": "Who is this link for?",
       "expiry": "Expires"

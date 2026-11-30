@@ -66,9 +66,11 @@ const props = defineProps({
 const { request, awaitingResponse: busy } = useRequest();
 const result = ref(null); const error = ref('');
 
-const REASONS = { 'source-integrity': 'failed the integrity check', 'size-limit': 'too large to compare',
+const REASONS = {
+  'source-integrity': 'failed the integrity check', 'size-limit': 'too large to compare',
   'no-mapping': 'answered on another Form with no field mapping yet', 'form-definition': 'Form version could not be read',
-  'unsupported-xml': 'could not be read' };
+  'unsupported-xml': 'could not be read'
+};
 
 const load = () => {
   error.value = '';

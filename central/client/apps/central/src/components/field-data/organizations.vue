@@ -286,7 +286,7 @@ const removeMember = (org, member) => {
     "projectCount": "{count} Project | {count} Projects",
     // Shown beside the role description, so the reach of the grant is visible
     // at the moment somebody chooses it.
-    "reaches": "This applies to the organization's {count} Project. | This applies to all {count} of the organization's Projects.",
+    "reaches": "This applies to the organization’s {count} Project. | This applies to all {count} of the organization’s Projects.",
     "field": {
       "name": "Organization name",
       "slug": "Short name for links (optional)",

@@ -39,7 +39,7 @@ import { useRequestData } from '../../../request-data';
 defineOptions({
   name: 'AccountPageContainer'
 });
-const props = defineProps({
+defineProps({
   // `true` if the component is being previewed in ConfigLoginPreview
   preview: Boolean
 });

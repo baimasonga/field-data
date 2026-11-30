@@ -16,11 +16,13 @@
           <table class="table">
             <caption>Weights by collector{{ data.groupField ? ' and recorded answer group' : '' }}</caption>
             <thead><tr><th scope="col">Collector</th><th v-if="data.groupField" scope="col">Group</th><th scope="col">Eligible</th><th scope="col">Selected</th><th scope="col">Inclusion probability</th><th scope="col">Design weight</th></tr></thead>
-            <tbody><tr v-for="(s, index) of data.strata" :key="index">
+            <tbody>
+<tr v-for="(s, index) of data.strata" :key="index">
               <th scope="row">{{ s.submitterId == null ? 'Unknown collector' : `Collector #${s.submitterId}` }}</th>
               <td v-if="data.groupField">{{ s.groupValue == null ? 'Missing answer' : s.groupValue }}</td>
               <td>{{ s.eligible }}</td><td>{{ s.sampled }}</td><td>{{ format(s.inclusionProbability) }}</td><td>{{ format(s.designWeight) }}</td>
-            </tr></tbody>
+            </tr>
+</tbody>
           </table>
         </div>
         <p>Display values are rounded to six decimal places; the JSON includes numerator/denominator counts and each selected record's weight. Collector IDs and group membership come from the retained snapshot, even if a collector or source submission was later deleted.</p>
@@ -33,6 +35,7 @@
 import { computed, ref } from 'vue';
 import BackcheckEstimate from './backcheck-estimate.vue';
 import useRequest from '../../composables/request';
+
 defineOptions({ name: 'BackcheckWeights' });
 const props = defineProps({ projectId: { type: String, required: true }, xmlFormId: { type: String, required: true }, sampleId: { type: String, required: true } });
 const { request, awaitingResponse: busy } = useRequest();

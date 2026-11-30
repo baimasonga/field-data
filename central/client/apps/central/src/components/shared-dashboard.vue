@@ -23,9 +23,9 @@ arriving from a pasted link has no other context.
     </header>
 
     <div class="shared-body">
-      <loading :state="loading"/>
+      <loading :state="pending"/>
 
-      <p v-if="!loading && share == null" class="shared-gone">
+      <p v-if="!pending && share == null" class="shared-gone">
         {{ $t('unavailable') }}
       </p>
 
@@ -104,7 +104,7 @@ const { reviewStateIcon } = useReviewState();
 const { request } = useRequest();
 
 const share = ref(null);
-const loading = ref(true);
+const pending = ref(true);
 
 request({
   method: 'GET',
@@ -115,16 +115,16 @@ request({
 })
   .then(({ data }) => { share.value = data; })
   .catch(noop)
-  .finally(() => { loading.value = false; });
+  .finally(() => { pending.value = false; });
 
 const summary = computed(() => share.value.summary);
 
 const REVIEW_COLORS = {
-  approved: '#1f7a4c',   // gradient --success-text
-  hasIssues: '#a86f14',  // gradient --warning-text
-  rejected: '#b42a2f',   // gradient --danger-text
-  edited: '#2c66bf',     // gradient --blue-700
-  received: '#8a8a9c'    // gradient --gray-500
+  approved: '#1f7a4c', // gradient --success-text
+  hasIssues: '#a86f14', // gradient --warning-text
+  rejected: '#b42a2f', // gradient --danger-text
+  edited: '#2c66bf', // gradient --blue-700
+  received: '#8a8a9c' // gradient --gray-500
 };
 
 const reviewRows = computed(() => summary.value.reviewStates.map((row) => ({
@@ -193,7 +193,7 @@ const fieldRows = (field) => {
       "answer": "Answer"
     },
     "other": "Other ({count} answer) | Other ({count} answers)",
-    "aggregatesOnly": "This page shows counts only. No individual Submission, photograph or contributor's name is reachable from this link.",
+    "aggregatesOnly": "This page shows counts only. No individual Submission, photograph or contributor’s name is reachable from this link.",
     "expires": "This link stops working on"
   }
 }

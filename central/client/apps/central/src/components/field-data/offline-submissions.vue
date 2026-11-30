@@ -17,10 +17,12 @@
     <p v-if="selected.length">{{ selected.length }} XML files selected. Saving replaces the previous queue only after successful encryption.</p>
     <template v-if="opened">
       <p>Project {{ opened.projectId }} · Collector {{ opened.actorId }} · Expires {{ new Date(opened.expiresAt).toLocaleString() }}. Keep the package locked when sharing this device.</p>
-      <ul><li v-for="row of opened.items" :key="row.instanceId">
+      <ul>
+<li v-for="row of opened.items" :key="row.instanceId">
         {{ row.xmlFormId }} · {{ row.instanceId }} · {{ row.delivered ? 'XML accepted; media may still be missing' : 'Pending' }}
         <label v-if="!row.delivered">Submission priority <select v-model.number="row.priority" :disabled="busy" class="form-control"><option :value="1">High</option><option :value="2">Normal</option><option :value="3">Low</option></select></label>
-      </li></ul>
+      </li>
+</ul>
     </template>
     <div class="actions">
       <button type="button" class="btn btn-primary" :disabled="busy || !canUpload || automatic" @click="upload()">Upload queued XML now</button>
@@ -39,9 +41,9 @@
 </template>
 <script setup>
 /* eslint-disable no-await-in-loop */
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import FieldDataXmlCouriers from './xml-couriers.vue';
 import FieldDataBackgroundSubmissions from './background-submissions.vue';
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { submissionRetryDelay } from '../../util/submission-sync';
 import { decryptSubmissions, encryptSubmissions, prepareSubmissions, storedSubmissions } from '../../util/offline-submissions';
 
@@ -74,7 +76,7 @@ const persist = async (data, isCurrent) => {
   const record = await encryptSubmissions(data, passphrase.value);
   if (isCurrent()) await storedSubmissions('write', record, isCurrent);
 };
-const select = event => { selected.value = Array.from(event.target.files ?? []); event.target.value = ''; };
+const select = (event) => { const input = event.target; selected.value = Array.from(input.files ?? []); input.value = ''; };
 const save = () => perform(async isCurrent => {
   stopSync();
   const data = await prepareSubmissions(selected.value, props.identity);
@@ -85,8 +87,8 @@ const unlock = () => perform(async isCurrent => {
   const record = await storedSubmissions('read', null, isCurrent); const data = await decryptSubmissions(record, passphrase.value);
   if (isCurrent()) { show(data); message.value = 'Queue unlocked. Upload requires the original collector and your explicit action.'; }
 });
-const importPackage = event => {
-  const file = event.target.files?.[0]; event.target.value = ''; if (!file) return;
+const importPackage = (event) => {
+  const input = event.target; const file = input.files?.[0]; input.value = ''; if (!file) return;
   perform(async isCurrent => {
     if (!file.size || file.size > 12 * 1024 * 1024) throw new Error('Package exceeds limit');
     const record = JSON.parse(await file.text()); const data = await decryptSubmissions(record, passphrase.value);
@@ -115,7 +117,7 @@ const upload = (onFailure = null) => perform(async isCurrent => {
     await props.send(data.projectId, row);
     if (!isCurrent()) return;
     // Commit acknowledgement only after its encrypted checkpoint is durable.
-    const next = { ...data, items: data.items.map(item => item === row ? { ...item, delivered: true } : item) };
+    const next = { ...data, items: data.items.map(item => (item === row ? { ...item, delivered: true } : item)) };
     await persist(next, isCurrent);
     if (!isCurrent()) return;
     show(next); message.value = 'XML accepted. Recover referenced media separately; receipt history can be checked after refresh.';
@@ -156,7 +158,7 @@ const courierDelivered = (manifest, label = 'Courier delivery acknowledgement sa
   const data = opened.value;
   const matches = item => item.xmlFormId === manifest.xmlFormId && item.instanceId === manifest.instanceId && item.sha256 === manifest.sha256;
   if (!data.items.some(matches)) return;
-  const next = { ...data, items: data.items.map(item => matches(item) ? { ...item, delivered: true } : item) };
+  const next = { ...data, items: data.items.map(item => (matches(item) ? { ...item, delivered: true } : item)) };
   await persist(next, isCurrent);
   if (isCurrent()) { show(next); message.value = label; }
 });

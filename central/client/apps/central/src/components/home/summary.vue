@@ -129,7 +129,7 @@ const statCards = computed(() => {
       "afternoonName": "Good afternoon, {name}",
       "eveningName": "Good evening, {name}"
     },
-    "subtitle": "Here's what's happening across your field operations.",
+    "subtitle": "Here’s what’s happening across your field operations.",
     "stat": {
       "projects": "Active projects",
       "forms": "Published forms",

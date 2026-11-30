@@ -15,6 +15,7 @@
 <script setup>
 import { computed, onBeforeUnmount, ref } from 'vue';
 import RecordDateTime from '../record-date-time.vue';
+
 defineOptions({ name: 'FieldDataStopNavigation' });
 const props = defineProps({ load: { type: Function, required: true } });
 const data = ref(null); const busy = ref(false); const error = ref(false); const clock = ref(performance.now()); const deadline = ref(0);
@@ -32,7 +33,7 @@ const prepare = async () => {
   if (busy.value) return;
   clearInterval(timer); timer = null;
   const started = performance.now();
-  const current = ++version; data.value = null; error.value = false; busy.value = true;
+  version += 1; const current = version; data.value = null; error.value = false; busy.value = true;
   try {
     const response = await props.load();
     if (!Array.isArray(response?.targets) || !response.targets.length || !response.targets.every(safeTarget) || !Number.isFinite(Date.parse(response.expiresAt)) ||
@@ -44,8 +45,7 @@ const prepare = async () => {
         if (clock.value >= deadline.value) { clearInterval(timer); timer = null; }
       }, 1000);
     }
-  } catch { if (current === version) error.value = true; }
-  finally { if (current === version) busy.value = false; }
+  } catch { if (current === version) error.value = true; } finally { if (current === version) busy.value = false; }
 };
 </script>
 <style scoped>

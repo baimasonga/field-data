@@ -237,8 +237,8 @@ onBeforeUnmount(() => {
     "noProjects": "No projects are available yet. Create a project to get started.",
     "loadFailed": "The dashboard could not be loaded. Please try again.",
     "retry": "Try again",
-    "welcome": "Welcome back - here's your field operations overview.",
-    "welcomeName": "Welcome back, {name} - here's your field operations overview.",
+    "welcome": "Welcome back - here’s your field operations overview.",
+    "welcomeName": "Welcome back, {name} - here’s your field operations overview.",
     "kpi": {
       "total": "Total Submissions",
       "approved": "Approved",

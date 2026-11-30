@@ -340,8 +340,8 @@ const suggestedFor = (item) => assigneesFor(item).find(a => a.suggested)?.id ?? 
 const assigneeLabel = (a) => {
   if (a.original) return `${a.name} (collected this submission)`;
   if (a.pending == null) return a.name;
-  const load = `${a.pending} open${a.overdue > 0 ? `, ${a.overdue} overdue` : ''}`;
-  return `${a.name} — ${load}${a.suggested ? ' (suggested)' : ''}`;
+  const openLoad = `${a.pending} open${a.overdue > 0 ? `, ${a.overdue} overdue` : ''}`;
+  return `${a.name} — ${openLoad}${a.suggested ? ' (suggested)' : ''}`;
 };
 const inspect = async (event, item) => {
   if (!event.target.open || inspections.value[item.id]) return;

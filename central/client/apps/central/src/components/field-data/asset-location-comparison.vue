@@ -12,10 +12,12 @@
       <p v-else role="status">Distance withheld: both latest applicable facts must be fresh, source-verified and parseable.</p>
       <p v-if="result.reportedAccuracyRangeMetres">Range using the two reported accuracy radii: {{ Math.floor(result.reportedAccuracyRangeMetres.minimum) }}–{{ Math.ceil(result.reportedAccuracyRangeMetres.maximum) }} metres. Device estimates are not confidence bounds.</p>
       <p v-else-if="result.distanceMetres != null">Reported accuracy is incomplete; no accuracy range is available.</p>
-      <ul><li v-for="(side, index) in [result.a, result.b]" :key="index">
+      <ul>
+<li v-for="(side, index) in [result.a, result.b]" :key="index">
         {{ index === 0 ? aName : bName }}: {{ side.status }}
         <template v-if="side.citation"> · <a :href="side.citation.sourceUrl" target="_blank" rel="noopener">Source claim</a> · observation {{ side.citation.observationId }} · valid from {{ side.citation.validFrom }} · recorded {{ side.citation.recordedAt }} · freshness {{ side.citation.freshness }}</template>
-      </li></ul>
+      </li>
+</ul>
       <p>Facts may describe different visit times or reference points. Nearness does not prove the same asset; separation does not prove different assets. Check source context before deciding.</p>
     </template>
   </section>
@@ -23,6 +25,7 @@
 <script setup>
 import { onBeforeUnmount, ref } from 'vue';
 import useRequest from '../../composables/request';
+
 defineOptions({ name: 'FieldDataAssetLocationComparison' });
 const props = defineProps({ projectId: { type: [String, Number], required: true }, aId: { type: String, required: true }, bId: { type: String, required: true }, aName: { type: String, required: true }, bName: { type: String, required: true } });
 const { request } = useRequest(); const predicate = ref('location'); const result = ref(null); const error = ref(false); const busy = ref(false); let generation = 0;

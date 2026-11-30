@@ -475,11 +475,11 @@ const identityRows = (flag) => [flag.evidence.submission ?? { instanceId: flag.i
 // What the Submission actually answered, beside each condition of the rule.
 const answerText = (c) => {
   if (c.counted != null) {
-    const compared = c.compareAnswer != null ? t('answers.compared', { answer: c.compareAnswer }) : '';
+    const compared = c.compareAnswer != null ? ` ${t('answers.compared', { answer: c.compareAnswer })}` : '';
     return `${t('answers.counted', { count: c.counted })}${compared}`;
   }
   const answer = c.answer == null ? t('answers.blank') : c.answer;
-  return c.compareAnswer != null ? `${answer}${t('answers.compared', { answer: c.compareAnswer })}` : answer;
+  return c.compareAnswer != null ? `${answer} ${t('answers.compared', { answer: c.compareAnswer })}` : answer;
 };
 
 // "3 inside · 1 outside · 2 not checked", in a fixed order, omitting zeros.
@@ -573,7 +573,7 @@ const coverageText = (counts, kind) => COVERAGE_ORDER[kind]
       // {count} is a number of repeat entries.
       "counted": "counted {count}",
       // {answer} is the other question's answer.
-      "compared": " (compared with {answer})"
+      "compared": "(compared with {answer})"
     },
     "location": {
       "area": "Project area",
@@ -586,7 +586,7 @@ const coverageText = (counts, kind) => COVERAGE_ORDER[kind]
       },
       "setArea": "Set project area",
       "closeArea": "Close",
-      "areaHelp": "Upload the project boundary as GeoJSON (WGS84 polygons), then press “Use as project area” on it. Location checks flag readings outside it, after allowing for each reading's accuracy. Run the checks again afterwards.",
+      "areaHelp": "Upload the project boundary as GeoJSON (WGS84 polygons), then press “Use as project area” on it. Location checks flag readings outside it, after allowing for each reading’s accuracy. Run the checks again afterwards.",
       "where": "Where readings fall",
       "accuracy": "Reported accuracy",
       "encrypted": "This Form is encrypted, so its locations cannot be read and the location checks do not run.",

@@ -95,11 +95,11 @@ summary.request({ url: apiPaths.formSummary(props.projectId, props.xmlFormId) })
 // 5.32, 4.24, 6.34, 5.59. "Received" is deliberately the neutral -- nobody
 // has reviewed it, so it is the absence of a state rather than one more.
 const REVIEW_COLORS = {
-  approved: '#1f7a4c',   // gradient --success-text
-  hasIssues: '#a86f14',  // gradient --warning-text
-  rejected: '#b42a2f',   // gradient --danger-text
-  edited: '#2c66bf',     // gradient --blue-700
-  received: '#8a8a9c'    // gradient --gray-500
+  approved: '#1f7a4c', // gradient --success-text
+  hasIssues: '#a86f14', // gradient --warning-text
+  rejected: '#b42a2f', // gradient --danger-text
+  edited: '#2c66bf', // gradient --blue-700
+  received: '#8a8a9c' // gradient --gray-500
 };
 
 const reviewRows = computed(() => summary.data.reviewStates.map((row) => ({
