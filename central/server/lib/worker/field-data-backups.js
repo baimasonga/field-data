@@ -60,14 +60,16 @@ const runBackups = (db, dependencies = {}) => db.connect(async connection => {
         throw new Error('A backup passphrase of at least 16 characters is required.');
       }
       stage = record.type === 'Recovery' ? 'recovery archive creation' : 'encrypted database dump';
+      // Create the spool before starting the producer: a producer that fails
+      // while nothing consumes it yet would raise an unhandled stream error.
+      spool = await fs.promises.mkdtemp(path.join(dependencies.tmpdir || os.tmpdir(), 'field-data-backup-'));
+      const file = path.join(spool, 'backup.enc.bin');
       input = record.type === 'Recovery'
         ? await (dependencies.recovery || getRecoveryBundle)(connection, passphrase, { signal: abort.signal, storage: store })
         : await dump(passphrase, { signal: abort.signal });
       // Finish the encrypted file before uploading it. A dump failure is then
       // reported as one rather than as an upload failure, and the upload has a
       // known length instead of a chunked body of unknown size.
-      spool = await fs.promises.mkdtemp(path.join(dependencies.tmpdir || os.tmpdir(), 'field-data-backup-'));
-      const file = path.join(spool, 'backup.enc.bin');
       await pipeline(input, fs.createWriteStream(file, { mode: 0o600 }), { signal: abort.signal });
       stage = 'object storage upload';
       const metadata = { 'Content-Type': 'application/octet-stream' };

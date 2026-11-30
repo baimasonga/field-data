@@ -777,6 +777,27 @@ test('backup worker reports a dump that fails mid-stream as a dump failure, not 
   }
 });
 
+test('backup worker records a dump that fails right after it starts', async () => {
+  const previous = process.env.FIELD_DATA_BACKUP_PASSPHRASE;
+  process.env.FIELD_DATA_BACKUP_PASSPHRASE = 'test-passphrase-long-enough';
+  const { db, queries } = backupConnection();
+  try {
+    await runBackups(db, {
+      dump: async () => {
+        const stream = new Readable({ read() {} });
+        setImmediate(() => stream.destroy(new Error('pg_dump exited early')));
+        return stream;
+      },
+      storage: { putStream: async () => assert.fail('must not upload'), delete: async () => {} }
+    });
+    const failure = queries.find(q => q.sql.includes("status='Failed'"));
+    assert.ok(failure.values.some(value => String(value).includes('during encrypted database dump.')));
+  } finally {
+    if (previous === undefined) delete process.env.FIELD_DATA_BACKUP_PASSPHRASE;
+    else process.env.FIELD_DATA_BACKUP_PASSPHRASE = previous;
+  }
+});
+
 test('backup worker uploads a finished file and keeps only the HTTP status and S3 code of a rejection', async () => {
   const previous = process.env.FIELD_DATA_BACKUP_PASSPHRASE;
   process.env.FIELD_DATA_BACKUP_PASSPHRASE = 'test-passphrase-long-enough';
