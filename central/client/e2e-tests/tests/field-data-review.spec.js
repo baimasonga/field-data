@@ -535,7 +535,7 @@ test('late workload response cannot replace the selected form totals', async ({ 
 
 test('read-only reviewer can inspect but cannot assign or decide', async ({ page }) => {
   const { errors } = await setup(page, { readOnly: true });
-  await expect(page.locator('#fd-sidebar').getByRole('link', { name: 'Review Queue' })).toBeVisible();
+  await expect(page.locator('#fd-sidebar').getByRole('link', { name: 'Review', exact: true })).toBeVisible();
   await openInspection(page);
   await expect(page.getByRole('button', { name: 'Assign to me' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Accept claim' })).toHaveCount(0);
