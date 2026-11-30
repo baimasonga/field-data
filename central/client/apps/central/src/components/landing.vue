@@ -184,20 +184,22 @@ const featureIcons = [
 .fd-public-landing #fd-main-content.container-fluid { padding: 0; margin: 0; width: 100%; max-width: none; }
 .fd-public-landing .organization-footer { margin-top: 0; }
 #landing {
-  --accent: var(--accent);
-  --accent-hover: var(--accent-hover);
-  --text-primary: var(--text-primary);
-  --text-secondary: var(--text-secondary);
-  --text-muted: var(--text-muted);
+  /* The public landing page is always light, so it pins ramp values
+     rather than the theme-aware semantic tokens. */
+  --accent: var(--brand-600);
+  --accent-hover: var(--brand-700);
+  --text-primary: var(--gray-900);
+  --text-secondary: var(--gray-700);
+  --text-muted: var(--gray-600);
   --color-canvas: #fff;
   --color-surface: #fff;
-  --color-surface-subtle: var(--color-canvas);
-  --border-default: var(--border-strong);
-  --landing-inverse-bg: #06313e;
+  --color-surface-subtle: var(--gray-50);
+  --border-default: var(--gray-300);
+  --landing-inverse-bg: var(--night);
   --landing-inverse-text: #fff;
-  --landing-inverse-secondary: #c5e1e9;
-  --landing-soft-bg: var(--accent-subtle-bg);
-  --landing-link: var(--accent-active);
+  --landing-inverse-secondary: var(--night-text);
+  --landing-soft-bg: var(--brand-50);
+  --landing-link: var(--brand-700);
   color: var(--text-primary);
   background: var(--color-canvas);
   font-family: var(--font-sans);
