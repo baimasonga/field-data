@@ -21,6 +21,11 @@ const imageryMigration = require('../../../lib/model/migrations/20261010-04-add-
 const sampleMigration = require('../../../lib/model/migrations/20261010-05-add-backcheck-samples');
 const nearDuplicateMigration = require('../../../lib/model/migrations/20261010-06-route-near-duplicates');
 const receiptMigration = require('../../../lib/model/migrations/20261010-07-add-receipt-ledger');
+const investigationAttachmentNextReviewMigration = require('../../../lib/model/migrations/20261129-03-investigation-attachment-next-review');
+const investigationAttachmentsMigration = require('../../../lib/model/migrations/20261129-01-investigation-attachments');
+const investigationAssignmentMigration = require('../../../lib/model/migrations/20261108-01-investigation-assignment');
+const investigationDueRemindersMigration = require('../../../lib/model/migrations/20261128-03-investigation-due-reminders');
+const investigationNotificationsMigration = require('../../../lib/model/migrations/20261128-02-investigation-assignment-notifications');
 const investigationMigration = require('../../../lib/model/migrations/20261010-08-add-investigations');
 const investigationCaseMigration = require('../../../lib/model/migrations/20261016-04-investigation-case-links');
 const assetOperationMigration = require('../../../lib/model/migrations/20261011-01-add-asset-operations');
@@ -31,6 +36,7 @@ const allocationMigration = require('../../../lib/model/migrations/20261013-01-a
 const scheduleMigration = require('../../../lib/model/migrations/20261011-04-add-backcheck-schedules');
 const mappingMigration = require('../../../lib/model/migrations/20261009-03-add-backcheck-field-mappings');
 const backcheckMigration = require('../../../lib/model/migrations/20260924-07-add-backcheck-requests');
+const geoFieldTasksMigration = require('../../../lib/model/migrations/20261128-01-geospatial-field-verification');
 const { testService, testServiceFullTrx } = require('../setup');
 const testData = require('../../data/xml');
 
@@ -146,6 +152,7 @@ describe('api: P0.2 claim versioning', () => {
       const db = knexConnect(config.get('test.database'));
       try {
         await db.transaction(async (trx) => {
+          await geoFieldTasksMigration.down(trx);
           await calendarMigration.down(trx);
           await allocationMigration.down(trx);
           await scheduleMigration.down(trx);
@@ -153,6 +160,10 @@ describe('api: P0.2 claim versioning', () => {
           await duplicateMigration.down(trx);
           await assetOperationMigration.down(trx);
           await investigationCaseMigration.down(trx);
+          await investigationAttachmentNextReviewMigration.down(trx);
+          await investigationAttachmentsMigration.down(trx);
+          await investigationDueRemindersMigration.down(trx);
+          await investigationNotificationsMigration.down(trx);
           await investigationMigration.down(trx);
           await receiptMigration.down(trx);
           await nearDuplicateMigration.down(trx);
@@ -197,6 +208,11 @@ describe('api: P0.2 claim versioning', () => {
           await nearDuplicateMigration.up(trx);
           await receiptMigration.up(trx);
           await investigationMigration.up(trx);
+          await investigationAssignmentMigration.up(trx);
+          await investigationNotificationsMigration.up(trx);
+          await investigationDueRemindersMigration.up(trx);
+          await investigationAttachmentsMigration.up(trx);
+          await investigationAttachmentNextReviewMigration.up(trx);
           await investigationCaseMigration.up(trx);
           await assetOperationMigration.up(trx);
           await duplicateMigration.up(trx);
@@ -204,6 +220,7 @@ describe('api: P0.2 claim versioning', () => {
           await scheduleMigration.up(trx);
           await allocationMigration.up(trx);
           await calendarMigration.up(trx);
+          await geoFieldTasksMigration.up(trx);
         });
       } finally {
         await db.destroy();

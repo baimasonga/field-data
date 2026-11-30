@@ -63,7 +63,8 @@ submissions), history, a note box, and close or reopen. Each collector group
 
 ## Not in this slice
 
-Assignment and due dates, attachments and retention rules remain pending.
+Assignment and due dates are covered by [F13](F13-investigation-assignment.md).
+Retention review is described below.
 Metrics over dispositions were added by F7. Case linking and inspection of
 related readable backchecks are covered by
 [F8-investigation-case-links.md](F8-investigation-case-links.md).
@@ -77,3 +78,39 @@ related readable backchecks are covered by
   viewers and App Users refused; migration and rollback.
 - Browser: list, open from a collector group, add a note, close and reopen,
   failure handling.
+
+## Evidence attachments
+
+In Review → Investigations, managers can load and download files for the
+selected case. Open cases accept uploads and removals. Closed cases retain
+download access. Each case supports up to ten active files of 5 MiB each.
+
+Every request checks current project-management access. The API lists the
+name, size, SHA-256 hash, uploader and upload time. Downloads use an attachment
+response and an octet-stream content type. The server does not render uploads.
+
+Upload bytes with `PUT /:id/attachments/:attachmentId` and send the
+percent-encoded filename in `X-Attachment-Name`. An exact retry with the same
+UUID by the uploader returns the existing result, even after removal.
+`GET /:id/attachments` lists active files. Use `GET` or `DELETE` on the file
+URL to download or remove it. Removal clears the stored bytes and retains the
+metadata and audit trail. Additions and removals appear in case history.
+
+### Attachment retention review
+
+Project managers can set an optional project-wide review period of 1 to 3,650
+days under Review → Investigations → Attachment retention review. The period
+runs from each file's upload time in exact 24-hour days. A reason is required
+to change or disable the period, and the change appears in the project audit.
+
+The queue groups due files by investigation and shows up to 100 investigations
+with the oldest due uploads first. Open the case to see which files are due.
+The policy flags files for human review. Files remain available until a manager
+removes them through the case attachment workflow. A closed case must be
+reopened before files can be removed.
+
+When a due file is still needed, select **Keep** and record a reason and a
+future UTC review date. This works on open and closed cases. The file leaves
+the queue until that date, then becomes eligible again if it also meets the
+project age rule. Each decision appears in case history and the audit log.
+A concurrent decision on the same due file must be refreshed before retrying.

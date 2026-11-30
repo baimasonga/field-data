@@ -75,6 +75,26 @@ test('advanced authoring flags references immediately and links compiler diagnos
   await expect(page.getByText('Fixture compiler diagnostic')).toBeVisible();
   await page.getByRole('button', { name: '/age', exact: true }).click(); await expect(page.locator('#builder-question-age')).toBeFocused();
 });
+test('advanced authoring identifies circular logic and clears it when repaired', async ({ page }) => {
+  await api(page, async (route, path) => {
+    if (path.endsWith('/builder-definition')) { await route.fulfill({ json: { definition: { schemaVersion: 2, title: 'Loop', formId: 'loop', questions: [
+      { id: 'first', type: 'integer', name: 'first', label: 'First', relevant: '${second} = 1' },
+      { id: 'second', type: 'calculate', name: 'second', label: '', calculation: '${first} + 1' }
+    ] } } }); return true; } return false;
+  });
+  await page.goto(`${appUrl}/projects/1/new-form?builder=advanced`);
+  await page.getByLabel('Reopen saved form ID').fill('loop'); await page.getByRole('button', { name: 'Load builder definition' }).click();
+  const summary = page.locator('summary').filter({ hasText: 'Expression dependencies' });
+  await expect(summary).toContainText('possible circular logic'); await summary.click();
+  const warning = page.getByRole('alert').filter({ hasText: 'Possible circular visibility or calculation logic' });
+  await expect(warning).toContainText('/first'); await expect(warning).toContainText('/second');
+  await warning.getByRole('button', { name: '/first', exact: true }).click(); await expect(page.locator('#builder-question-first')).toBeFocused();
+  const second = page.locator('#builder-question-second');
+  await second.getByText('Logic, translations and choices').click();
+  await second.getByLabel('calculation', { exact: true }).fill('1');
+  await expect(warning).toHaveCount(0); await expect(summary).not.toContainText('possible circular logic');
+  await expect(summary).not.toContainText('repair missing references');
+});
 test('compiled advanced form enforces repeat constraints, calculates relevance and submits real answers', async ({ page }) => {
   const xml = readFileSync(new URL('../fixtures/advanced.xml', import.meta.url), 'utf8'); let submitted;
   await api(page, async (route, path) => {
@@ -230,6 +250,38 @@ test('imported forms have visual translations, condition authoring and entity co
   expect(validated.questions[0].translations.French).toBe('Personne'); expect(validated.questions[0].relevant).toBe("${person} = 'Yes'"); expect(validated.extraSheets[0].rows[0][0]).toBe('dataset'); expect(validated.extraSheets[0].rows[1][1]).toBe('${person}');
   await page.screenshot({ path: '/tmp/field-data-builder-extensions-desktop.png' });
   await page.setViewportSize({ width: 390, height: 844 }); expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true); await page.screenshot({ path: '/tmp/field-data-builder-extensions-mobile.png' });
+});
+
+test('builder adds explicit optional uncertainty follow-ups without changing the answer question', async ({ page }) => {
+  let validated;
+  await api(page, async (route, path) => {
+    if (path.endsWith('/builder-definition')) { await route.fulfill({ json: { definition: { schemaVersion: 2, title: 'Uncertainty', formId: 'uncertainty', lists: {}, questions: [
+      { id: 'eligible', name: 'eligible', type: 'text', label: 'Eligible' },
+      { id: 'age', name: 'age', type: 'integer', label: 'Age', required: true, relevant: "${eligible} = 'yes'" }
+    ] } } }); return true; }
+    if (path.endsWith('/form-builder/validate')) { validated = route.request().postDataJSON(); await route.fulfill({ json: { valid: true, diagnostics: [] } }); return true; }
+    return false;
+  });
+  await page.goto(`${appUrl}/projects/1/new-form?builder=advanced`);
+  await page.getByLabel('Reopen saved form ID').fill('uncertainty'); await page.getByRole('button', { name: 'Load builder definition' }).click();
+  const source = page.locator('.builder-question-card').nth(1);
+  await source.getByRole('button', { name: 'Add uncertainty follow-up' }).click();
+  await expect(page.getByRole('alert')).toContainText('Make the original question optional');
+  await source.getByLabel('Required expression').fill('');
+  await source.getByRole('button', { name: 'Add uncertainty follow-up' }).click();
+  await expect(page.getByText(/original question was not changed/)).toBeVisible();
+  await expect(page.locator('.builder-question-card')).toHaveCount(4);
+  await page.getByRole('button', { name: 'Validate with compiler' }).click();
+  await expect.poll(() => validated?.questions?.length).toBe(4);
+  expect(validated.questions[1]).toMatchObject({ name: 'age', type: 'integer', label: 'Age', required: '', relevant: "${eligible} = 'yes'" });
+  const status = validated.questions[2]; const note = validated.questions[3];
+  expect(status).toMatchObject({ type: 'select_one', name: 'unc_age', required: false, relevant: "${eligible} = 'yes'" });
+  expect(status.choices.map(c => c.name)).toEqual(['certain', 'estimate', 'unsure', 'declined_answer', 'declined_assessment']);
+  expect(status.constraint).toContain('normalize-space(${age})');
+  expect(note).toMatchObject({ type: 'text', name: 'unc_age_note', required: false });
+  expect(note.relevant).toContain("${unc_age} = 'unsure'");
+  await page.setViewportSize({ width: 320, height: 900 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
 test('repeat scope and team visibility are saved and restored in the analysis controls', async ({ page }) => {
@@ -423,4 +475,155 @@ test('analysis recode preference refreshes the displayed data and is preserved i
   expect(requests.some(body => body.recodes === true)).toBe(true); expect(requests.some(body => body.recodes === false)).toBe(true);
   await page.setViewportSize({ width: 320, height: 700 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+test('advanced authoring links ambiguous reference targets and enables compilation after repair', async ({ page }) => {
+  await api(page, async (route, path) => {
+    if (!path.endsWith('/builder-definition')) return false;
+    await route.fulfill({ json: { definition: { schemaVersion: 2, title: 'Ambiguous', formId: 'ambiguous', questions: [
+      { id: 'first', type: 'integer', name: 'age', label: 'First age' },
+      { id: 'second', type: 'integer', name: 'age', label: 'Second age' },
+      { id: 'result', type: 'calculate', name: 'result', label: '', calculation: '${age} + 1' }
+    ] } } }); return true;
+  });
+  await page.goto(`${appUrl}/projects/1/new-form?builder=advanced`);
+  await page.getByLabel('Reopen saved form ID').fill('ambiguous');
+  await page.getByRole('button', { name: 'Load builder definition' }).click();
+  const summary = page.locator('summary').filter({ hasText: 'Expression dependencies' });
+  await expect(summary).toContainText('repair ambiguous references'); await summary.click();
+  await expect(page.getByRole('alert').filter({ hasText: 'multiple questions have this name' })).toBeVisible();
+  const targets = page.getByRole('button', { name: '/age', exact: true });
+  await expect(targets).toHaveCount(2);
+  await targets.nth(1).click(); await expect(page.locator('#builder-question-second')).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Validate with compiler' })).toBeDisabled();
+  await page.locator('#builder-question-second').getByLabel('Name', { exact: true }).fill('other_age');
+  await expect(summary).not.toContainText('repair ambiguous references');
+  await expect(page.getByRole('button', { name: 'Validate with compiler' })).toBeEnabled();
+});
+
+test('removal preview links dependent questions and updates after removal and undo', async ({ page }) => {
+  await api(page, async (route, path) => {
+    if (!path.endsWith('/builder-definition')) return false;
+    await route.fulfill({ json: { definition: { schemaVersion: 2, title: 'Removal', formId: 'removal', questions: [
+      { id: 'age', type: 'integer', name: 'age', label: 'Age' },
+      { id: 'result', type: 'calculate', name: 'result', label: '', calculation: '${age} + 1' }
+    ] } } }); return true;
+  });
+  await page.goto(`${appUrl}/projects/1/new-form?builder=advanced`);
+  await page.getByLabel('Reopen saved form ID').fill('removal');
+  await page.getByRole('button', { name: 'Load builder definition' }).click();
+  const source = page.locator('.builder-question-card').filter({ has: page.locator('#builder-question-age') });
+  const preview = source.locator('.builder-removal-impact');
+  await expect(preview).toContainText('Removal affects 1 expression reference');
+  await preview.locator('summary').click();
+  await preview.getByRole('button', { name: '/result · calculation', exact: true }).click();
+  await expect(page.locator('#builder-question-result')).toBeFocused();
+  await source.getByRole('button', { name: 'Remove question', exact: true }).click();
+  const dependencies = page.locator('summary').filter({ hasText: 'Expression dependencies' });
+  await expect(dependencies).toContainText('repair missing references');
+  await expect(page.getByRole('button', { name: 'Validate with compiler' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Undo removal' }).click();
+  await expect(preview).toContainText('Removal affects 1 expression reference');
+  await expect(dependencies).not.toContainText('repair missing references');
+  await expect(page.getByRole('button', { name: 'Validate with compiler' })).toBeEnabled();
+});
+
+test('nested removal previews external references and undo restores the original subtree', async ({ page }) => {
+  let validated;
+  const nested = { id: 'members', type: 'repeat', name: 'members', label: 'Members', children: [
+    { id: 'age', type: 'integer', name: 'age', label: 'Age', translations: { French: 'Age traduit' } },
+    { id: 'local', type: 'calculate', name: 'local', label: '', calculation: '${age} + 1' }
+  ] };
+  await api(page, async (route, path) => {
+    if (path.endsWith('/builder-definition')) {
+      await route.fulfill({ json: { definition: { schemaVersion: 2, title: 'Nested removal', formId: 'nested_removal', questions: [
+        { id: 'household', type: 'group', name: 'household', label: 'Household', children: [nested] },
+        { id: 'outside', type: 'calculate', name: 'outside', label: '', calculation: '${age} + 2' }
+      ] } } }); return true;
+    }
+    if (path.endsWith('/form-builder/validate')) {
+      validated = route.request().postDataJSON();
+      await route.fulfill({ json: { valid: true, diagnostics: [] } }); return true;
+    }
+    return false;
+  });
+  await page.goto(`${appUrl}/projects/1/new-form?builder=advanced`);
+  await page.getByLabel('Reopen saved form ID').fill('nested_removal');
+  await page.getByRole('button', { name: 'Load builder definition' }).click();
+  const group = page.locator('#builder-question-household');
+  const childRow = group.locator(':scope > div').filter({ has: page.locator('#builder-question-members') });
+  const preview = childRow.locator(':scope > .builder-removal-impact');
+  await expect(preview).toContainText('Removal affects 1 expression reference');
+  await preview.locator('summary').click();
+  await expect(preview).not.toContainText('/household/members/local');
+  await preview.getByRole('button', { name: '/outside · calculation', exact: true }).click();
+  await expect(page.locator('#builder-question-outside')).toBeFocused();
+  await childRow.getByRole('button', { name: 'Remove child', exact: true }).last().click();
+  await expect(page.locator('#builder-question-members')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Validate with compiler' })).toBeDisabled();
+  await group.getByRole('button', { name: 'Undo child removal', exact: true }).click();
+  await expect(page.locator('#builder-question-members')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Validate with compiler' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Validate with compiler' }).click();
+  await expect.poll(() => validated?.questions[0]?.children).toEqual([nested]);
+  const repeat = page.locator('#builder-question-members');
+  const ageRow = repeat.locator(':scope > div').filter({ has: page.locator('#builder-question-age') });
+  await ageRow.getByRole('button', { name: 'Remove child', exact: true }).click();
+  await expect(page.locator('#builder-question-age')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Validate with compiler' })).toBeDisabled();
+  await repeat.getByRole('button', { name: 'Undo child removal', exact: true }).click();
+  await expect(page.locator('#builder-question-age')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Validate with compiler' })).toBeEnabled();
+  await ageRow.getByRole('button', { name: 'Remove child', exact: true }).click();
+  await expect(repeat.getByRole('button', { name: 'Undo child removal', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Load builder definition' }).click();
+  await expect(page.locator('#builder-question-age')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Undo child removal', exact: true })).toHaveCount(0);
+});
+
+test('condition builder groups AND and OR rules, retains replacements and rejects stale fields', async ({ page }) => {
+  let validated;
+  await api(page, async (route, path) => {
+    if (path.endsWith('/builder-definition')) {
+      await route.fulfill({ json: { definition: { schemaVersion: 2, title: 'Compound', formId: 'compound', questions: [
+        { id: 'age', type: 'integer', name: 'age', label: 'Age' },
+        { id: 'eligible', type: 'text', name: 'eligible', label: 'Eligible' },
+        { id: 'target', type: 'integer', name: 'target', label: 'Target', required: true, relevant: "${eligible} = 'yes' or ${age} = 0" }
+      ] } } }); return true;
+    }
+    if (path.endsWith('/form-builder/validate')) { validated = route.request().postDataJSON(); await route.fulfill({ json: { valid: true, diagnostics: [] } }); return true; }
+    return false;
+  });
+  await page.goto(`${appUrl}/projects/1/new-form?builder=advanced`);
+  await page.getByLabel('Reopen saved form ID').fill('compound'); await page.getByRole('button', { name: 'Load builder definition' }).click();
+  const question = page.locator('#builder-question-target');
+  await question.getByText('Logic, translations and choices', { exact: true }).click();
+  const condition = question.getByRole('group', { name: 'Build a condition', exact: true });
+  await condition.getByLabel('Field', { exact: true }).selectOption('age');
+  await condition.getByLabel('Comparison').selectOption('>=');
+  await condition.getByLabel('Value', { exact: true }).fill('18'); await condition.getByLabel('Numeric value', { exact: true }).check();
+  await condition.getByLabel('Combine with existing condition').selectOption('all');
+  await condition.getByRole('button', { name: 'Apply condition' }).click();
+  const combined = "(${eligible} = 'yes' or ${age} = 0) and (${age} >= 18)";
+  await expect(question.getByLabel('relevant', { exact: true })).toHaveValue(combined);
+  await condition.getByLabel('Combine with existing condition').selectOption('any');
+  await condition.getByLabel('Value', { exact: true }).fill('65'); await condition.getByRole('button', { name: 'Apply condition' }).click();
+  await expect(question.getByLabel('relevant', { exact: true })).toHaveValue(`(${combined}) or (\${age} >= 65)`);
+  await page.locator('#builder-question-age').getByLabel('Name', { exact: true }).fill('years');
+  await condition.getByRole('button', { name: 'Apply condition' }).click();
+  await expect(condition.getByRole('alert')).toContainText('Choose an existing question');
+  await expect(question.getByLabel('relevant', { exact: true })).toHaveValue(`(${combined}) or (\${age} >= 65)`);
+  await page.locator('#builder-question-age').getByLabel('Name', { exact: true }).fill('age');
+  await condition.getByLabel('Apply to').selectOption('required');
+  await condition.getByLabel('Combine with existing condition').selectOption('all');
+  await condition.getByRole('button', { name: 'Apply condition' }).click();
+  await expect(question.getByLabel('Required expression (blank, yes, or XPath)')).toHaveValue('(true()) and (${age} >= 65)');
+  await condition.getByLabel('Apply to').selectOption('calculation');
+  await expect(condition.getByLabel('Combine with existing condition')).toHaveCount(0);
+  await condition.getByLabel('Comparison').selectOption('+');
+  await condition.getByLabel('Value', { exact: true }).fill('1'); await condition.getByRole('button', { name: 'Apply condition' }).click();
+  await expect(question.getByLabel('calculation', { exact: true })).toHaveValue('${age} + 1');
+  await page.getByRole('button', { name: 'Validate with compiler' }).click();
+  await expect.poll(() => validated?.questions[2]?.required).toBe('(true()) and (${age} >= 65)');
+  expect(validated.questions[2].calculation).toBe('${age} + 1');
 });

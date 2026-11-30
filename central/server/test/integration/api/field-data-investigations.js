@@ -5,7 +5,7 @@
 require('should');
 const assert = require('node:assert/strict');
 const { sql } = require('slonik');
-const { testService } = require('../setup');
+const { testService, testServiceFullTrx } = require('../setup');
 const testData = require('../../data/xml');
 
 const base = '/v1/projects/1/investigations';
@@ -32,6 +32,319 @@ const seed = async (service, { one }) => {
 };
 
 describe('api: investigation records (F6)', () => {
+  it('filters the manager queue by assignee, state and overdue UTC date', testService(async (service, container) => {
+    const { alice } = await seed(service, container);
+    const aliceId = (await alice.get('/v1/users/current').expect(200)).body.id;
+    const create = async (number, title) => (await alice.post(base).send({ requestId: uuid(number), title, findingIds: [] }).expect(201)).body;
+    const late = await create(61, 'Late'); const future = await create(62, 'Future'); const unassigned = await create(63, 'Unassigned');
+    const today = await create(64, 'Due today');
+    const utcToday = await container.oneFirst(sql`SELECT to_char((CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date, 'YYYY-MM-DD')`);
+    const assign = (inv, dueDate) => alice.post(`${base}/${inv.id}/assignment`).set('If-Match', '"investigation-1"')
+      .send({ assignedTo: aliceId, dueDate, reason: 'Schedule review' }).expect(200);
+    await assign(late, '2000-01-01'); await assign(future, '2099-01-01'); await assign(today, utcToday);
+    const workload = await alice.get(`${base}/workload`).expect(200);
+    assert.equal(workload.headers['cache-control'], 'private, no-store');
+    assert.deepEqual(workload.body.total, { open: 4, overdue: 1 });
+    assert.deepEqual(workload.body.unassigned, { open: 1, overdue: 0 });
+    assert.deepEqual(workload.body.managers.find(person => person.id === aliceId), { id: aliceId, name: 'Alice', open: 3, overdue: 1 });
+    const items = query => alice.get(base).query(query).expect(200).then(response => response.body);
+    assert.deepEqual((await items({ overdue: 'true' })).map(row => row.id), [late.id]);
+    assert.equal((await items({ overdue: 'true' }))[0].overdue, true);
+    assert.deepEqual(new Set((await items({ assignee: 'me' })).map(row => row.id)), new Set([late.id, future.id, today.id]));
+    assert.equal((await items({ assignee: 'me' })).find(row => row.id === today.id).overdue, false);
+    assert.deepEqual((await items({ assignee: 'unassigned' })).map(row => row.id), [unassigned.id]);
+    assert.deepEqual((await items({ assignee: String(aliceId), overdue: 'true', status: 'open' })).map(row => row.id), [late.id]);
+    await alice.post(`${base}/${late.id}/close`).set('If-Match', '"investigation-2"').send({ disposition: 'data-error', conclusion: 'Resolved' }).expect(200);
+    assert.deepEqual(await items({ overdue: 'true' }), []);
+    assert.equal((await items({ status: 'closed' }))[0].overdue, false);
+    assert.deepEqual((await alice.get(`${base}/workload`).expect(200)).body.total, { open: 3, overdue: 0 });
+    for (const query of [{ overdue: 'yes' }, { assignee: '0' }, { assignee: '9999999999' }]) await alice.get(base).query(query).expect(400);
+    const chelsea = await service.login('chelsea'); await chelsea.get(base).query({ overdue: 'true' }).expect(403);
+  }));
+  it('scopes attachment bytes and audit history to a case, with safe upload and removal retries', testService(async (service, container) => {
+    const alice = await service.login('alice');
+    const chelsea = await service.login('chelsea');
+    const chelseaId = (await chelsea.get('/v1/users/current').expect(200)).body.id;
+    const create = async id => (await alice.post(base).send({ requestId: uuid(id), title: `Evidence case ${id}` }).expect(201)).body;
+    const record = await create(601);
+    const other = await create(602);
+    const casePath = `${base}/${record.id}`;
+    const root = `${casePath}/attachments`;
+    const path = `${root}/${uuid(603)}`;
+    const name = 'Field résumé.pdf';
+    const bytes = Buffer.from([37, 80, 68, 70, 0, 255, 19]);
+    const put = (client, url, body = bytes, filename = name) => client.put(url).set('Content-Type', 'application/octet-stream')
+      .set('X-Attachment-Name', encodeURIComponent(filename)).send(body);
+    await put(chelsea, path).expect(403);
+    await put(alice, path, bytes, '../private.pdf').expect(400);
+    await put(alice, path, Buffer.alloc(5 * 1024 * 1024 + 1)).expect(400);
+    await put(alice, path).expect(201);
+    assert.equal((await put(alice, path).expect(200)).body.replayed, true);
+    await put(alice, path, Buffer.from('changed upload')).expect(400);
+    const list = await alice.get(root).expect(200);
+    assert.equal(list.headers['cache-control'], 'private, no-store');
+    assert.equal(list.body.items.length, 1);
+    assert.equal(list.body.items[0].name, name);
+    assert.equal(list.body.items[0].addedByName, 'Alice');
+    assert.equal(list.body.items[0].size, bytes.length);
+    assert.equal(Object.hasOwn(list.body.items[0], 'content'), false);
+    await alice.get(`${base}/${other.id}/attachments/${uuid(603)}`).expect(404);
+    await chelsea.get(path).expect(403);
+    await alice.post(`/v1/projects/1/assignments/manager/${chelseaId}`).expect(200);
+    const download = await chelsea.get(path).expect(200);
+    assert.deepEqual(download.body, bytes);
+    assert.match(download.headers['content-disposition'], /^attachment;.*filename\*=UTF-8''Field%20r%C3%A9sum%C3%A9\.pdf$/);
+    assert.equal(download.headers['x-content-type-options'], 'nosniff');
+    assert.equal(download.headers['cache-control'], 'private, no-store');
+    await alice.delete(`/v1/projects/1/assignments/manager/${chelseaId}`).expect(200);
+    await chelsea.get(path).expect(403);
+    await alice.post(`${casePath}/close`).set('If-Match', '"investigation-1"')
+      .send({ disposition: 'data-error', conclusion: 'Reviewed the evidence' }).expect(200);
+    await alice.get(path).expect(200);
+    await alice.delete(path).expect(409);
+    await put(alice, `${root}/${uuid(604)}`).expect(409);
+    await alice.post(`${casePath}/reopen`).set('If-Match', '"investigation-2"').send({ reason: 'Remove duplicate evidence' }).expect(200);
+    await alice.delete(path).expect(200);
+    await alice.delete(path).expect(200);
+    assert.equal((await put(alice, path).expect(200)).body.removed, true);
+    await alice.get(path).expect(404);
+    assert.deepEqual((await alice.get(root).expect(200)).body.items, []);
+    const { body: detail } = await alice.get(casePath).expect(200);
+    assert.deepEqual(detail.events.filter(event => event.note?.startsWith('Attachment ')).map(event => event.note),
+      [`Attachment added: ${name} (${bytes.length} bytes).`, `Attachment removed: ${name} (${bytes.length} bytes).`]);
+    assert.equal(await container.oneFirst(sql`SELECT count(*)::integer FROM audits WHERE action LIKE 'field_data.investigation.attachment.%'`), 2);
+    assert.equal(await container.oneFirst(sql`SELECT content IS NULL FROM field_data_investigation_attachments WHERE id = ${uuid(603)}`), true);
+  }));
+  it('lists case attachments due for a project retention review without deleting them', testService(async (service, container) => {
+    const alice = await service.login('alice');
+    const viewer = await service.login('chelsea');
+    const review = `${base}/attachment-review`;
+    await viewer.get(review).expect(403);
+    const { body: investigation } = await alice.post(base).send({ requestId: uuid(610), title: 'Retention test' }).expect(201);
+    const root = `${base}/${investigation.id}/attachments`;
+    const file = `${root}/${uuid(612)}`;
+    await alice.put(file).set('Content-Type', 'application/octet-stream').set('X-Attachment-Name', 'receipt.txt')
+      .send(Buffer.from('evidence')).expect(201);
+    await container.run(sql`UPDATE field_data_investigation_attachments SET "addedAt" = CURRENT_TIMESTAMP - interval '30 days'
+      WHERE id = ${uuid(612)}`);
+    assert.deepEqual((await alice.get(review).expect(200)).body, { days: null, items: [], truncated: false });
+    await alice.put(review).send({ days: 0, expectedDays: null, reason: 'Invalid' }).expect(400);
+    const policy = { days: 15, expectedDays: null, reason: 'Review old records' };
+    await viewer.put(review).send(policy).expect(403);
+    await alice.put(review).send(policy).expect(200);
+    await alice.put(review).send(policy).expect(200);
+    const due = (await alice.get(review).expect(200)).body;
+    assert.equal(due.days, 15);
+    assert.equal(due.items[0].id, investigation.id);
+    assert.equal(due.items[0].dueFiles, 1);
+    assert.equal((await alice.get(root).expect(200)).body.items[0].reviewDue, true);
+    await alice.get(file).expect(200);
+    const casePath = `${base}/${investigation.id}`;
+    await alice.post(`${casePath}/close`).set('If-Match', '"investigation-1"')
+      .send({ disposition: 'data-error', conclusion: 'Evidence still needed for audit' }).expect(200);
+    const keepPath = `${file}/review`;
+    const tomorrow = await container.oneFirst(sql`SELECT to_char((CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date + 1, 'YYYY-MM-DD')`);
+    const keep = { nextReviewDate: tomorrow, reason: 'Retain for the audit' };
+    await viewer.post(keepPath).send(keep).expect(403);
+    await alice.post(keepPath).send({ ...keep, nextReviewDate: '2026-02-30' }).expect(400);
+    await alice.post(keepPath).send({ ...keep, nextReviewDate: '2000-01-01' }).expect(400);
+    await alice.post(keepPath).send(keep).expect(200);
+    await alice.post(keepPath).send(keep).expect(412);
+    assert.deepEqual((await alice.get(review).expect(200)).body.items, []);
+    const [retained] = (await alice.get(root).expect(200)).body.items;
+    assert.equal(retained.reviewDue, false);
+    assert.equal(retained.nextReviewDate, tomorrow);
+    assert.equal(await container.oneFirst(sql`SELECT count(*)::integer FROM audits
+      WHERE action = 'field_data.investigation.attachment.kept'`), 1);
+    await alice.get(file).expect(200);
+    await container.run(sql`UPDATE field_data_investigation_attachments
+      SET "nextReviewDate" = (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date WHERE id = ${uuid(612)}`);
+    assert.equal((await alice.get(review).expect(200)).body.items[0].dueFiles, 1);
+    await alice.put(review).send({ days: 100, expectedDays: null, reason: 'Old setting' }).expect(412);
+    await alice.put(review).send({ days: 100, expectedDays: 15, reason: 'New review period' }).expect(200);
+    assert.deepEqual((await alice.get(review).expect(200)).body.items, []);
+    assert.equal((await alice.get(root).expect(200)).body.items[0].reviewDue, false);
+    await alice.put(review).send({ days: null, expectedDays: 100, reason: 'Disable review' }).expect(200);
+    assert.equal((await alice.get(review).expect(200)).body.days, null);
+    assert.equal(await container.oneFirst(sql`SELECT count(*)::integer FROM audits
+      WHERE action = 'field_data.investigation.attachment_review.policy'`), 3);
+  }));
+  it('isolates assignment notifications, deduplicates retries and clears obsolete alerts', testService(async service => {
+    const alice = await service.login('alice');
+    const chelsea = await service.login('chelsea');
+    const aliceId = (await alice.get('/v1/users/current').expect(200)).body.id;
+    const chelseaId = (await chelsea.get('/v1/users/current').expect(200)).body.id;
+    const inbox = `${base}/notifications`;
+    const items = async client => (await client.get(inbox).expect(200)).body.items;
+    await chelsea.get(inbox).expect(403);
+    await alice.post(`/v1/projects/1/assignments/manager/${chelseaId}`).expect(200);
+
+    const creation = { requestId: uuid(501), title: 'Confidential test case', autoAssign: true };
+    const created = await alice.post(base).send(creation).expect(201);
+    assert.equal(created.body.assignedTo, aliceId);
+    const recipient = alice;
+    const other = chelsea;
+    const [initial] = await items(recipient);
+    assert.deepEqual(Object.keys(initial).sort(), ['createdAt', 'dueDate', 'id', 'investigationId', 'kind']);
+    assert.equal(initial.investigationId, created.body.id);
+    assert.deepEqual(await items(other), []);
+    await other.post(`${inbox}/${initial.id}/read`).expect(200);
+    await alice.post(base).send(creation).expect(201);
+    assert.deepEqual(await items(recipient), [initial]);
+    await recipient.post(`${inbox}/${initial.id}/read`).expect(200);
+    await recipient.post(`${inbox}/${initial.id}/read`).expect(200);
+    assert.deepEqual(await items(recipient), []);
+
+    const path = `${base}/${created.body.id}`;
+    const assign = (revision, assignedTo) => alice.post(`${path}/assignment`).set('If-Match', `"investigation-${revision}"`)
+      .send({ assignedTo, dueDate: null, reason: 'Review the evidence' }).expect(200);
+    await assign(1, chelseaId);
+    await assign(2, aliceId);
+    await assign(3, chelseaId);
+    const [replacement] = await items(chelsea);
+    assert.notEqual(replacement.id, initial.id);
+    await assign(4, chelseaId);
+    await chelsea.post(`${inbox}/${initial.id}/read`).expect(200);
+    assert.deepEqual(await items(chelsea), [replacement]);
+    await alice.delete(`/v1/projects/1/assignments/manager/${chelseaId}`).expect(200);
+    await chelsea.get(inbox).expect(403);
+    await chelsea.get(path).expect(403);
+    await chelsea.post(`${inbox}/${replacement.id}/read`).expect(403);
+    await assign(5, aliceId);
+    const [final] = await items(alice);
+    assert.equal(final.investigationId, created.body.id);
+    await alice.post(`${path}/close`).set('If-Match', '"investigation-6"')
+      .send({ disposition: 'data-error', conclusion: 'Resolved after review' }).expect(200);
+    assert.deepEqual(await items(alice), []);
+  }));
+  it('shows overdue reminders once per current assignment and due date', testService(async (service, { oneFirst }) => {
+    const alice = await service.login('alice');
+    const aliceId = (await alice.get('/v1/users/current').expect(200)).body.id;
+    const chelsea = await service.login('chelsea');
+    const chelseaId = (await chelsea.get('/v1/users/current').expect(200)).body.id;
+    await alice.post(`/v1/projects/1/assignments/manager/${chelseaId}`).expect(200);
+    const { body: record } = await alice.post(base).send({ requestId: uuid(511), title: 'Check review deadline' }).expect(201);
+    const path = `${base}/${record.id}`;
+    const inbox = `${base}/notifications`;
+    const reminders = async client => (await client.get(inbox).expect(200)).body.items.filter(item => item.kind === 'overdue');
+    const assign = (revision, assignedTo, dueDate) => alice.post(`${path}/assignment`).set('If-Match', `"investigation-${revision}"`)
+      .send({ assignedTo, dueDate, reason: 'Schedule investigation' }).expect(200);
+    const today = await oneFirst(sql`SELECT to_char((CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date, 'YYYY-MM-DD')`);
+    await assign(1, aliceId, today);
+    assert.deepEqual(await reminders(alice), []);
+    await assign(2, aliceId, '2020-01-01');
+    const [first] = await reminders(alice);
+    assert.equal(first.dueDate, '2020-01-01');
+    assert.equal(first.createdAt, '2020-01-02T00:00:00.000Z');
+    assert.deepEqual(await reminders(chelsea), []);
+    await chelsea.post(`${inbox}/${first.id}/read`).expect(200);
+    assert.deepEqual(await reminders(alice), [first]);
+    await alice.post(`${inbox}/${first.id}/read`).expect(200);
+    await assign(3, aliceId, '2020-01-01');
+    assert.deepEqual(await reminders(alice), []);
+    await assign(4, aliceId, '2020-01-02');
+    const [changed] = await reminders(alice);
+    assert.notEqual(changed.id, first.id);
+    await alice.post(`${inbox}/${first.id}/read`).expect(200);
+    assert.deepEqual(await reminders(alice), [changed]);
+    await assign(5, chelseaId, '2020-01-02');
+    assert.deepEqual(await reminders(alice), []);
+    assert.equal((await reminders(chelsea)).length, 1);
+    await assign(6, chelseaId, today);
+    assert.deepEqual(await reminders(chelsea), []);
+    await assign(7, chelseaId, '2020-01-03');
+    assert.equal((await reminders(chelsea)).length, 1);
+    await alice.post(`${path}/close`).set('If-Match', '"investigation-8"')
+      .send({ disposition: 'data-error', conclusion: 'Reviewed case' }).expect(200);
+    assert.deepEqual(await reminders(chelsea), []);
+    await alice.post(`${path}/reopen`).set('If-Match', '"investigation-9"')
+      .send({ reason: 'Further review required' }).expect(200);
+    assert.equal((await reminders(chelsea)).length, 1);
+    await alice.delete(`/v1/projects/1/assignments/manager/${chelseaId}`).expect(200);
+    await chelsea.get(inbox).expect(403);
+  }));
+  it('opts into workload-based assignment once and retains the manual override', testService(async (service, container) => {
+    const { alice, f } = await seed(service, container);
+    const chelsea = await service.login('chelsea');
+    const chelseaId = (await chelsea.get('/v1/users/current').expect(200)).body.id;
+    await alice.post(`/v1/projects/1/assignments/manager/${chelseaId}`).expect(200);
+    const ids = (await alice.get(`${base}/assignees`).expect(200)).body.candidates.map(candidate => candidate.id).sort((a, b) => a - b);
+    assert.ok(ids.includes(chelseaId));
+    const create = data => alice.post(base).send(data).expect(201);
+    const first = { requestId: uuid(401), title: 'First automatic assignment', findingIds: [f.a], autoAssign: true };
+    await alice.post(base).send({ ...first, autoAssign: 'true' }).expect(400);
+    const one = (await create(first)).body;
+    assert.equal(one.assignedTo, ids[0]);
+    assert.match(one.events[1].note, /fewest open investigations \(0 before assignment\)/);
+    const two = (await create({ ...first, requestId: uuid(402) })).body;
+    assert.equal(two.assignedTo, ids[1]);
+    const replay = await create(first);
+    assert.equal(replay.headers['idempotency-status'], 'replayed');
+    assert.equal(replay.body.id, one.id);
+    assert.equal(replay.body.events.length, 2);
+    await alice.post(base).send({ ...first, autoAssign: false }).expect(400);
+    const manual = (await create({ ...first, requestId: uuid(403), autoAssign: false })).body;
+    assert.equal(manual.assignedTo, null);
+    assert.equal(manual.events.length, 1);
+    const override = await alice.post(`${base}/${one.id}/assignment`).set('If-Match', '"investigation-1"')
+      .send({ assignedTo: null, dueDate: null, reason: 'Rebalance after case review' }).expect(200);
+    assert.equal(override.body.assignedTo, null);
+    assert.equal((await container.oneFirst(sql`SELECT count(*)::integer FROM audits
+      WHERE action = 'field_data.investigation.auto_assignment'`)), 2);
+    await container.run(sql`UPDATE forms SET "deletedAt" = clock_timestamp() WHERE "projectId" = 1 AND "xmlFormId" = 'withrepeat'`);
+    const unavailable = (await create({ ...first, requestId: uuid(404), findingIds: [f.c] })).body;
+    assert.equal(unavailable.assignedTo, null);
+    assert.match(unavailable.events[1].note, /no active manager/);
+  }));
+  it('balances concurrent automatic assignments against committed project workload', testServiceFullTrx(async service => {
+    const alice = await service.login('alice');
+    const chelsea = await service.login('chelsea');
+    const chelseaId = (await chelsea.get('/v1/users/current').expect(200)).body.id;
+    await alice.post(`/v1/projects/1/assignments/manager/${chelseaId}`).expect(200);
+    const { candidates } = (await alice.get(`${base}/assignees`).expect(200)).body;
+    await Promise.all([411, 412, 413, 414].map(id => alice.post(base)
+      .send({ requestId: uuid(id), title: `Concurrent investigation ${id}`, autoAssign: true }).expect(201)));
+    const { managers, unassigned } = (await alice.get(`${base}/workload`).expect(200)).body;
+    const counts = candidates.map(candidate => managers.find(manager => manager.id === candidate.id)?.open ?? 0);
+    assert.equal(counts.reduce((total, count) => total + count, 0), 4);
+    assert.ok(Math.max(...counts) - Math.min(...counts) <= 1);
+    assert.equal(unassigned.open, 0);
+  }));
+  it('assigns an investigation to an eligible manager with a due date and auditable revisions', testService(async (service, container) => {
+    const { alice } = await seed(service, container);
+    const aliceId = (await alice.get('/v1/users/current').expect(200)).body.id;
+    const candidates = (await alice.get(`${base}/assignees`).expect(200)).body;
+    assert.ok(candidates.candidates.some(person => person.id === aliceId));
+    const investigation = (await alice.post(base).send({ requestId: uuid(40), title: 'Assign', findingIds: [] }).expect(201)).body;
+    const path = `${base}/${investigation.id}/assignment`;
+    const assignment = { assignedTo: aliceId, dueDate: '2027-01-30', reason: 'Review the findings' };
+    await alice.post(path).send(assignment).expect(428);
+    await alice.post(path).set('If-Match', '"investigation-1"').send({ ...assignment, dueDate: '2027-02-30' }).expect(400);
+    await alice.post(path).set('If-Match', '"investigation-1"').send({ ...assignment, assignedTo: 999999 }).expect(400);
+    const saved = await alice.post(path).set('If-Match', '"investigation-1"').send(assignment).expect(200);
+    assert.equal(saved.body.assignedTo, aliceId); assert.equal(saved.body.assigneeName, 'Alice');
+    assert.equal(saved.body.dueDate, '2027-01-30'); assert.equal(saved.body.assigneeAvailable, true);
+    assert.match(saved.body.events.at(-1).note, /Assignment changed: Alice; due 2027-01-30/);
+    assert.equal((await alice.get(base).expect(200)).body.find(row => row.id === investigation.id).dueDate, '2027-01-30');
+    await alice.post(path).set('If-Match', '"investigation-1"').send(assignment).expect(412);
+    const cleared = await alice.post(path).set('If-Match', '"investigation-2"').send({ assignedTo: null, dueDate: null, reason: 'No longer needed' }).expect(200);
+    assert.equal(cleared.body.assignedTo, null); assert.equal(cleared.body.dueDate, null);
+    const chelsea = await service.login('chelsea'); await chelsea.get(`${base}/assignees`).expect(403);
+    await chelsea.post(path).set('If-Match', '"investigation-3"').send(assignment).expect(403);
+    const chelseaId = (await chelsea.get('/v1/users/current').expect(200)).body.id;
+    await alice.post(`/v1/projects/1/assignments/manager/${chelseaId}`).expect(200);
+    await alice.post(path).set('If-Match', '"investigation-3"').send({ ...assignment, assignedTo: chelseaId }).expect(200);
+    await alice.delete(`/v1/projects/1/assignments/manager/${chelseaId}`).expect(200);
+    const revoked = (await alice.get(`${base}/${investigation.id}`).expect(200)).body;
+    assert.equal(revoked.assignedTo, chelseaId); assert.equal(revoked.assigneeAvailable, false); assert.equal(revoked.assigneeName, null);
+    const workload = (await alice.get(`${base}/workload`).expect(200)).body;
+    assert.deepEqual(workload.unavailable, { open: 1, overdue: 0 });
+    assert.ok(!workload.managers.some(person => person.id === chelseaId));
+    await chelsea.get(`${base}/workload`).expect(403);
+    await alice.post(path).set('If-Match', '"investigation-4"').send({ ...assignment, assignedTo: chelseaId }).expect(400);
+    await alice.post(`${base}/${investigation.id}/close`).set('If-Match', '"investigation-4"').send({ disposition: 'data-error', conclusion: 'Resolved' }).expect(200);
+    await alice.post(path).set('If-Match', '"investigation-5"').send(assignment).expect(409);
+  }));
   it('opens, extends, notes, closes and reopens an investigation, keeping every step', testService(async (service, container) => {
     const { alice, f } = await seed(service, container);
     const { all, oneFirst } = container;

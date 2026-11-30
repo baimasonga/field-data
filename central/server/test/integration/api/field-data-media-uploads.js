@@ -285,3 +285,199 @@ describe('api: courier grant expiry', () => {
     assert.equal((await as(other, 'get').expect(200)).body.items.length, 0);
   })));
 });
+
+const backgroundSetup = async service => {
+  const fixture = await setup(service); await fixture.as(fixture.collector, 'post').send(fixture.manifest).expect(200);
+  const { randomBytes } = require('node:crypto'); const token = randomBytes(32).toString('base64url');
+  const body = { id: randomUUID(), uploadId: fixture.manifest.id, tokenHash: hash(token), expiresAt: new Date(Date.now() + 1800000).toISOString() };
+  const backgroundRoot = '/v1/field-data/app-user/media-background';
+  const bg = (actor, method, path = '') => service[method](backgroundRoot + path).set('Authorization', `Bearer ${actor.token}`);
+  const cap = (method, path, value = token) => service[method](`${backgroundRoot}/${body.id}${path}`).set('X-Field-Data-Delivery-Token', value);
+  const chunk = (offset, bytes, digest = hash(bytes)) => cap('put', `/chunks/${offset}`).set('Content-Type', 'application/octet-stream').set('X-Chunk-Sha256', digest).send(bytes);
+  return { ...fixture, body, token, bg, cap, chunk };
+};
+describe('api: scoped background media delivery', () => {
+  it('resumes exact chunks anonymously, records one native attachment and independently verifies the signed receipt', testService(async (service, c) => withCourierSigning(async keys => {
+    const { collector, other, manifest, data, body, token, bg, cap, chunk } = await backgroundSetup(service);
+    const issued = (await bg(collector, 'post').send(body).expect(200)).body; assert.equal(JSON.stringify(issued).includes(token), false);
+    assert.equal((await bg(collector, 'post').send(body).expect(200)).body.authorization.id, body.id);
+    await bg(other, 'get', `/${body.id}`).expect(404); await cap('get', '/progress', 'A'.repeat(43)).expect(404);
+    await chunk(CHUNK, data.subarray(CHUNK)).expect(409); await chunk(0, data.subarray(0, CHUNK), 'f'.repeat(64)).expect(400);
+    await chunk(0, data.subarray(0, CHUNK)).expect(200); await chunk(0, data.subarray(0, CHUNK)).expect(200);
+    assert.equal((await cap('get', '/progress').expect(200)).body.transfer.offset, CHUNK);
+    await cap('post', '/complete').expect(409); await chunk(CHUNK, data.subarray(CHUNK)).expect(200);
+    const accepted = (await cap('post', '/complete').expect(200)).body; assert.equal((await cap('post', '/complete').expect(200)).body.events.length, 1);
+    const receipt = accepted.events[0].details; assert.equal(receipt.ownerId, collector.id); assert.equal(receipt.receivedBy, collector.id); assert.equal(accepted.sourceAvailable, true);
+    const stored = await c.db.one(sql`SELECT b.content,sa."blobId" FROM submission_attachments sa JOIN blobs b ON b.id=sa."blobId" WHERE sa."submissionDefId"=${receipt.submissionDefId} AND sa.name=${manifest.name}`); assert.equal(hash(stored.content), hash(data));
+    const audit = await c.db.one(sql`SELECT "actorId",details FROM audits WHERE action='field_data.media.background.delivery' AND details->>'authorizationId'=${body.id}`); assert.equal(audit.actorId, null);
+    // eslint-disable-next-line import/extensions, import/no-relative-packages
+    const { verifyMediaBackgroundProof } = await import('../../../../../cloudflare/verify-media-background.mjs'); const pins = { issuer: 'https://courier.example', projectId: 1, publicKeys: [keys.publicKey.export({ format: 'jwk' })] };
+    assert.equal((await verifyMediaBackgroundProof(accepted, pins)).delivery.sha256, hash(data));
+    const swapped = JSON.parse(JSON.stringify(accepted)); swapped.authorization.senderId = other.id; await assert.rejects(verifyMediaBackgroundProof(swapped, pins)); await assert.rejects(verifyMediaBackgroundProof(accepted, { ...pins, projectId: 2 }));
+    await assert.rejects(verifyMediaBackgroundProof({ ...accepted, events: [...accepted.events, { authorizationId: body.id, kind: 'revoke', attestation: null }] }, pins));
+    await c.db.query(sql`DELETE FROM submissions WHERE "instanceId"='both'`); assert.equal((await bg(collector, 'get', `/${body.id}`).expect(200)).body.sourceAvailable, false); await cap('post', '/complete').expect(404);
+  })));
+  it('continues an existing named courier grant without collection rights and binds both custody chains', testService(async (service, c) => withCourierSigning(async keys => {
+    const { alice, collector, other, as, manifest, data, body, bg, cap, chunk } = await backgroundSetup(service);
+    await alice.delete(`/v1/projects/1/forms/binaryType/assignments/app-user/${other.id}`).expect(200);
+    const granted = (await as(collector, 'post', `/${manifest.id}/courier`).send({ requestId: randomUUID(), courierId: other.id, minutes: 60 }).expect(200)).body;
+    const issued = (await bg(other, 'post').send(body).expect(200)).body; assert.equal(issued.authorization.ownerId, collector.id); assert.equal(issued.authorization.senderId, other.id); assert.equal(issued.authorization.courierGrantId, granted.grant.id);
+    await chunk(0, data.subarray(0, CHUNK)).expect(200); await chunk(CHUNK, data.subarray(CHUNK)).expect(200); const accepted = (await cap('post', '/complete').expect(200)).body;
+    assert.equal(accepted.courier.events[0].details.receivedBy, other.id); assert.equal(accepted.courier.events[0].details.backgroundAuthorizationId, body.id);
+    assert.equal(await c.db.oneFirst(sql`SELECT "submitterId" FROM submission_defs WHERE id=${accepted.events[0].details.submissionDefId}`), collector.id);
+    // eslint-disable-next-line import/extensions, import/no-relative-packages
+    const { verifyMediaBackgroundProof } = await import('../../../../../cloudflare/verify-media-background.mjs'); assert.equal((await verifyMediaBackgroundProof(accepted, { issuer: 'https://courier.example', projectId: 1, publicKeys: [keys.publicKey.export({ format: 'jwk' })] })).delivery.receivedBy, other.id);
+  })));
+  it('stops a delegated token immediately on original collector revocation and permits either participant to cancel the browser continuation', testService(async service => withCourierSigning(async () => {
+    const { collector, other, as, manifest, data, body, bg, cap, chunk } = await backgroundSetup(service);
+    await as(collector, 'post', `/${manifest.id}/courier`).send({ requestId: randomUUID(), courierId: other.id, minutes: 60 }).expect(200); await bg(other, 'post').send(body).expect(200);
+    await chunk(0, data.subarray(0, CHUNK)).expect(200);
+    await as(collector, 'post', `/${manifest.id}/courier/revoke`).send({ requestId: randomUUID(), reason: 'Collector withdrew the original transport permission.' }).expect(200);
+    await cap('get', '/progress').expect(404); await chunk(CHUNK, data.subarray(CHUNK)).expect(404); await cap('post', '/complete').expect(404);
+    await bg(other, 'post', `/${body.id}/revoke`).send({ requestId: randomUUID(), reason: 'Courier stopped this separately authorized browser copy.' }).expect(200);
+    const checked = (await bg(collector, 'get', `/${body.id}`).expect(200)).body; assert.equal(checked.events[0].kind, 'revoke'); assert.equal(checked.courier.events[0].kind, 'revoke');
+  })));
+  it('enforces live source permissions, absolute expiry, cancellation and immutable authorization retries', testService(async service => withCourierSigning(async () => {
+    const { alice, collector, data, body, token, bg, cap, chunk } = await backgroundSetup(service); await bg(collector, 'post').send(body).expect(200);
+    await bg(collector, 'post').send({ ...body, tokenHash: 'a'.repeat(64) }).expect(409);
+    await alice.delete(`/v1/projects/1/forms/binaryType/assignments/app-user/${collector.id}`).expect(200); await chunk(0, data.subarray(0, CHUNK)).expect(404);
+    await alice.post(`/v1/projects/1/forms/binaryType/assignments/app-user/${collector.id}`).expect(200);
+    const revoked = (await bg(collector, 'post', `/${body.id}/revoke`).send({ requestId: randomUUID(), reason: 'Stop this exact background file authorization.' }).expect(200)).body.event;
+    const retried = (await bg(collector, 'post', `/${body.id}/revoke`).send({ requestId: randomUUID(), reason: 'Confirm cancellation after its first response was lost.' }).expect(200)).body.event; assert.equal(retried.id, revoked.id); assert.equal(retried.details.reason, revoked.details.reason); await cap('get', '/progress').expect(404);
+    const replacement = { ...body, id: randomUUID(), expiresAt: new Date(Date.now() + 2000).toISOString() }; await bg(collector, 'post').send(replacement).expect(200);
+    await new Promise(resolve => { setTimeout(resolve, 2100); }); await service.get(`/v1/field-data/app-user/media-background/${replacement.id}/progress`).set('X-Field-Data-Delivery-Token', token).expect(404);
+  })));
+  it('serializes foreground completion and capability completion and retains populated history on rollback', testServiceFullTrx(async (service, c) => withCourierSigning(async () => {
+    const { collector, as, manifest, data, body, bg, cap, chunk } = await backgroundSetup(service); await bg(collector, 'post').send(body).expect(200);
+    await chunk(0, data.subarray(0, CHUNK)).expect(200); await chunk(CHUNK, data.subarray(CHUNK)).expect(200);
+    const results = await Promise.all([as(collector, 'post', `/${manifest.id}/complete`), cap('post', '/complete'), cap('post', '/complete')]); assert.deepEqual(results.map(value => value.status), [200, 200, 200]);
+    assert.equal((await bg(collector, 'get', `/${body.id}`).expect(200)).body.events.length, 1);
+    const { knexConnect } = require('../../../lib/model/knex-migrator'); const migration = require('../../../lib/model/migrations/20261103-02-background-media'); const db = knexConnect(require('config').get('test.database'));
+    try { await db.transaction(async trx => { await migration.down(trx); await migration.up(trx); }); } finally { await db.destroy(); }
+    assert.equal(await c.db.oneFirst(sql`SELECT count(*)::integer FROM field_data_media_background WHERE id=${body.id}`), 1); await assert.rejects(c.db.query(sql`DELETE FROM field_data_media_background WHERE id=${body.id}`));
+  })));
+});
+
+
+describe('api: background media target boundaries', () => {
+  it('cannot resurrect a cancelled transfer through its old capability or authorize challenged captures', testService(async service => withCourierSigning(async () => {
+    const { collector, as, manifest, body, bg, cap } = await backgroundSetup(service); await bg(collector, 'post').send(body).expect(200);
+    await as(collector, 'delete', `/${manifest.id}`).expect(200); await cap('get', '/progress').expect(404); await as(collector, 'post').send(manifest).expect(409);
+    const camera = { ...manifest, id: randomUUID(), contentType: 'image/jpeg', challengeId: randomUUID(), challengeNonce: 'a'.repeat(64) }; await as(collector, 'post').send(camera).expect(200);
+    await bg(collector, 'post').send({ ...body, id: randomUUID(), uploadId: camera.id }).expect(404);
+  })));
+});
+
+const handoffSetup = async service => {
+  const fixture = await setup(service); const source = Buffer.from(xml.instances.binaryType.both); const first = Buffer.from('Collect video bytes'); const second = Buffer.from([0, 255, 128, 4]);
+  const send = () => service.post('/v1/projects/1/submission').set('Authorization', `Bearer ${fixture.collector.token}`).set('X-OpenRosa-Version', '1.0').attach('xml_submission_file', source, { filename: 'instance.xml' })
+    .attach('my_file1.mp4', first, { filename: 'my_file1.mp4' })
+    .attach('here_is_file2.jpg', second, { filename: 'here_is_file2.jpg' });
+  const manifest = { xmlFormId: 'binaryType', instanceId: 'both', version: '', xml: { size: source.length, sha256: hash(source) }, files: [{ name: 'here_is_file2.jpg', size: second.length, sha256: hash(second) }, { name: 'my_file1.mp4', size: first.length, sha256: hash(first) }] };
+  const verify = (actor = fixture.collector, data = manifest) => service.post('/v1/field-data/app-user/collect-handoffs/verify').set('Authorization', `Bearer ${actor.token}`).send(data);
+  return { ...fixture, source, first, second, send, manifest, verify };
+};
+describe('api: native Collect handoff verification', () => {
+  it('verifies exact multipart XML and all stored files with collector ownership and independently pinned snapshots', testService(async (service, c) => withCourierSigning(async keys => {
+    const { collector, other, source, first, send, manifest, verify } = await handoffSetup(service);
+    await verify().expect(409); await send().expect(201); await send().expect(201);
+    const result = await verify().expect(200); assert.equal(result.headers['cache-control'], 'private, no-store');
+    // eslint-disable-next-line import/extensions, import/no-relative-packages
+    const { verifyCollectHandoffSnapshot } = await import('../../../../../cloudflare/verify-collect-handoff.mjs'); const pins = { issuer: 'https://courier.example', projectId: 1, ownerId: collector.id, publicKeys: [keys.publicKey.export({ format: 'jwk' })], manifest };
+    const checked = verifyCollectHandoffSnapshot(result.body.snapshot, pins); assert.equal(checked.manifest.xml.sha256, hash(source)); assert.equal(checked.manifest.files[1].sha256, hash(first));
+    assert.throws(() => verifyCollectHandoffSnapshot(result.body.snapshot, { ...pins, ownerId: other.id })); assert.throws(() => verifyCollectHandoffSnapshot(result.body.snapshot, { ...pins, manifest: { ...manifest, files: [] } }));
+    assert.equal(await c.db.oneFirst(sql`SELECT count(*)::integer FROM submissions WHERE "instanceId"='both'`), 1); assert.equal(await c.db.oneFirst(sql`SELECT "submitterId" FROM submission_defs WHERE id=${checked.submissionDefId}`), collector.id);
+    await verify(other).expect(404); await verify(collector, { ...manifest, xml: { ...manifest.xml, sha256: 'a'.repeat(64) } }).expect(409); await verify(collector, { ...manifest, files: [] }).expect(409);
+    await c.db.query(sql`DELETE FROM submissions WHERE "instanceId"='both'`); await verify().expect(404); assert.equal(verifyCollectHandoffSnapshot(result.body.snapshot, pins).submissionDefId, checked.submissionDefId);
+  })));
+  it('rejects missing, changed, oversized or unrelated files and current collection permission loss', testService(async service => withCourierSigning(async () => {
+    const { alice, collector, send, manifest, verify } = await handoffSetup(service); await send().expect(201);
+    await verify(collector, { ...manifest, files: manifest.files.map(f => ({ ...f, sha256: 'b'.repeat(64) })) }).expect(409);
+    await verify(collector, { ...manifest, files: [...manifest.files, manifest.files[0]] }).expect(400);
+    await verify(collector, { ...manifest, instanceId: 'both\u0000' }).expect(400);
+    await verify(collector, { ...manifest, files: [{ name: '../file', size: 1, sha256: 'a'.repeat(64) }] }).expect(400);
+    await verify(collector, { ...manifest, files: [{ ...manifest.files[0], size: 20971521 }] }).expect(400);
+    await alice.delete(`/v1/projects/1/forms/binaryType/assignments/app-user/${collector.id}`).expect(200); await verify().expect(404);
+  })));
+  it('verifies encrypted native envelope ciphertext without decrypting or claiming Collect send status', testService(async service => withCourierSigning(async keys => {
+    const alice = await service.login('alice'); const collector = (await alice.post('/v1/projects/1/app-users').send({ displayName: 'Encrypted Collect owner' }).expect(200)).body; await alice.post(`/v1/projects/1/forms/simple/assignments/app-user/${collector.id}`).expect(200);
+    const source = Buffer.from('<data id="simple"><base64EncryptedKey>a2V5</base64EncryptedKey><encryptedXmlFile>submission.xml.enc</encryptedXmlFile><base64EncryptedElementSignature>c2ln</base64EncryptedElementSignature><meta><instanceID>collect-native-sealed</instanceID></meta></data>'); const ciphertext = Buffer.from([0, 255, 128, 17]);
+    await service.post('/v1/projects/1/submission').set('Authorization', `Bearer ${collector.token}`).set('X-OpenRosa-Version', '1.0').attach('xml_submission_file', source, { filename: 'submission.xml' })
+      .attach('submission.xml.enc', ciphertext, { filename: 'submission.xml.enc' })
+      .expect(201);
+    const manifest = { xmlFormId: 'simple', instanceId: 'collect-native-sealed', version: '', xml: { size: source.length, sha256: hash(source) }, files: [{ name: 'submission.xml.enc', size: ciphertext.length, sha256: hash(ciphertext) }] };
+    const response = await service.post('/v1/field-data/app-user/collect-handoffs/verify').set('Authorization', `Bearer ${collector.token}`).send(manifest).expect(200);
+    // eslint-disable-next-line import/extensions, import/no-relative-packages
+    const { verifyCollectHandoffSnapshot } = await import('../../../../../cloudflare/verify-collect-handoff.mjs'); const result = verifyCollectHandoffSnapshot(response.body.snapshot, { issuer: 'https://courier.example', projectId: 1, ownerId: collector.id, publicKeys: [keys.publicKey.export({ format: 'jwk' })] }); assert.equal(result.manifest.files[0].sha256, hash(ciphertext)); assert.equal(Object.hasOwn(result, 'collectSendStatus'), false);
+  })));
+});
+
+describe('api: Collect snapshot object storage', () => {
+  it('hashes object-storage streams and rejects extra bytes without buffering an oversized object', require('../setup').testServiceWith({ s3: { enabled: true, pipeContent: async () => { throw new Error('Test stream not set'); } } }, async (service, c) => withCourierSigning(async () => {
+    const { Readable } = require('node:stream'); const { PartialPipe } = require('../../../lib/util/stream');
+    const { send, first, second, verify } = await handoffSetup(service); await send().expect(201);
+    const streams = new Map([[createHash('sha1').update(first).digest('hex'), first], [createHash('sha1').update(second).digest('hex'), second]]);
+    await c.db.query(sql`UPDATE blobs SET s3_status='uploaded',content=NULL WHERE id IN (SELECT "blobId" FROM submission_attachments)`);
+    const storage = c.s3; storage.pipeContent = async blob => PartialPipe.of(Readable.from([streams.get(blob.sha)])); await verify().expect(200);
+    storage.pipeContent = async blob => PartialPipe.of(Readable.from([streams.get(blob.sha), Buffer.from('extra bytes')])); await verify().expect(409);
+  })));
+});
+
+describe('api: Collect server delivery inventory', () => {
+  const list = (service, user, suffix = '') => service.get(`/v1/field-data/app-user/collect-delivery${suffix}`).set('Authorization', `Bearer ${user.token}`);
+  it('reports missing and recorded native attachments without returning answers or claiming byte verification', testService(async service => {
+    const { collector, other, send } = await handoffSetup(service);
+    const before = await list(service, collector).expect(200);
+    assert.equal(before.headers['cache-control'], 'private, no-store');
+    assert.equal(before.body.actorId, collector.id); assert.equal(before.body.projectId, 1);
+    assert.equal(before.body.items.length, 1);
+    assert.equal(before.body.items[0].expectedFiles, 2); assert.equal(before.body.items[0].recordedFiles, 0);
+    assert.deepEqual(before.body.items[0].missingFiles, ['here_is_file2.jpg', 'my_file1.mp4']);
+    assert.equal(Object.hasOwn(before.body.items[0], 'xml'), false); assert.equal(Object.hasOwn(before.body.items[0], 'verified'), false);
+    assert.deepEqual((await list(service, other).expect(200)).body.items, []);
+    await service.get('/v1/field-data/app-user/collect-delivery').expect(401);
+    await send().expect(201);
+    const after = (await list(service, collector).expect(200)).body.items[0];
+    assert.equal(after.recordedFiles, 2); assert.deepEqual(after.missingFiles, []);
+  }));
+  it('keeps closed-form receipts visible but excludes removed grants, deleted submissions and changed current owners', testService(async (service, c) => {
+    const { alice, collector, other } = await setup(service);
+    await c.db.query(sql`UPDATE forms SET state='closed' WHERE "xmlFormId"='binaryType'`);
+    assert.equal((await list(service, collector).expect(200)).body.items[0].formState, 'closed');
+    await c.db.query(sql`UPDATE submission_defs SET "submitterId"=${other.id} WHERE "instanceId"='both' AND current`);
+    assert.deepEqual((await list(service, collector).expect(200)).body.items, []);
+    await c.db.query(sql`UPDATE submission_defs SET "submitterId"=${collector.id} WHERE "instanceId"='both' AND current`);
+    await c.db.query(sql`UPDATE submissions SET "deletedAt"=clock_timestamp() WHERE "instanceId"='both'`);
+    assert.deepEqual((await list(service, collector).expect(200)).body.items, []);
+    await c.db.query(sql`UPDATE submissions SET "deletedAt"=NULL WHERE "instanceId"='both'`);
+    await alice.delete(`/v1/projects/1/forms/binaryType/assignments/app-user/${collector.id}`).expect(200);
+    assert.deepEqual((await list(service, collector).expect(200)).body.items, []);
+  }));
+  it('supports XML-only submissions, bounds missing filenames and refuses archived projects and manager accounts', testService(async (service, c) => {
+    const { alice, collector } = await setup(service);
+    await alice.post(`/v1/projects/1/forms/simple/assignments/app-user/${collector.id}`).expect(200);
+    await service.post('/v1/projects/1/forms/simple/submissions').set('Authorization', `Bearer ${collector.token}`).set('Content-Type', 'application/xml').send(xml.instances.simple.one)
+      .expect(200);
+    const definitionId = await c.db.oneFirst(sql`SELECT id FROM submission_defs WHERE "instanceId"='both' AND current`);
+    for (let i = 0; i < 12; i += 1) await c.db.query(sql`INSERT INTO submission_attachments ("submissionDefId",name,"blobId") VALUES (${definitionId},${`extra-${i}.jpg`},NULL)`);
+    const result = (await list(service, collector).expect(200)).body;
+    const onlyXml = result.items.find(entry => entry.xmlFormId === 'simple');
+    assert.equal(onlyXml.expectedFiles, 0); assert.equal(onlyXml.recordedFiles, 0); assert.deepEqual(onlyXml.missingFiles, []);
+    const files = result.items.find(entry => entry.xmlFormId === 'binaryType');
+    assert.equal(files.expectedFiles, 14); assert.equal(files.missingFiles.length, 10);
+    await alice.get('/v1/field-data/app-user/collect-delivery').expect(403);
+    await c.db.query(sql`UPDATE projects SET archived=TRUE WHERE id=1`);
+    await list(service, collector).expect(404);
+  }));
+  it('paginates own current submissions without duplicates and rejects invalid cursors', testService(async service => {
+    const { collector } = await setup(service);
+    for (let i = 0; i < 21; i += 1) await service.post('/v1/projects/1/forms/binaryType/submissions').set('Authorization', `Bearer ${collector.token}`).set('Content-Type', 'application/xml').send(xml.instances.binaryType.both.replace('>both<', `>delivery-${i}<`))
+      .expect(200);
+    const first = (await list(service, collector).expect(200)).body;
+    assert.equal(first.items.length, 20); assert.ok(first.nextCursor);
+    const second = (await list(service, collector, `?cursor=${first.nextCursor}`).expect(200)).body;
+    assert.equal(second.items.length, 2); assert.equal(second.nextCursor, null);
+    assert.equal(new Set([...first.items, ...second.items].map(item => item.submissionDefId)).size, 22);
+    for (const cursor of ['0', '-1', '2147483648', '1e2', 'abc', '1&cursor=2']) await list(service, collector, `?cursor=${cursor}`).expect(400);
+  }));
+});

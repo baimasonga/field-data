@@ -176,12 +176,68 @@ const setup = async (page, { comparisonUnavailable = false, failComparison = fal
       const id = path.split('/')[5]; const inv = state.investigations.find(v => v.id === id);
       return respond({ revision: inv?.revision ?? 1, status: inv?.status ?? 'open', canLink: inv?.status !== 'closed', canRemove: inv?.status !== 'closed', eventCount: 0, items: [], history: [], hiddenLinks: 0, hiddenEvents: 0, nextBefore: null });
     }
+    if (path === '/v1/projects/7/investigations/notifications') return respond({ items: state.investigationNotifications ?? [] });
+    const notificationRead = /^\/v1\/projects\/7\/investigations\/notifications\/([^/]+)\/read$/.exec(path);
+    if (notificationRead) {
+      state.investigationNotificationReads = [...(state.investigationNotificationReads ?? []), notificationRead[1]];
+      state.investigationNotifications = state.investigationNotifications.filter(item => item.id !== notificationRead[1]);
+      return respond({ ok: true });
+    }
+    if (path === '/v1/projects/7/investigations/attachment-review') {
+      if (req.method() === 'PUT') {
+        state.attachmentReviewWrite = req.postDataJSON();
+        state.attachmentReviewDays = state.attachmentReviewWrite.days;
+      }
+      const days = state.attachmentReviewDays ?? null;
+      return respond({ days, items: days == null ? [] : (state.attachmentReviewItems ?? []), truncated: false });
+    }
+    const keepPath = /^\/v1\/projects\/7\/investigations\/([^/]+)\/attachments\/([^/]+)\/review$/.exec(path);
+    if (keepPath) {
+      const [, investigationId, id] = keepPath;
+      const decision = req.postDataJSON();
+      const attachment = state.investigationAttachments.find(item => item.investigationId === investigationId && item.id === id);
+      Object.assign(attachment, { reviewDue: false, nextReviewDate: decision.nextReviewDate });
+      state.attachmentReviewItems = state.attachmentReviewItems.filter(item => item.id !== investigationId);
+      state.keepDecision = decision;
+      return respond({ nextReviewDate: decision.nextReviewDate });
+    }
+    const attachmentsPath = /^\/v1\/projects\/7\/investigations\/([^/]+)\/attachments(?:\/([^/]+))?$/.exec(path);
+    if (attachmentsPath) {
+      const [, investigationId, id] = attachmentsPath;
+      const attachments = state.investigationAttachments ?? [];
+      if (id == null) return respond({ items: attachments.filter(item => item.investigationId === investigationId), maxBytes: 5242880, maxFiles: 10 });
+      if (req.method() === 'PUT') {
+        const name = decodeURIComponent(req.headers()['x-attachment-name']);
+        const contents = req.postDataBuffer();
+        state.investigationAttachmentBytes = contents;
+        state.investigationAttachments = [...attachments, { id, investigationId, name, size: contents.length,
+          addedByName: 'Test reviewer', addedAt: '2026-11-29T01:00:00Z' }];
+        return route.fulfill({ status: 201, json: { replayed: false, removed: false } });
+      }
+      if (req.method() === 'DELETE') {
+        state.investigationAttachments = attachments.filter(item => item.id !== id);
+        return respond({ removed: true });
+      }
+      return route.fulfill({ contentType: 'application/octet-stream', body: state.investigationAttachmentBytes });
+    }
     // F6 investigations, with revisions as the server keeps them.
-    const investigationPath = /^\/v1\/projects\/7\/investigations(?:\/([^/]+)(?:\/(notes|close|reopen))?)?$/.exec(path);
+    if (path === '/v1/projects/7/investigations/workload') {
+      const open = state.investigations.filter(v => v.status === 'open');
+      const count = list => ({ open: list.length, overdue: list.filter(v => v.dueDate && v.dueDate < '2026-11-08').length });
+      const assigned = open.filter(v => v.assignedTo === 1);
+      return respond({ total: count(open), unassigned: count(open.filter(v => v.assignedTo == null)), unavailable: { open: 0, overdue: 0 },
+        managers: assigned.length ? [{ id: 1, name: 'Test reviewer', ...count(assigned) }] : [], omittedManagers: 0 });
+    }
+    if (path === '/v1/projects/7/investigations/assignees') return respond({ candidates: [{ id: 1, displayName: 'Test reviewer' }], truncated: false });
+    const investigationPath = /^\/v1\/projects\/7\/investigations(?:\/([^/]+)(?:\/(notes|close|reopen|assignment))?)?$/.exec(path);
     if (investigationPath != null) {
       const [, id, action] = investigationPath;
-      const summary = (v) => ({ id: v.id, title: v.title, status: v.status, disposition: v.disposition, revision: v.revision, findings: v.findings.length });
-      if (req.method() === 'GET' && id == null) return respond(state.investigations.map(summary));
+      const summary = (v) => ({ id: v.id, title: v.title, status: v.status, disposition: v.disposition, revision: v.revision, findings: v.findings.length,
+        assignedTo: v.assignedTo ?? null, dueDate: v.dueDate ?? null, overdue: v.status === 'open' && v.dueDate != null && v.dueDate < '2026-11-08' });
+      if (req.method() === 'GET' && id == null) return respond(state.investigations.map(summary).filter(v =>
+        (!url.searchParams.get('status') || v.status === url.searchParams.get('status')) &&
+        (!url.searchParams.get('assignee') || (url.searchParams.get('assignee') === 'unassigned' ? v.assignedTo == null : v.assignedTo === Number(url.searchParams.get('assignee') === 'me' ? 1 : url.searchParams.get('assignee')))) &&
+        (url.searchParams.get('overdue') !== 'true' || v.overdue)));
       const data = req.method() === 'POST' ? req.postDataJSON() : null;
       if (data != null) state.investigationWrites.push({ path, data, ifMatch: req.headers()['if-match'] ?? null });
       if (data != null && state.investigationFailures-- > 0) return route.fulfill({ status: 500, json: { message: 'Failed' } });
@@ -190,6 +246,10 @@ const setup = async (page, { comparisonUnavailable = false, failComparison = fal
         const v = { id: `inv-${state.investigations.length + 1}`, title: data.title, status: 'open', disposition: null, revision: 1, openedByName: 'Test reviewer',
           findings: data.findingIds.map((f) => ({ id: f, rule: 'near-duplicate', title: `Finding ${f}`, outcome: 'inconclusive', xmlFormId: 'health', instanceId: `uuid:${f}`, relatedInstanceId: null })),
           hiddenFindings: 0, events: [event('opened', { findingIds: data.findingIds })] };
+        if (data.autoAssign) {
+          Object.assign(v, { assignedTo: 1, assigneeName: 'Test reviewer', assigneeAvailable: true });
+          v.events.push(event('note', { note: 'Automatically assigned to Test reviewer.' }));
+        }
         state.investigations.unshift(v);
         return route.fulfill({ status: 201, json: v });
       }
@@ -201,6 +261,7 @@ const setup = async (page, { comparisonUnavailable = false, failComparison = fal
         v.revision += 1;
       }
       if (action === 'notes') v.events.push(event('note', { note: data.note }));
+      if (action === 'assignment') { v.assignedTo = data.assignedTo; v.assigneeName = data.assignedTo == null ? null : 'Test reviewer'; v.assigneeAvailable = data.assignedTo == null ? null : true; v.dueDate = data.dueDate; v.events.push(event('note', { note: `Assignment changed: ${v.assigneeName ?? 'Unassigned'}; due ${v.dueDate ?? 'not set'}. Reason: ${data.reason}` })); }
       if (action === 'close') { v.status = 'closed'; v.disposition = data.disposition; v.events.push(event('closed', { note: data.conclusion, disposition: data.disposition })); }
       if (action === 'reopen') { v.status = 'open'; v.disposition = null; v.events.push(event('reopened', { note: data.reason })); }
       return route.fulfill({ status: action === 'notes' ? 201 : 200, json: v });
@@ -1538,21 +1599,43 @@ test('a manager opens an investigation from a collector group, notes, closes and
   // Prefilled from the group; a failed attempt is retried with the same request ID.
   await expect(section.getByLabel('Title')).toHaveValue('Collectors Bockarie, Aminata');
   await expect(section.locator('.investigations-new')).toContainText('2 findings to include.');
+  const autoAssign = section.getByRole('checkbox', { name: /Automatically assign/ });
+  await expect(autoAssign).not.toBeChecked();
+  await autoAssign.check();
   state.investigationFailures = 1;
   await section.getByRole('button', { name: 'Open investigation' }).click();
   await expect(section.getByRole('alert')).toHaveText('The investigation could not be saved. Try again.');
   await section.getByRole('button', { name: 'Open investigation' }).click();
   await expect(section.locator('.investigations-new')).toHaveCount(0);
   const [first, second] = state.investigationWrites;
-  expect(second.data).toEqual({ requestId: first.data.requestId, title: 'Collectors Bockarie, Aminata', findingIds: [11, 12] });
+  expect(second.data).toEqual({ requestId: first.data.requestId, title: 'Collectors Bockarie, Aminata', findingIds: [11, 12], autoAssign: true });
   const record = section.getByRole('article', { name: 'Collectors Bockarie, Aminata' });
   await expect(record.locator('.investigation-status')).toHaveText('Open · opened by Test reviewer');
   await expect(record.getByRole('link', { name: 'uuid:11' })).toHaveAttribute('href', '/projects/7/forms/health/submissions/uuid%3A11');
   await expect(section.locator('.investigations-list li')).toContainText('Open · 2 findings');
 
+  await expect(record.getByLabel('Assigned manager')).toHaveValue('1');
+  await expect(record).toContainText('Automatically assigned to Test reviewer.');
+  await record.getByLabel('Due date').fill('2027-01-30');
+  await record.getByLabel('Reason for assignment change').fill('Review the evidence');
+  await record.getByRole('button', { name: 'Save assignment' }).click();
+  await expect(record).toContainText('Assigned to Test reviewer · Due 2027-01-30');
+  const workload = section.locator('.investigation-workload');
+  await workload.locator('summary').click();
+  await expect(workload).toContainText('1 open · 0 overdue');
+  await expect(workload.locator('tr', { hasText: 'Test reviewer' })).toContainText('1');
+  expect(state.investigationWrites.at(-1)).toMatchObject({ data: { assignedTo: 1, dueDate: '2027-01-30', reason: 'Review the evidence' }, ifMatch: '"investigation-1"' });
+  await section.getByRole('combobox', { name: 'Assigned to', exact: true }).selectOption('me');
+  await expect(section.locator('.investigations-list li')).toHaveCount(1);
+  await section.getByLabel('Overdue only').check();
+  await expect(section.locator('.investigations-empty')).toHaveText('No investigations match these filters.');
+  await section.getByLabel('Overdue only').uncheck();
+  await section.getByRole('combobox', { name: 'Assigned to', exact: true }).selectOption('');
+  await expect(section.locator('.investigations-list li')).toHaveCount(1);
+
   await record.getByLabel('Note').fill('Both work the same villages.');
   await record.getByRole('button', { name: 'Add note' }).click();
-  await expect(record.locator('.investigation-history li')).toHaveCount(2);
+  await expect(record.locator('.investigation-history li')).toHaveCount(4);
   expect(state.investigationWrites.at(-1).ifMatch).toBe(null);
 
   // A stale revision reloads the record; the retry then closes it.
@@ -1563,7 +1646,8 @@ test('a manager opens an investigation from a collector group, notes, closes and
   await expect(section.getByRole('alert')).toHaveText('The investigation was changed by someone else; it has been reloaded.');
   await record.getByRole('button', { name: 'Close investigation' }).click();
   await expect(record.locator('.investigation-status')).toContainText('Closed: Benign pattern');
-  expect(state.investigationWrites.at(-1)).toMatchObject({ data: { disposition: 'benign-pattern', conclusion: 'A shared household listing.' }, ifMatch: '"investigation-2"' });
+  await expect(workload).toContainText('0 open · 0 overdue');
+  expect(state.investigationWrites.at(-1)).toMatchObject({ data: { disposition: 'benign-pattern', conclusion: 'A shared household listing.' }, ifMatch: '"investigation-3"' });
   await expect(record.locator('.investigation-history li').last()).toContainText('Closed: Benign pattern');
 
   // F7: how investigations ended, reloaded after the closure.
@@ -1585,6 +1669,79 @@ test('a manager opens an investigation from a collector group, notes, closes and
   await expect(ended.locator('.outcomes-tables')).toHaveCount(0);
   await page.setViewportSize({ width: 360, height: 800 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= 360)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('opening an assignment notification loads the case and clears the unread alert', async ({ page }) => {
+  const { state, errors } = await setup(page, { manageProject: true });
+  const notifications = page.getByRole('region', { name: 'Investigation notifications' });
+  await expect(notifications).toContainText('No unread investigation notifications.');
+  const id = 'inv-notification';
+  state.investigations.push({ id, title: 'Review a field finding', status: 'open', revision: 1, findings: [], events: [],
+    assignedTo: 1, assigneeName: 'Test reviewer', assigneeAvailable: true });
+  state.investigationNotifications = [
+    { id: 'alert-1', investigationId: id, kind: 'assignment', createdAt: '2026-11-28T14:00:00Z' },
+    { id: 'alert-2', investigationId: id, kind: 'overdue', dueDate: '2026-11-27', createdAt: '2026-11-28T00:00:00Z' }
+  ];
+  await notifications.getByRole('button', { name: 'Refresh notifications' }).click();
+  await notifications.getByRole('button', { name: 'Open assigned investigation' }).click();
+  await expect(page.getByRole('article', { name: 'Review a field finding' })).toBeVisible();
+  await notifications.getByRole('button', { name: 'Open overdue investigation (due 2026-11-27)' }).click();
+  await expect(notifications).toContainText('No unread investigation notifications.');
+  expect(state.investigationNotificationReads).toEqual(['alert-1', 'alert-2']);
+  expect(errors).toEqual([]);
+});
+
+test('a project manager sets a retention review period and opens a case with due files', async ({ page }) => {
+  const { state, errors } = await setup(page, { manageProject: true });
+  const id = 'retention-case';
+  const title = 'Review retained evidence';
+  state.investigations.push({ id, title, status: 'closed', revision: 1, findings: [], events: [], assignedTo: null });
+  state.attachmentReviewItems = [{ id, title, status: 'closed', dueFiles: 1 }];
+  state.investigationAttachments = [{ id: 'retained-file', investigationId: id, name: 'evidence.pdf', size: 32, reviewDue: true }];
+  await page.getByText('Attachment retention review', { exact: true }).click();
+  await expect(page.getByText('Retention review is off.')).toBeVisible();
+  await page.getByLabel('Review period in days').fill('30');
+  await page.getByLabel('Reason for changing the review period').fill('Review case files monthly');
+  await page.getByRole('button', { name: 'Save review period' }).click();
+  const queue = page.locator('.attachment-review');
+  await queue.getByRole('button', { name: title }).click();
+  expect(state.attachmentReviewWrite).toEqual({ days: 30, expectedDays: null, reason: 'Review case files monthly' });
+  const attachments = page.getByRole('region', { name: 'Investigation attachments' });
+  await attachments.getByRole('button', { name: 'Load attachments' }).click();
+  await expect(attachments).toContainText('Due for retention review');
+  await attachments.getByRole('button', { name: 'Keep evidence.pdf' }).click();
+  await attachments.getByLabel('Next review date (UTC)').fill('2099-01-01');
+  await attachments.getByLabel('Reason for keeping the file').fill('Retain for scheduled audit');
+  await attachments.getByRole('button', { name: 'Save retention decision' }).click();
+  await expect(attachments).toContainText('Next review 2099-01-01 UTC');
+  expect(state.keepDecision).toEqual({ nextReviewDate: '2099-01-01', reason: 'Retain for scheduled audit' });
+  await queue.getByRole('button', { name: 'Refresh retention review' }).click();
+  await expect(queue).toContainText('No active attachments are due for review.');
+  expect(errors).toEqual([]);
+});
+
+test('investigation attachments can be added, downloaded and removed from the case', async ({ page }) => {
+  const { state, errors } = await setup(page, { manageProject: true });
+  state.investigations.push({ id: 'attachment-case', title: 'Review field evidence', status: 'open', revision: 1,
+    findings: [], events: [], assignedTo: null });
+  await page.reload();
+  await page.getByRole('button', { name: 'Review field evidence' }).click();
+  const attachments = page.getByRole('region', { name: 'Investigation attachments' });
+  await attachments.getByRole('button', { name: 'Load attachments' }).click();
+  await expect(attachments).toContainText('No files attached.');
+  await attachments.getByLabel('Evidence file').setInputFiles({
+    name: 'visit.pdf', mimeType: 'application/pdf', buffer: Buffer.from('Field visit record')
+  });
+  await attachments.getByRole('button', { name: 'Attach file' }).click();
+  await expect(attachments).toContainText('Test reviewer');
+  expect(state.investigationAttachmentBytes.toString()).toBe('Field visit record');
+  const [download] = await Promise.all([page.waitForEvent('download'), attachments.getByRole('button', { name: 'Download visit.pdf' }).click()]);
+  expect(download.suggestedFilename()).toBe('visit.pdf');
+  await attachments.getByRole('button', { name: 'Remove visit.pdf' }).click();
+  await attachments.getByRole('button', { name: 'Confirm removal' }).click();
+  await expect(attachments).toContainText('Attachment removed.');
+  await expect(attachments).toContainText('No files attached.');
   expect(errors).toEqual([]);
 });
 

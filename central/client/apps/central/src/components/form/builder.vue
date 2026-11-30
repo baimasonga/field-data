@@ -31,6 +31,7 @@ That also means the spreadsheet is real, and downloadable. Advanced authoring ad
     </div>
 
     <p v-if="advancedError" role="alert">{{ advancedError }}</p>
+    <p v-if="uncertaintyNotice" role="status">{{ uncertaintyNotice }}</p>
     <label>Import XLSForm into builder<input type="file" accept=".xlsx" @change="importXlsform"></label>
     <label><input v-model="advanced" type="checkbox" :disabled="hasAdvancedFields"> Advanced authoring (groups, repeats, logic and translations)</label>
     <div v-if="advanced" class="builder-advanced">
@@ -77,23 +78,33 @@ That also means the spreadsheet is real, and downloadable. Advanced authoring ad
       <label>Reopen saved form ID<input v-model="reopenId" class="form-control"></label>
       <button type="button" class="btn btn-default" @click="reopen">Load builder definition</button>
       <details class="builder-settings">
-<summary>Expression dependencies <span v-if="dependencies.some(d => d.missing)" class="builder-reference-warning">— repair missing references</span></summary>
+<summary>Expression dependencies <span v-if="dependencies.some(d => d.missing)" class="builder-reference-warning">— repair missing references</span><span v-if="dependencies.some(d => d.ambiguous)" class="builder-reference-warning"> — repair ambiguous references</span><span v-if="logicCycles.length" class="builder-reference-warning"> — possible circular logic</span></summary>
+      <div v-if="logicCycles.length" role="alert">
+        <p>Possible circular visibility or calculation logic. Review these questions before compiling; references alone do not prove a loop is reached.</p>
+        <ul><li v-for="(cycle, i) of logicCycles" :key="i"><span v-for="(q, j) of cycle" :key="q.path"><span v-if="j">, </span><button type="button" class="btn btn-link" @click="focusQuestion(q.id)">{{ q.path }}</button></span></li></ul>
+      </div>
       <p v-if="!dependencies.length">No field references.</p>
       <ul>
 <li v-for="(d, i) of dependencies" :key="i">
         <button type="button" class="btn btn-link" @click="focusQuestion(d.id)">{{ d.path }} · {{ d.field }}</button>
         refers to {{ d.reference }} <strong v-if="d.missing" role="alert">— missing: repair this reference before compiling</strong>
+        <template v-if="d.ambiguous">
+          <strong role="alert">— ambiguous: multiple questions have this name; give them unique names and update the reference before compiling</strong>
+          <span v-for="(target, j) of d.targets" :key="j"> <button type="button" class="btn btn-link" @click="focusQuestion(target.id)">{{ target.path }}</button></span>
+        </template>
       </li>
 </ul>
       </details>
       <h2 class="builder-questions-heading">Questions</h2>
       <p class="field-help">Add questions below. Open a question’s options to add logic, translations and choices.</p>
-      <div v-for="(question, index) of draft.questions" :key="question.id || question.key" class="builder-question-card">
+      <div v-for="(question, index) of draft.questions" :key="question.key || question.id" class="builder-question-card">
         <span class="builder-question-index">Question {{ index + 1 }}</span>
-        <advanced-question :model-value="question" :fields="questionNames" @update:model-value="draft.questions[index] = $event"/>
+        <advanced-question :model-value="question" :fields="questionNames" :dependencies="dependencies" @update:model-value="draft.questions[index] = $event" @focus-question="focusQuestion"/>
+        <builder-removal-impact :question="question" :dependencies="dependencies" @focus-question="focusQuestion"/>
         <div class="builder-question-toolbar">
         <button type="button" class="btn btn-default" :disabled="index === 0" @click="move(index, -1)">Move up</button>
         <button type="button" class="btn btn-default" :disabled="index === draft.questions.length - 1" @click="move(index, 1)">Move down</button>
+        <button v-if="uncertaintyType(question)" type="button" class="btn btn-default" @click="addUncertainty(index)">Add uncertainty follow-up</button>
         <button type="button" class="btn btn-danger" @click="removeQuestion(index)">Remove question</button>
         </div>
       </div>
@@ -142,6 +153,7 @@ That also means the spreadsheet is real, and downloadable. Advanced authoring ad
             <span>{{ $t('field.required') }}</span>
           </label>
         </div>
+        <button v-if="uncertaintyType(question)" type="button" class="btn btn-default btn-sm" @click="addUncertainty(index)">Add uncertainty follow-up</button>
 
         <div v-if="needsChoices(question.type)" class="choices">
           <p class="choices-heading">{{ $t('field.choices') }}</p>
@@ -203,8 +215,10 @@ import { useI18n } from 'vue-i18n';
 import Spinner from '../spinner.vue';
 import AdvancedQuestion from './advanced-question.vue';
 import BuilderChoices from './builder-choices.vue';
+import BuilderRemovalImpact from './builder-removal-impact.vue';
 import BuilderProperties from './builder-properties.vue';
-import { builderDependencies } from '../../util/builder-diagnostics';
+import { builderDependencies, builderLogicCycles } from '../../util/builder-diagnostics';
+import { uncertaintyQuestions } from '../../util/builder-uncertainty';
 import { useRequestData } from '../../request-data';
 
 import useRequest from '../../composables/request';
@@ -249,8 +263,21 @@ const visualLists = computed(() => { try { return JSON.parse(listsText.value); }
 const setList = (name, choices) => { if (!/^[A-Za-z_][A-Za-z0-9_]{0,63}$/.test(name)) { advancedError.value = 'Use a valid choice list name.'; return; } listsText.value = JSON.stringify({ ...visualLists.value, [name]: choices }); newListName.value = ''; };
 const removeList = name => { listsText.value = JSON.stringify(Object.fromEntries(Object.entries(visualLists.value).filter(([listKey]) => listKey !== name))); };
 const draft = reactive({ title: '', formId: '', formIdEdited: false, questions: [] });
+const uncertaintyNotice = ref('');
+const uncertaintyType = question => ['text', 'integer', 'decimal', 'date', 'time', 'dateTime', 'select_one', 'select_multiple'].includes(question.type);
+const addUncertainty = index => {
+  try {
+    const lists = JSON.parse(listsText.value);
+    if (!lists || typeof lists !== 'object' || Array.isArray(lists)) throw new Error('Fix the reusable choice lists before adding a follow-up.');
+    const questions = uncertaintyQuestions(draft.questions[index], draft.questions, Object.keys(lists), () => crypto.randomUUID());
+    draft.questions.splice(index + 1, 0, ...questions.map(question => ({ ...question, key: nextKey() })));
+    advanced.value = true; advancedError.value = '';
+    uncertaintyNotice.value = 'Two optional follow-up questions were added. Review their wording, translations and logic before publishing; the original question was not changed.';
+  } catch (error) { uncertaintyNotice.value = ''; advancedError.value = error.message || 'The uncertainty follow-up could not be added.'; }
+};
 const questionNames = computed(() => { const names = []; const walk = q => { if (q.name) names.push(q.name); q.children?.forEach(walk); }; draft.questions.forEach(walk); return names; });
 const dependencies = computed(() => builderDependencies(draft.questions));
+const logicCycles = computed(() => builderLogicCycles(draft.questions));
 const diagnostics = ref([]); const validating = ref(false);
 const focusQuestion = id => document.getElementById(`builder-question-${id}`)?.focus();
 
@@ -298,7 +325,7 @@ const typeChanged = (question) => {
   if (needsChoices(question.type) && question.choices.length === 0) addChoice(question);
 };
 
-const canCreate = computed(() => draft.title !== '' && draft.questions.length > 0 && !dependencies.value.some(d => d.missing));
+const canCreate = computed(() => draft.title !== '' && draft.questions.length > 0 && !dependencies.value.some(d => d.missing || d.ambiguous));
 
 // What the server validates. Sent as it is built, so the message that comes
 // back names a question by its position here.
@@ -373,6 +400,7 @@ const xlsform = (snapshot = definition()) => request({
   responseType: 'blob'
 });
 const validate = async () => {
+  if (!canCreate.value) return false;
   validating.value = true; diagnostics.value = [];
   try {
     const { data } = await request({ method: 'POST', url: `/v1/projects/${props.projectId}/form-builder/validate`, data: definition(), alert: false });
@@ -382,6 +410,7 @@ const validate = async () => {
 };
 
 const download = () => {
+  if (!canCreate.value) return;
   xlsform().then(({ data }) => {
     const url = URL.createObjectURL(data);
     const link = document.createElement('a');

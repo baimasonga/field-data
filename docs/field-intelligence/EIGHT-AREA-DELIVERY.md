@@ -26,6 +26,71 @@ also exist. Those features must not be re-labelled as full completion of this pr
 
 ## Status
 
+- Compound visual conditions (S15): authors can explicitly combine visibility,
+  required, constraint and choice-filter expressions with grouped AND/OR logic.
+  See [S15](S15-compound-builder-conditions.md). This is authoring assistance;
+  approved adaptive policies and field evaluation remain separate work.
+
+- Question removal impact (S14): advanced Form Builder previews external
+  expression references affected by removing a question or group at any depth,
+  including its descendants, with navigation to referring questions and undo
+  for the most recently removed child in each group or repeat. See
+  [S14](S14-builder-removal-impact.md). This bounded reference check does not
+  replace compiler or device validation.
+
+- Historical draft change review (S13): authors can compare draft schema and
+  logic changes against an earlier published version on the Draft page while
+  the publish warning remains tied to the current published version. See
+  [S13](S13-historical-draft-change-review.md). Reviewed approvals and draft
+  evolution remain separate work.
+  Downloadable JSON snapshots retain the selected baseline, definition hashes,
+  change details and truncation limits for portable review.
+
+- Form Builder circular logic warnings (S12): authors can review possible
+  visibility and calculation dependency loops while editing advanced forms.
+  This is an advisory reference check, not a proof of runtime reachability;
+  see [S12](S12-builder-logic-cycles.md).
+  Dependency diagnostics also identify ambiguous references, link to matching
+  questions and require repairs before compilation or draft creation.
+
+- Answer uncertainty authoring (S11): form authors can add optional,
+  respondent-reported uncertainty and explanation questions while preserving
+  the original answer. The generator supports bounded question types and
+  conditions; authors review the resulting logic and translations. See
+  [S11](S11-answer-uncertainty.md). Calibration and field evaluation remain
+  pending.
+
+- Historical simulation comparison (S10): draft or published versions can be
+  compared using the existing bounded simulator, with visibility, answer and
+  constraint outcomes and a portable JSON report. See
+  [S10](S10-historical-simulation-comparison.md). Approved adaptive policies
+  and field evaluation remain pending.
+
+- Draft-versus-published simulation comparison (S9): the Draft page compares
+  shown-question rates using reproducible seeds, actual run counts and report
+  hashes, with explicit unpaired-simulation and unsupported-expression limits.
+  See [S9](S9-simulation-comparison.md). Historical version comparisons and
+  approved adaptive policies remain pending.
+
+- Investigation workload (F15): managers see project-wide open and overdue
+  investigation counts by eligible manager, including separate unassigned and
+  unavailable-assignee totals. See [F15](F15-investigation-workload.md).
+  Managers can also opt into workload-based assignment when opening a case.
+  Recipients receive in-app alerts for new assignments and overdue investigations.
+
+- Investigation work queue (F14): server-side status, assignee and overdue
+  filters help managers find work before the 200-record list limit. Overdue is
+  based on open records and the UTC calendar date. See
+  [F14](F14-investigation-work-queue.md).
+
+- Investigation assignment and due dates (F13): managers can assign an open
+  investigation to an eligible manager, set a calendar due date, and record a
+  reason under the existing revision and history controls. Revoked access is
+  shown as unavailable. See [F13](F13-investigation-assignment.md). Managers
+  can also attach and download audited evidence files and use a configurable
+  retention review queue.
+  See [F6](F6-investigations.md).
+
 - Asset identity, source-linked temporal observations and age-based freshness:
   implemented, validated and merged in PR #52 (first bounded knowledge slice).
 - Asset status across a project (K3, first decision-specific projection):
@@ -378,11 +443,11 @@ acceptance remain separate from software delivery. Later release notes that say
 | --- | --- | --- |
 | Knowledge | Asset identities/facts/history/freshness; cited maps and named areas; verified local perceptual photo review; scoped answer/latent-semantic retrieval; shared versioned decision projections; declared causal contracts, diagnostics and conditional adjusted estimates | Release acceptance is tracked in the completion contract. Field effectiveness, identity-threshold calibration and empirical causal assumptions remain separate evaluation activities |
 | Evidence/trust | Evidence graph, challenges/replay checks, signed witnesses with correction/withdrawal history and server-attested project key revocation, time-bounded form witness delegation with signed receipts, second-manager reviewed account/key certificates with expiry and revocation, enrolled external sensor keys, signed source-bound readings and review/receipt history, human assessments and device-reported location | Independent identity-provider/document validation; physical sensor commissioning, anti-relay/hardware assurance and calibrated presence evaluation |
-| Offline resilience | Signed encrypted assignments/itineraries; recoverable resumable media; encrypted XML queues and open-page automatic sync; delegated XML/media couriers with signed custody, native encrypted-envelope transport, version-bound edits and opt-in original-collector Background Sync with exact-file capabilities and signed receipts | Closed-page courier/media transport, Collect-native queue integration and physical/device acceptance |
+| Offline resilience | Signed encrypted assignments/itineraries; recoverable resumable media; encrypted XML queues and open-page automatic sync; delegated XML/media couriers with signed custody, native encrypted-envelope transport, version-bound edits and opt-in collector/courier XML and resumable media Background Sync with exact-file capabilities and linked signed receipts; encrypted Collect instance-folder handoff through native multipart with complete-file verification | Device-only queue/finalization state and physical/device acceptance |
 | Operations | Sampling, allocation, shared capacity, same-day/overnight UTC shifts, combined approved itineraries, manual/scheduled collector/answer sampling with group-specific rates, numeric ranges, polygon groups, inspectable design weights, conditional calibrated binary estimates, approved-stop navigation handoff and agreement counts | Additional task types, built-in/offline routing, external benchmark calibration and validated outcome inference |
-| Geospatial | Location integrity, imagery availability and cited human geospatial assessments with temporal context and outdated history | Exact footprint checks, reviewed change candidates, imagery analysis and evaluated automated change detection |
+| Geospatial | Location integrity, imagery availability and cited human geospatial assessments with temporal context and outdated history | Field evaluation and calibration of Sentinel-2 change candidates |
 | Fraud intelligence | Contradictions, identity reuse, similarity, collector links, investigations/outcomes, live case links and targeted backcheck questions with reviewed form drafts and same-form/cross-form shared-identity peer targeting | Broader peer families, multilingual/effectiveness evaluation, calibrated triage and false-positive evaluation |
-| Adaptive surveys | Doctor, simulations, version-change analysis, analysis recodes and opt-in native CSV ZIP value recodes | Approved bounded policies, reviewed evolution/draft generation, answer uncertainty, conversational multilingual support, native moved-question recodes and OData overlays |
+| Adaptive surveys | Doctor, simulations, version-change analysis, analysis recodes, opt-in native CSV ZIP value recodes and explicit uncertainty follow-ups for supported questions | Approved bounded policies, reviewed evolution/draft generation, broader uncertainty support and calibration, conversational multilingual support, OData overlays |
 | Multimodal | Provenance-preserving capture, manual evidence review and reviewed photo-text/voice extraction with correction history | Live provider/language evaluation, asset/module suggestions, guided capture, source-grounded drafts, offline models and field acceptance |
 
 Each implementation needs its actual API and user workflow, permission and
@@ -680,3 +745,114 @@ receipt recovery rechecks current source before encrypted queue acknowledgement.
 See [R11-background-xml-delivery.md](R11-background-xml-delivery.md). Browser/OS
 scheduling remains best effort. Closed-page courier/media transport,
 Collect-native integration and physical/device acceptance remain pending.
+
+
+### R12 background XML couriers
+
+Named couriers can verify an existing exact XML grant and authorize a closed-page
+browser continuation for an imported encrypted package. The collector key is not
+shared; native ownership and ordinary/encrypted edit lineage remain with the
+collector. Original grant expiry/revocation, source access and sender account
+remain authoritative. Version-2 background proofs cross-bind the R8/R10 custody
+chain; collector or courier may cancel the separate continuation. See
+[R12-background-xml-couriers.md](R12-background-xml-couriers.md).
+Closed-page media, native Collect integration and physical/device acceptance
+remain pending. Browser scheduling remains best effort.
+
+
+### R13 background resumable media delivery
+
+Collectors and named media couriers can opt into exact-file background delivery
+for reserved missing attachments, including opaque encrypted ciphertext. The
+worker resumes verified chunks without retaining App User keys, preserves original
+ownership, obeys source/grant revocation and expiry, and records signed delivery
+and courier custody. A cancelled transfer identifier cannot be reused to revive
+an old capability. Foreground and background paths share native finalization.
+See [R13-background-media-delivery.md](R13-background-media-delivery.md).
+Scheduling remains best effort; challenged camera photos remain foreground-only.
+Native Collect integration and physical/device acceptance remain pending.
+
+
+### R14 verified native Collect file handoff
+
+Fieldwork reviews an exported instance folder, prefers Collect's `submission.xml`,
+excludes unrelated/plaintext files from encrypted envelopes, and stores XML and
+referenced media atomically in one encrypted package. Original-collector native
+OpenRosa multipart transport preserves exact bytes; a separate current-source
+check hashes every expected stored attachment before issuing and checkpointing a
+signed snapshot. Lost responses can recover by verification without resending.
+See [R14-collect-instance-handoff.md](R14-collect-instance-handoff.md).
+This is file-based native protocol integration. Android queue/finalization/send
+status automation and physical file-provider/device acceptance remain pending.
+
+
+### R15 stock Collect native auto-send configuration
+
+Fieldwork prepares private stock Collect project settings QR codes for explicit
+manual, Wi-Fi, cellular, or combined sending while retaining sent forms. The QR
+requires consent and clears on timeout, hiding, policy change or disconnect.
+Collect owns scheduling, retries and device queue state. See
+[R15-collect-native-auto-send.md](R15-collect-native-auto-send.md).
+
+### R16 own server delivery inventory
+
+Fieldwork now lists the connected collector's current received XML and expected
+attachment records with bounded missing filenames and pagination. Current
+ownership and form permissions are checked; no file bytes or answer XML are
+returned. This is server inventory, not device queue state or exact byte
+verification. See [R16-collect-delivery-receipts.md](R16-collect-delivery-receipts.md).
+Physical-device background send and finalization acceptance remain pending.
+
+
+### G3 supplied image footprints and reviewed change candidates
+
+Geospatial verification checks the current reported point against bounded supplied
+Polygon/MultiPolygon image footprints, including holes and boundary uncertainty.
+Reviewers record dated before/after change candidates with both reference
+geometries, computed checks, reasoning and immutable source-bound history/export.
+No pixels are interpreted and no presence or automatic-change assertion is made.
+See [G3-footprints-and-change-reviews.md](G3-footprints-and-change-reviews.md).
+Verified provider footprints, pixel analysis and field effectiveness remain pending.
+
+
+### G4 Sentinel-2 pixel analysis and reviewed candidates
+
+The software retrieves provider footprints, compares co-registered red/NIR pixels
+with scene-classification masking, and records bounded spectral-change candidates
+with human review and reproducible evidence exports. Provider unavailability,
+insufficient clear pixels and source changes are explicit outcomes. See
+[G4-satellite-analysis.md](G4-satellite-analysis.md). Empirical field effectiveness
+and calibration remain evaluation work.
+
+
+### F13 travel peer backchecks
+
+Same-form implausible-travel findings can target the explicitly linked peer case
+with a neutral timing prompt and the existing reviewed backcheck workflow. See
+[F13-travel-peer-backchecks.md](F13-travel-peer-backchecks.md). Cross-form travel
+and other unsupported peer families remain excluded pending explicit provenance.
+
+
+### F14 inconsistent-identity peer backchecks
+
+Explicit same-form and cross-form identity-inconsistency peers can now use the
+existing neutral identity prompt and reviewed backcheck workflow. Cross-form
+mappings require unambiguous source metadata and current read permissions on both
+forms. See [F14-inconsistent-identity-peer-backchecks.md](F14-inconsistent-identity-peer-backchecks.md).
+
+
+### S7 native CSV moved-question recodes
+
+Opt-in native CSV ZIP exports fill eligible historical questions from their
+reviewed earlier paths before applying value mappings. The versioned manifest
+and ETag describe the changed behavior. See
+[S7-native-csv-moved-questions.md](S7-native-csv-moved-questions.md).
+OData overlays and repeat-path moves remain outside this export.
+
+### G5 field verification and uncertainty coverage
+
+Reviewers can dispatch approved Sentinel-2 candidates to independent collectors,
+link and review a field response, and inspect usable imagery and uncertainty by
+pixel or by coarse form-level cells. See [G5 field verification and coverage](G5-geospatial-field-verification.md).
+Field calibration against geographically and temporally held-out labelled observations
+remains an acceptance activity.
