@@ -63,12 +63,29 @@ FROM node:${NODE_VERSION}-bookworm-slim
 ARG APP_VERSION
 WORKDIR /usr/odk
 
+# Backups run pg_dump, which refuses to dump a server newer than itself
+# ("aborting because of server version mismatch"). Debian bookworm ships
+# PostgreSQL 15 client tools while Supabase runs PostgreSQL 17, so every backup
+# failed. Install the client from the PostgreSQL project's apt repository and
+# keep FIELD_DATA_PG_CLIENT_MAJOR at or above the Supabase server's major
+# version; the build fails if the installed pg_dump is older.
+ARG FIELD_DATA_PG_CLIENT_MAJOR=17
 RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates curl \
+    && install -d /usr/share/postgresql-common/pgdg \
+    && curl --fail --silent --show-error --location \
+      -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
+      https://www.postgresql.org/media/keys/ACCC4CF8.asc \
+    && echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt bookworm-pgdg main" \
+      > /etc/apt/sources.list.d/pgdg.list \
+    && apt-get update \
     && apt-get install -y --no-install-recommends \
-      ca-certificates cron curl nginx openssl postgresql-client procps netcat-openbsd \
+      cron nginx openssl postgresql-client-${FIELD_DATA_PG_CLIENT_MAJOR} procps netcat-openbsd \
       openjdk-17-jre-headless \
     && rm -rf /var/lib/apt/lists/* \
-    && rm -f /etc/nginx/sites-enabled/default
+    && rm -f /etc/nginx/sites-enabled/default \
+    && pg_dump --version \
+    && test "$(pg_dump --version | sed -E 's/^[^0-9]*([0-9]+).*/\1/')" -ge "${FIELD_DATA_PG_CLIENT_MAJOR}"
 
 # Public CA from Supabase's dashboard certificate download.
 # https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt
