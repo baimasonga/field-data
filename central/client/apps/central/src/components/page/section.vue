@@ -44,7 +44,7 @@ defineProps({
   position: relative;
 
   @mixin page-section-heading {
-    color: $color-accent-primary;
+    color: var(--text-primary);
     font-weight: 600;
 
     + .btn { margin-left: 24px; }
