@@ -87,6 +87,11 @@ const PAD = { top: 12, right: 8, bottom: 8, left: 8 };
 
 const max = computed(() => Math.max(1, ...props.points.map((p) => p.count)));
 
+function yFor(value, top) {
+  const usable = H - PAD.top - PAD.bottom;
+  return H - PAD.bottom - (value / top) * usable;
+}
+
 // Round the axis to a clean number so the ticks carry the values that are not
 // directly labelled.
 const ticks = computed(() => {
@@ -94,11 +99,6 @@ const ticks = computed(() => {
   const top = step * 2;
   return [0, step, top].map((value) => ({ value, y: yFor(value, top) }));
 });
-
-function yFor(value, top) {
-  const usable = H - PAD.top - PAD.bottom;
-  return H - PAD.bottom - (value / top) * usable;
-}
 
 const axisTop = computed(() => ticks.value[ticks.value.length - 1].value);
 const y = (count) => yFor(count, axisTop.value);
@@ -131,8 +131,10 @@ const track = (event) => {
   const box = plotEl.value.getBoundingClientRect();
   if (box.width === 0 || props.points.length === 0) return;
   const ratio = (event.clientX - box.left) / box.width;
-  const index = Math.min(props.points.length - 1,
-    Math.max(0, Math.round(ratio * (props.points.length - 1))));
+  const index = Math.min(
+    props.points.length - 1,
+    Math.max(0, Math.round(ratio * (props.points.length - 1)))
+  );
   const point = props.points[index];
   hovered.value = { index, count: point.count, label: label(point) };
 };

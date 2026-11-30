@@ -6,12 +6,12 @@
     <p v-if="connected">Your collector ID: {{ identity.actorId }} · Project {{ identity.projectId }}. Grants can be revoked; a new recipient requires expiry or revocation of the previous grant.</p>
     <p v-if="!connected">Connect as an App User to authorize, inspect or deliver XML.</p>
     <fieldset :disabled="busy || parentBusy || pending != null">
-      <label>XML submission for courier <select v-model.number="selected" class="form-control" :disabled="!opened"><option v-for="(row, index) of opened?.items ?? []" :key="`${row.xmlFormId}/${row.instanceId}`" :value="index">{{ row.xmlFormId }} · {{ row.instanceId }}</option></select></label>
+      <label>XML submission for courier <select v-model.number="selected" class="form-control" :disabled="!opened"><option v-for="(item, index) of opened?.items ?? []" :key="`${item.xmlFormId}/${item.instanceId}`" :value="index">{{ item.xmlFormId }} · {{ item.instanceId }}</option></select></label>
       <label>XML courier recipient ID <input v-model.number="recipient" class="form-control" type="number" min="1"></label>
       <label>XML courier duration <select v-model.number="minutes" class="form-control"><option :value="60">1 hour</option><option :value="240">4 hours</option><option :value="1440">Up to 24 hours</option></select></label>
       <label><input v-model="acknowledged" type="checkbox"> I verified the recipient and authorize these exact XML bytes.</label>
       <label>XML courier grant ID <input v-model.trim="grantId" class="form-control" maxlength="36"></label>
-      <label>XML courier revocation reason <textarea v-model="reason" class="form-control" maxlength="2000"/></label>
+      <label>XML courier revocation reason <textarea v-model="reason" class="form-control" maxlength="2000"></textarea></label>
     </fieldset>
     <p v-if="manifest?.deprecatedId">Replacement for {{ manifest.deprecatedId }}. The authorization binds the exact prior XML hash; a newer competing edit stops delivery.</p>
     <p v-if="baseSummary">Reviewed prior definition {{ baseSummary.baseSubmissionDefId }} · SHA-256 {{ baseSummary.baseSha256 }} · {{ baseSummary.current ? 'Current at review time' : 'Historical; only an exact already-received replacement can be acknowledged' }}.</p>
@@ -45,6 +45,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { decode } from '../../util/offline-media';
 import { submissionIdentity, XML_LIMIT } from '../../util/offline-submissions';
 import verifyXmlCourierProof from '../../util/xml-couriers';
+
 defineOptions({ name: 'FieldDataXmlCouriers' });
 const props = defineProps({ connected: Boolean, parentBusy: Boolean, identity: { type: Object, required: true }, opened: { type: Object, default: null }, send: { type: Function, required: true } });
 const emit = defineEmits(['delivered']);
@@ -63,7 +64,7 @@ const unexpiredPackage = () => props.opened && props.opened.expiresAt > Date.now
 const canAuthorize = computed(() => props.connected && row.value && !row.value.delivered && props.opened?.actorId === props.identity.actorId && props.opened?.projectId === props.identity.projectId && (!manifest.value?.deprecatedId || /^[a-f0-9]{64}$/.test(manifest.value.baseSha256)) && acknowledged.value && Number.isSafeInteger(recipient.value) && recipient.value > 0 && recipient.value !== props.identity.actorId);
 const canDeliver = computed(() => props.connected && (pending.value?.kind === 'deliver' || (matches.value && checked.value.details.courierId === props.identity.actorId && !checked.value.revoked && row.value && !row.value.delivered)));
 const clear = () => { generation += 1; baseHash.value = ''; baseSummary.value = null; selected.value = 0; recipient.value = null; grantId.value = ''; reason.value = ''; acknowledged.value = false; proof.value = null; checked.value = null; pending.value = null; busy.value = false; error.value = ''; message.value = ''; };
-watch(() => props.opened ? `${props.opened.createdAt}/${props.opened.actorId}/${props.opened.projectId}` : null, clear);
+watch(() => (props.opened ? `${props.opened.createdAt}/${props.opened.actorId}/${props.opened.projectId}` : null), clear);
 watch(() => props.connected, value => { if (!value) clear(); }); onBeforeUnmount(clear);
 watch(selected, () => { baseHash.value = ''; baseSummary.value = null; });
 watch([grantId, selected], () => { proof.value = null; checked.value = null; });

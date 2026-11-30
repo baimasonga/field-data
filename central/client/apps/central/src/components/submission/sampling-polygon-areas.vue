@@ -14,6 +14,7 @@
 </template>
 <script setup>
 import { onBeforeUnmount, ref } from 'vue';
+
 defineOptions({ name: 'SamplingPolygonAreas' });
 defineProps({ modelValue: { type: Array, required: true } });
 const emit = defineEmits(['update:modelValue']);
@@ -21,7 +22,7 @@ const error = ref(''); const loading = ref(false);
 let version = 0;
 onBeforeUnmount(() => { version += 1; });
 const upload = async event => {
-  const current = ++version; const file = event.target.files?.[0];
+  version += 1; const current = version; const file = event.target.files?.[0];
   error.value = ''; emit('update:modelValue', []);
   if (!file) { loading.value = false; return; }
   loading.value = true;
@@ -32,8 +33,7 @@ const upload = async event => {
       data.features.some(feature => feature.type !== 'Feature' || typeof feature.properties?.name !== 'string' || !['Polygon', 'MultiPolygon'].includes(feature.geometry?.type)))
       throw new Error('Use 1–20 named Polygon or MultiPolygon features without a CRS declaration. Each feature needs a name property.');
     if (current === version) emit('update:modelValue', data.features.map(feature => ({ value: feature.properties.name, geometry: { type: feature.geometry.type, coordinates: feature.geometry.coordinates } })));
-  } catch (e) { if (current === version) error.value = e instanceof SyntaxError ? 'This file is not valid GeoJSON JSON. Choose another file.' : e.message; }
-  finally { if (current === version) loading.value = false; }
+  } catch (e) { if (current === version) error.value = e instanceof SyntaxError ? 'This file is not valid GeoJSON JSON. Choose another file.' : e.message; } finally { if (current === version) loading.value = false; }
 };
 </script>
 <style lang="scss">

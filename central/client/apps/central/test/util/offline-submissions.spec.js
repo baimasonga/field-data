@@ -59,5 +59,4 @@ describe('encrypted offline submissions', function submissions() {
     Object.hasOwn(restored.items[0], 'deprecatedId').should.be.false;
     for (const invalid of [xml.replace('</meta>', '<deprecatedID/></meta>'), xml.replace('</meta>', '<deprecatedID>uuid:one</deprecatedID></meta>'), xml.replace('</data>', '<deprecatedID>old</deprecatedID></data>')]) await rejects(async () => submissionIdentity(new TextEncoder().encode(invalid)));
   });
-
 });

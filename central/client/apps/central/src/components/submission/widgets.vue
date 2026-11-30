@@ -271,7 +271,7 @@ const coverageText = (widget) => {
     },
     "saved": {
       "title": "Saved charts",
-      "none": "No saved charts yet. A chart you add here keeps the title you give it and stays in the order you arrange, unlike the Summary tab's charts, which are worked out fresh each time and not kept.",
+      "none": "No saved charts yet. A chart you add here keeps the title you give it and stays in the order you arrange, unlike the Summary tab’s charts, which are worked out fresh each time and not kept.",
       "noData": "No Submissions have answered this field yet.",
       // {answered} of {total} Submissions answered the field being counted.
       "coverageCount": "{name} · answered by {answered} of {total} Submissions",

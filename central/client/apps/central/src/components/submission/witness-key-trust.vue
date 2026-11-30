@@ -12,7 +12,7 @@
         <label>Key to certify<select v-model="certificateKey" class="form-control"><option v-for="key of uncertified" :key="key.keyHash" :value="key.keyHash">{{ key.keyHash }}</option></select></label>
         <label>Reviewed identity label<input v-model="identityLabel" class="form-control" maxlength="200" required></label>
         <label>Identity review method<select v-model="method" class="form-control"><option value="account-control">Authenticated account control only</option><option value="organization-record">Organization record reviewed by manager</option><option value="in-person-review">In-person identity review reported by manager</option></select></label>
-        <label>Identity review note<textarea v-model="verificationNote" class="form-control" minlength="10" maxlength="2000" required/></label>
+        <label>Identity review note<textarea v-model="verificationNote" class="form-control" minlength="10" maxlength="2000" required></textarea></label>
         <label>Certificate expires (UTC)<input v-model="certificateExpiry" type="datetime-local" class="form-control" required></label>
         <label><input v-model="reviewed" type="checkbox" required> I reviewed this account identity and retained signing-key proof using the stated method.</label>
         <button type="submit" class="btn btn-default" :disabled="!reviewed || verificationNote.trim().length < 10">Issue witness key certificate</button>
@@ -29,7 +29,7 @@
         <p>Revocation is permanent for this key throughout the project, including other statements or changes using it. History remains. New signatures using it are refused; existing records using it no longer count as active corroboration.</p>
         <label>Signing key<select v-model="selected" class="form-control" :disabled="busy || pending != null"><option v-for="key of available" :key="key.keyHash" :value="key.keyHash">{{ key.keyHash }}</option></select></label>
         <label>Revocation reason type<select v-model="reasonCode" class="form-control" :disabled="busy || pending != null"><option value="compromised">Compromised</option><option value="retired">Retired</option><option value="other">Other</option></select></label>
-        <label>Reason for key revocation<textarea v-model="reason" class="form-control" minlength="10" maxlength="2000" required :disabled="busy || pending != null"/></label>
+        <label>Reason for key revocation<textarea v-model="reason" class="form-control" minlength="10" maxlength="2000" required :disabled="busy || pending != null"></textarea></label>
         <button type="submit" class="btn btn-default" :disabled="busy || reason.trim().length < 10">Revoke witness signing key</button>
         <button type="button" class="btn btn-link" :disabled="busy" @click="emit('refresh')">Refresh key status</button>
       </form>
@@ -41,6 +41,7 @@
 import { computed, onBeforeUnmount, ref } from 'vue';
 import RecordDateTime from '../record-date-time.vue';
 import useRequest from '../../composables/request';
+
 defineOptions({ name: 'WitnessKeyTrust' });
 const props = defineProps({ record: { type: Object, required: true }, base: { type: String, required: true } });
 const emit = defineEmits(['refresh']);
@@ -54,8 +55,7 @@ const selected = ref(available.value[0]?.keyHash ?? ''); const reasonCode = ref(
 const certificateKey = ref(uncertified.value[0]?.keyHash ?? ''); const identityLabel = ref(''); const method = ref('account-control'); const verificationNote = ref(''); const certificateExpiry = ref(''); const reviewed = ref(false); const pendingCertificate = ref(null); const certificateError = ref(false);
 const sendCertificate = async () => {
   if (!alive || busy.value || !pendingCertificate.value) return; certificateError.value = false;
-  try { await request({ method: 'POST', url: `${props.base}/${props.record.id}/key-certificates`, data: pendingCertificate.value, alert: false }); if (alive) emit('refresh'); }
-  catch { if (alive) certificateError.value = true; }
+  try { await request({ method: 'POST', url: `${props.base}/${props.record.id}/key-certificates`, data: pendingCertificate.value, alert: false }); if (alive) emit('refresh'); } catch { if (alive) certificateError.value = true; }
 };
 const certify = () => {
   if (busy.value || pendingCertificate.value || !reviewed.value || !identityLabel.value.trim() || verificationNote.value.trim().length < 10 || !certificateExpiry.value) return;

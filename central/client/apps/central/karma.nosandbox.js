@@ -10,7 +10,7 @@
 // test/run.sh copies index.html into public/ first; do the same by hand, or
 // the suite reports every test as failing to load.
 
-const base = require('./karma.conf.js');
+const base = require('./karma.conf');
 
 module.exports = (config) => {
   base(config);

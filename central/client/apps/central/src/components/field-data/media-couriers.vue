@@ -9,7 +9,7 @@
       <label>Recipient collector ID <input v-model.number="courierId" class="form-control" type="number" min="1"></label>
       <label>Courier permission duration <select v-model.number="minutes" class="form-control"><option :value="60">1 hour</option><option :value="240">4 hours</option><option :value="1440">Up to 24 hours</option></select></label>
       <label><input v-model="acknowledged" type="checkbox"> I checked the recipient account and authorize only this file transfer.</label>
-      <label>Courier revocation reason <textarea v-model="reason" class="form-control" minlength="10" maxlength="2000"/></label>
+      <label>Courier revocation reason <textarea v-model="reason" class="form-control" minlength="10" maxlength="2000"></textarea></label>
     </fieldset>
     <div class="actions">
       <button type="button" class="btn btn-primary" :disabled="busy || !acknowledged || !uploadId || !courierId || (pending && pending.kind !== 'grant')" @click="write('grant')">Authorize media courier</button>
@@ -27,6 +27,7 @@
 <script setup>
 import { onBeforeUnmount, ref, watch } from 'vue';
 import verifyCourierProof from '../../util/media-couriers';
+
 defineOptions({ name: 'FieldDataMediaCouriers' });
 const emit = defineEmits(['target']);
 const props = defineProps({ send: { type: Function, required: true }, identity: { type: Object, required: true } });

@@ -11,9 +11,9 @@ came from.
 -->
 <template>
   <div id="submission-photos">
-    <loading :state="loading"/>
+    <loading :state="pending"/>
 
-    <template v-if="!loading && total != null">
+    <template v-if="!pending && total != null">
       <p v-if="total === 0" class="empty-table-message">
         {{ $t('emptyGallery') }}
       </p>
@@ -46,7 +46,9 @@ came from.
     </template>
 
     <!-- A plain overlay rather than a modal component: there is no form to
-    submit here, only a bigger copy of the picture and where it came from. -->
+    submit here, only a bigger copy of the picture and where it came from.
+    Escape is handled on the document (onKeydown below). -->
+    <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events -->
     <div v-if="viewing != null" class="photo-viewer" role="dialog" aria-modal="true"
       :aria-label="altFor(viewing)" @click.self="close">
       <div class="viewer-inner">
@@ -104,7 +106,7 @@ const { request, awaitingResponse } = useRequest();
 const PAGE = 60;
 const loaded = ref([]);
 const total = ref(null);
-const loading = ref(true);
+const pending = ref(true);
 
 const load = (offset) => request({
   method: 'GET',
@@ -115,15 +117,13 @@ const load = (offset) => request({
     loaded.value = offset === 0 ? data.photos : [...loaded.value, ...data.photos];
   })
   .catch(noop)
-  .finally(() => { loading.value = false; });
+  .finally(() => { pending.value = false; });
 
 load(0);
 
 const showMore = () => load(loaded.value.length);
 
-const imageUrl = (photo) => apiPaths.submissionAttachment(
-  props.projectId, props.xmlFormId, false, photo.instanceId, photo.name
-);
+const imageUrl = (photo) => apiPaths.submissionAttachment(props.projectId, props.xmlFormId, false, photo.instanceId, photo.name);
 
 const submissionPath = (photo) =>
   `/projects/${props.projectId}/forms/${encodeURIComponent(props.xmlFormId)}/submissions/${encodeURIComponent(photo.instanceId)}`;

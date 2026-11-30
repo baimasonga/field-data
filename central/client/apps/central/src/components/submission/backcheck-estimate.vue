@@ -24,8 +24,9 @@
         <p>The bound uses the randomized draw model and is deliberately conservative. It can span 0%–100% for small samples. A complete reviewed frame has no sampling uncertainty. No external population benchmarks or accuracy claims are inferred.</p>
       </template>
       <a class="btn btn-link" :href="resultDownload" download="backcheck-calibrated-estimate.json">Download estimate and diagnostics JSON</a>
-      <div class="backcheck-estimate-table" v-if="result.strata?.length">
-        <table class="table"><caption>Calibration to retained stratum counts</caption>
+      <div v-if="result.strata?.length" class="backcheck-estimate-table">
+        <table class="table">
+<caption>Calibration to retained stratum counts</caption>
           <thead><tr><th>Collector</th><th v-if="weights.groupField">Group</th><th>Target eligible</th><th>Selected</th><th>Reviewed</th><th>Positive</th><th>Calibrated weight</th></tr></thead>
           <tbody><tr v-for="(row, index) of result.strata" :key="index"><th scope="row">{{ row.submitterId == null ? 'Unknown' : `#${row.submitterId}` }}</th><td v-if="weights.groupField">{{ row.groupValue == null ? 'Missing answer' : row.groupValue }}</td><td>{{ row.eligible }}</td><td>{{ row.sampled }}</td><td>{{ row.reviewed }}</td><td>{{ row.positive }}</td><td>{{ row.calibratedWeight == null ? 'Unavailable' : number(row.calibratedWeight) }}</td></tr></tbody>
         </table>
@@ -36,6 +37,7 @@
 <script setup>
 import { computed, onBeforeUnmount, ref } from 'vue';
 import useRequest from '../../composables/request';
+
 defineOptions({ name: 'BackcheckEstimate' });
 const props = defineProps({ projectId: { type: String, required: true }, xmlFormId: { type: String, required: true }, weights: { type: Object, required: true } });
 const { request, awaitingResponse: busy } = useRequest();
@@ -44,7 +46,7 @@ const result = ref(null); const error = ref(''); const loaded = ref(false); cons
 let version = 0;
 onBeforeUnmount(() => { version += 1; });
 const upload = async event => {
-  const current = ++version; const file = event.target.files?.[0];
+  version += 1; const current = version; const file = event.target.files?.[0];
   outcomes.value = []; loaded.value = false; result.value = null; error.value = ''; assumeRandomResponse.value = false;
   if (!file) { reading.value = false; return; }
   reading.value = true;
@@ -54,14 +56,15 @@ const upload = async event => {
     if (data?.sampleId !== props.weights.sampleId || !Array.isArray(data.outcomes) || data.outcomes.length > 500 || data.outcomes.some(row => row == null || typeof row.instanceId !== 'string' || ![0, 1, null].includes(row.value))) throw new Error('Use this sample’s outcome template with at most 500 rows.');
     if (current !== version) return;
     outcomes.value = data.outcomes; definition.value = typeof data.definition === 'string' ? data.definition : ''; source.value = typeof data.source === 'string' ? data.source : ''; loaded.value = true;
-  } catch (e) { if (current === version) error.value = e instanceof SyntaxError ? 'This is not valid outcome JSON.' : e.message; }
-  finally { if (current === version) reading.value = false; }
+  } catch (e) { if (current === version) error.value = e instanceof SyntaxError ? 'This is not valid outcome JSON.' : e.message; } finally { if (current === version) reading.value = false; }
 };
 const calculate = () => {
   if (busy.value || !loaded.value) return;
   result.value = null; error.value = '';
-  request({ method: 'POST', url: `/v1/projects/${props.projectId}/forms/${encodeURIComponent(props.xmlFormId)}/backcheck-samples/${props.weights.sampleId}/estimate`,
-    data: { sampleId: props.weights.sampleId, definition: definition.value, source: source.value, outcomes: outcomes.value, assumeRandomResponse: assumeRandomResponse.value }, alert: false })
+  request({
+    method: 'POST', url: `/v1/projects/${props.projectId}/forms/${encodeURIComponent(props.xmlFormId)}/backcheck-samples/${props.weights.sampleId}/estimate`,
+    data: { sampleId: props.weights.sampleId, definition: definition.value, source: source.value, outcomes: outcomes.value, assumeRandomResponse: assumeRandomResponse.value }, alert: false
+  })
     .then(response => { result.value = response.data; })
     .catch(e => { error.value = e.response?.data?.message || 'The estimate could not be calculated. Check the file and retry.'; });
 };

@@ -167,13 +167,13 @@ const commit = () => {
     "file": "CSV file",
     "limits": "Maximum 500 rows and 2 MB. Repeat and attachment fields are not supported.",
     "validate": "Validate File",
-    "valid": "One row is ready to import. | {count} rows are ready to import.",
-    "invalid": "One validation error must be fixed. | {count} validation errors must be fixed.",
+    "valid": "{count} row is ready to import. | {count} rows are ready to import.",
+    "invalid": "{count} validation error must be fixed. | {count} validation errors must be fixed.",
     "allOrNothing": "The whole file is imported or none of it is, so no rows are imported until every error is fixed.",
     "row": "Row",
     "field": "Field",
     "problem": "Problem",
-    "import": "Import One Submission | Import {count} Submissions",
+    "import": "Import {count} Submission | Import {count} Submissions",
     "complete": "Imported {count} Submissions."
   }
 }

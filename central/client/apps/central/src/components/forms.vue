@@ -158,8 +158,8 @@ const formatDate = iso =>
   "en": {
     "title": "Forms",
     "subtitle": "{forms} across {projects}",
-    "countForms": "no Forms | 1 Form | {count} Forms",
-    "countProjects": "no Projects | 1 Project | {count} Projects",
+    "countForms": "{count} Form | {count} Forms",
+    "countProjects": "{count} Project | {count} Projects",
     "count": "Showing {shown} of {total}",
     "filter": {
       "search": "Search",

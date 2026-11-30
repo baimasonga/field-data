@@ -10,9 +10,9 @@ whether the round is on track, so the adding up happens here instead.
 -->
 <template>
   <div id="project-summary">
-    <loading :state="loading"/>
+    <loading :state="pending"/>
 
-    <template v-if="!loading && data != null">
+    <template v-if="!pending && data != null">
       <p v-if="data.submissions === 0" class="empty-table-message">
         {{ $t('noSubmissions') }}
       </p>
@@ -30,7 +30,7 @@ whether the round is on track, so the adding up happens here instead.
             <div class="kpi-value">
               {{ $t('kpi.formsValue', {
                 used: $n(data.formsWithSubmissions, 'default'),
-                total: $n(data.forms, 'default')
+                total: $n(data.forms, 'default'),
               }) }}
             </div>
             <div class="kpi-label">{{ $t('kpi.formsInUse') }}</div>
@@ -86,19 +86,19 @@ const { reviewStateIcon } = useReviewState();
 const { request } = useRequest();
 
 const data = ref(null);
-const loading = ref(true);
+const pending = ref(true);
 
 request({ method: 'GET', url: apiPaths.projectSummary(props.projectId) })
   .then((response) => { data.value = response.data; })
   .catch(noop)
-  .finally(() => { loading.value = false; });
+  .finally(() => { pending.value = false; });
 
 const REVIEW_COLORS = {
-  approved: '#1f7a4c',   // gradient --success-text
-  hasIssues: '#a86f14',  // gradient --warning-text
-  rejected: '#b42a2f',   // gradient --danger-text
-  edited: '#2c66bf',     // gradient --blue-700
-  received: '#8a8a9c'    // gradient --gray-500
+  approved: '#1f7a4c', // gradient --success-text
+  hasIssues: '#a86f14', // gradient --warning-text
+  rejected: '#b42a2f', // gradient --danger-text
+  edited: '#2c66bf', // gradient --blue-700
+  received: '#8a8a9c' // gradient --gray-500
 };
 
 const reviewRows = computed(() => data.value.reviewStates.map((row) => ({

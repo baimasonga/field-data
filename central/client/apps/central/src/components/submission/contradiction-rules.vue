@@ -35,41 +35,41 @@ must say at least one ordinary reason they might. -->
 
       <fieldset>
         <legend>Flag a Submission when all of these hold</legend>
-        <div v-for="(row, i) of editing.conditions" :key="i" class="condition">
+        <div v-for="(cond, i) of editing.conditions" :key="i" class="condition">
           <label>Kind
-            <select v-model="row.kind" class="form-control" :aria-label="`Condition ${i + 1} kind`" @change="row.op = '='">
+            <select v-model="cond.kind" class="form-control" :aria-label="`Condition ${i + 1} kind`" @change="cond.op = '='">
               <option value="field">An answer</option>
               <option value="count" :disabled="shape.repeats.length === 0">A count of repeat entries</option>
             </select>
           </label>
-          <template v-if="row.kind === 'field'">
+          <template v-if="cond.kind === 'field'">
             <label>Question
-              <select v-model="row.field" class="form-control" :aria-label="`Condition ${i + 1} question`" required @change="resetOperator(row)">
+              <select v-model="cond.field" class="form-control" :aria-label="`Condition ${i + 1} question`" required @change="resetOperator(cond)">
                 <option value="" disabled>Choose a question</option>
                 <option v-for="f of shape.top" :key="f.path" :value="f.path">{{ f.path }}</option>
               </select>
             </label>
-            <condition-target :row="row" :index="i" :field="fieldAt(row.field)" :candidates="shape.top"/>
+            <condition-target :row="cond" :index="i" :field="fieldAt(cond.field)" :candidates="shape.top"/>
           </template>
           <template v-else>
             <label>Repeat
-              <select v-model="row.repeat" class="form-control" :aria-label="`Condition ${i + 1} repeat`" required @change="row.where = []">
+              <select v-model="cond.repeat" class="form-control" :aria-label="`Condition ${i + 1} repeat`" required @change="cond.where = []">
                 <option value="" disabled>Choose a repeat</option>
                 <option v-for="r of shape.repeats" :key="r" :value="r">{{ r }}</option>
               </select>
             </label>
-            <div v-for="(w, j) of row.where" :key="j" class="where">
+            <div v-for="(w, j) of cond.where" :key="j" class="where">
               <label>Entries where
                 <select v-model="w.field" class="form-control" :aria-label="`Condition ${i + 1} filter ${j + 1} question`" required @change="resetOperator(w)">
                   <option value="" disabled>Choose a question</option>
-                  <option v-for="f of shape.inRepeat(row.repeat)" :key="f.path" :value="f.path">{{ f.path }}</option>
+                  <option v-for="f of shape.inRepeat(cond.repeat)" :key="f.path" :value="f.path">{{ f.path }}</option>
                 </select>
               </label>
-              <condition-target :row="w" :index="i" :field="fieldAt(w.field)" :candidates="shape.inRepeat(row.repeat)"/>
-              <button type="button" class="btn btn-link" @click="row.where.splice(j, 1)">Remove filter</button>
+              <condition-target :row="w" :index="i" :field="fieldAt(w.field)" :candidates="shape.inRepeat(cond.repeat)"/>
+              <button type="button" class="btn btn-link" @click="cond.where.splice(j, 1)">Remove filter</button>
             </div>
-            <button v-if="row.repeat && row.where.length < 5" type="button" class="btn btn-link" @click="row.where.push(blankWhere())">Only count entries where…</button>
-            <condition-target :row="row" :index="i" :field="{ path: '', type: 'int' }" :candidates="shape.top" :operators="COUNT_OPERATORS"/>
+            <button v-if="cond.repeat && cond.where.length < 5" type="button" class="btn btn-link" @click="cond.where.push(blankWhere())">Only count entries where…</button>
+            <condition-target :row="cond" :index="i" :field="{ path: '', type: 'int' }" :candidates="shape.top" :operators="COUNT_OPERATORS"/>
           </template>
           <button v-if="editing.conditions.length > 1" type="button" class="btn btn-link" @click="editing.conditions.splice(i, 1)">Remove condition</button>
         </div>
@@ -113,6 +113,8 @@ const shape = computed(() => formShape(fields.value));
 const fieldAt = (path) => fields.value.map((f) => ({ ...f, selectMultiple: f.selectMultiple === true })).find((f) => f.path === path) ?? null;
 
 // The operator and what it is compared with, shared by answers, counts and count filters.
+// `row` is a condition inside the rule being edited; editing it in place is the point.
+/* eslint-disable vue/no-mutating-props, no-param-reassign */
 const ConditionTarget = defineComponent({
   props: { row: Object, index: Number, field: Object, candidates: Array, operators: Array },
   setup(p) {
@@ -123,7 +125,7 @@ const ConditionTarget = defineComponent({
       const children = [h('label', ['Test ', h('select', {
         class: 'form-control', 'aria-label': `${label} test`, value: p.row.op,
         onChange: (e) => { p.row.op = e.target.value; if (!canCompareWithQuestion(p.row.op)) p.row.mode = 'value'; }
-      }, ops.map((op) => h('option', { value: op }, OPERATOR_LABELS[op]))) ])];
+      }, ops.map((op) => h('option', { value: op }, OPERATOR_LABELS[op])))])];
       if (takesValue(p.row.op)) {
         if (canCompareWithQuestion(p.row.op) && others.length > 0) {
           children.push(h('label', ['Compare with ', h('select', {
@@ -145,6 +147,7 @@ const ConditionTarget = defineComponent({
     };
   }
 });
+/* eslint-enable vue/no-mutating-props, no-param-reassign */
 
 const load = async () => {
   error.value = '';
@@ -161,19 +164,23 @@ const load = async () => {
 load();
 
 // A different question may not support the test chosen for the last one.
+/* eslint-disable no-param-reassign */
 const resetOperator = (row) => {
   const ops = operatorsFor(fieldAt(row.field));
-  if (!ops.includes(row.op)) row.op = ops[0];
+  if (!ops.includes(row.op)) [row.op] = ops;
   if (!canCompareWithQuestion(row.op)) row.mode = 'value';
   row.otherField = '';
 };
+/* eslint-enable no-param-reassign */
 
 const edit = (rule) => {
   error.value = '';
   editing.value = rule == null
     ? { id: null, title: '', explanation: '', benign: '', nextStep: '', conditions: [blankCondition()] }
-    : { id: rule.id, revision: rule.revision, active: rule.active, title: rule.title, explanation: rule.explanation,
-      benign: rule.benignExplanations.join('\n'), nextStep: rule.nextStep, conditions: toEditor(rule.conditions) };
+    : {
+      id: rule.id, revision: rule.revision, active: rule.active, title: rule.title, explanation: rule.explanation,
+      benign: rule.benignExplanations.join('\n'), nextStep: rule.nextStep, conditions: toEditor(rule.conditions)
+    };
 };
 
 const save = async () => {

@@ -23,6 +23,7 @@
 <script setup>
 import { computed } from 'vue';
 import numericRangeLabels from '../../util/sampling-ranges';
+
 defineOptions({ name: 'SamplingNumericRanges' });
 const props = defineProps({ modelValue: { type: Array, required: true } });
 const emit = defineEmits(['update:modelValue']);

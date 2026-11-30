@@ -32,7 +32,8 @@
         </template>
       </template>
       <template v-else-if="tab === 'images'">
-        <fieldset :disabled="busy"><legend>Choose any two readable asset identities</legend>
+        <fieldset :disabled="busy">
+<legend>Choose any two readable asset identities</legend>
           <label>First asset<select v-model="imageA" class="form-control" @change="clearPhotoReview"><option value="">Choose first asset</option><option v-for="asset of catalogue.assets ?? []" :key="asset.id" :value="asset.id">{{ asset.name }} · {{ asset.externalId }}</option></select></label>
           <label>Second asset<select v-model="imageB" class="form-control" @change="clearPhotoReview"><option value="">Choose second asset</option><option v-for="asset of catalogue.assets ?? []" :key="asset.id" :value="asset.id">{{ asset.name }} · {{ asset.externalId }}</option></select></label>
           <p v-if="imageA && imageB && imageA === imageB">Choose two different assets.</p>
@@ -40,7 +41,7 @@
             <asset-photo-comparison :key="`${imageA}:${imageB}`" :project-id="projectId" :a-id="imageA" :b-id="imageB" :a-name="firstImageAsset.name" :b-name="secondImageAsset.name" @ready="photoReady = $event; reviewedPhotos = false"/>
             <button type="button" class="btn btn-link" @click="emit('open', { assetId: imageA, xmlFormId: firstImageAsset.xmlFormId })">Open first asset passport</button><button type="button" class="btn btn-link" @click="emit('open', { assetId: imageB, xmlFormId: secondImageAsset.xmlFormId })">Open second asset passport</button>
             <p>To merge, open the keeper's passport and review the existing merge form and reason. Source permissions are checked again when an identity operation is saved.</p>
-            <template v-if="catalogue.canManage"><label><input v-model="reviewedPhotos" type="checkbox" :disabled="!photoReady"> I reviewed both cited photos and their source context.</label><label>Reason these assets are distinct<textarea v-model="distinctReason" class="form-control" maxlength="2000"/></label><button type="button" class="btn btn-default" :disabled="distinctSaved || !photoReady || !reviewedPhotos || distinctReason.trim().length < 10" @click="markDistinct">Record distinct asset identities</button><p v-if="distinctSaved" role="status">Distinct-asset decision recorded. Its reason and withdrawal history are available under Possible duplicate assets.</p></template>
+            <template v-if="catalogue.canManage"><label><input v-model="reviewedPhotos" type="checkbox" :disabled="!photoReady"> I reviewed both cited photos and their source context.</label><label>Reason these assets are distinct<textarea v-model="distinctReason" class="form-control" maxlength="2000"></textarea></label><button type="button" class="btn btn-default" :disabled="distinctSaved || !photoReady || !reviewedPhotos || distinctReason.trim().length < 10" @click="markDistinct">Record distinct asset identities</button><p v-if="distinctSaved" role="status">Distinct-asset decision recorded. Its reason and withdrawal history are available under Possible duplicate assets.</p></template>
           </template>
         </fieldset>
       </template>
@@ -151,8 +152,7 @@ const failure = (errorValue, fallback) => {
 };
 const start = kind => {
   clearResults(); tab.value = kind; selectedId.value = ''; loadedRevision.value = 0; expectedRevision.value = 0; loadedDefinition.value = ''; title.value = ''; reason.value = ''; shared.value = false; archived.value = false; history.value = null;
-  if (kind === 'images') { imageA.value = ''; imageB.value = ''; clearPhotoReview(); }
-  else if (kind === 'geography') { locationPredicate.value = 'location'; areas.value = []; } else if (kind === 'decision') rules.value = [newRule()];
+  if (kind === 'images') { imageA.value = ''; imageB.value = ''; clearPhotoReview(); } else if (kind === 'geography') { locationPredicate.value = 'location'; areas.value = []; } else if (kind === 'decision') rules.value = [newRule()];
   else if (kind === 'causal') { treatment.value = 'treatment'; outcome.value = 'outcome'; adjustmentText.value = ''; otherNodes.value = ''; edges.value = []; assumptions.value = emptyAssumptions(); rationale.value = ''; }
 };
 const loadCatalogue = async discard => {
@@ -213,8 +213,7 @@ const markDistinct = async () => {
   try {
     await request({ method: 'POST', url: `/v1/field-data/projects/${encodeURIComponent(props.projectId)}/assets/duplicates/dismissals`, data: { assetIds: [imageA.value, imageB.value], reason: distinctReason.value.trim() }, alert: false });
     if (current === generation) distinctSaved.value = true;
-  } catch (caught) { if (current === generation) failure(caught, 'The distinct-asset decision could not be confirmed. Check the existing identity history before retrying; a prior decision may already exist.'); }
-  finally { if (current === generation) busy.value = false; }
+  } catch (caught) { if (current === generation) failure(caught, 'The distinct-asset decision could not be confirmed. Check the existing identity history before retrying; a prior decision may already exist.'); } finally { if (current === generation) busy.value = false; }
 };
 const readAreas = async event => {
   clearResults(); const current = generation; busy.value = true;
@@ -224,8 +223,7 @@ const readAreas = async event => {
     if (json.type !== 'FeatureCollection' || !Array.isArray(json.features) || json.features.length > 20) throw new Error();
     const next = json.features.map(feature => ({ value: String(feature.properties?.[areaLabel.value] ?? '').trim(), geometry: feature.geometry }));
     if (next.some(area => !area.value)) throw new Error(); if (current === generation) areas.value = next;
-  } catch { if (current === generation) error.value = 'Area file could not be read. Use a named Polygon/MultiPolygon FeatureCollection within 64 KiB.'; }
-  finally { if (current === generation) busy.value = false; }
+  } catch { if (current === generation) error.value = 'Area file could not be read. Use a named Polygon/MultiPolygon FeatureCollection within 64 KiB.'; } finally { if (current === generation) busy.value = false; }
 };
 const download = (value, filename) => { const url = URL.createObjectURL(new Blob([JSON.stringify(value, null, 2)], { type: filename.endsWith('.geojson') ? 'application/geo+json' : 'application/json' })); const link = document.createElement('a'); link.href = url; link.download = filename; link.click(); URL.revokeObjectURL(url); };
 onBeforeUnmount(() => { generation += 1; catalogue.value = null; evaluation.value = null; retrieval.value = null; });

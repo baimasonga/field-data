@@ -14,7 +14,8 @@
       <button type="button" class="btn btn-default" :disabled="busy || parentBusy" @click="refresh">Refresh background media deliveries</button>
     </div>
     <p v-if="message" role="status">{{ message }}</p><p v-if="error" role="alert">{{ error }}</p>
-    <ul><li v-for="job of jobs" :key="job.id">
+    <ul>
+<li v-for="job of jobs" :key="job.id">
       {{ job.manifest.name }} · {{ job.manifest.instanceId }} · {{ job.status }} · Expires {{ new Date(job.expiresAt).toLocaleString() }}
       <p v-if="job.checked">Collector {{ job.checked.details.ownerId }} · Sender {{ job.checked.details.senderId }}</p>
       <p v-if="job.checked?.delivery">Signed background media delivery receipt recorded. {{ job.proof.sourceAvailable === true ? 'Attachment was available at the last server check.' : 'Historical receipt; attachment is no longer available.' }}</p>
@@ -27,7 +28,8 @@
         <button v-if="job.proof" type="button" class="btn btn-default" :disabled="busy" @click="download(job)">Download background media proof</button>
         <button v-if="['accepted', 'cancelled', 'expired', 'stopped', 'server-only'].includes(job.status)" type="button" class="btn btn-default" :disabled="busy || parentBusy" @click="forget(job)">Remove local background media history</button>
       </div>
-    </li></ul>
+    </li>
+</ul>
     <p>Cancellation stops the local copy first and requests permanent server revocation. Confirmed server chunks remain available to foreground delivery until the transfer expires or is cancelled. An accepted attachment cannot be undone by revocation.</p>
   </section>
 </template>
@@ -35,6 +37,7 @@
 /* eslint-disable no-await-in-loop */
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { backgroundWorker, mediaBackgroundRequest as request } from '../../util/background-submissions';
+
 defineOptions({ name: 'FieldDataBackgroundMedia' });
 const props = defineProps({ rows: { type: Array, required: true }, parentBusy: Boolean, send: { type: Function, required: true }, mediaSend: { type: Function, required: true }, identity: { type: Object, required: true } });
 const emit = defineEmits(['received']);
@@ -45,8 +48,7 @@ watch(selected, () => { consent.value = false; });
 onBeforeUnmount(() => { generation += 1; jobs.value = []; });
 const perform = async action => {
   if (busy.value || props.parentBusy) return; const current = generation; busy.value = true; error.value = ''; message.value = '';
-  try { await action(current); } catch { if (current === generation) error.value = 'Background media operation stopped. Check Background Sync support, the original reserved file, current permissions, expiry and storage. Retry an uncertain authorization exactly; the original file remains unchanged.'; }
-  finally { if (current === generation) busy.value = false; }
+  try { await action(current); } catch { if (current === generation) error.value = 'Background media operation stopped. Check Background Sync support, the original reserved file, current permissions, expiry and storage. Retry an uncertain authorization exactly; the original file remains unchanged.'; } finally { if (current === generation) busy.value = false; }
 };
 const local = async current => { const data = await request('list'); if (current === generation) jobs.value = data.filter(value => value.ownerId === props.identity.actorId && value.projectId === props.identity.projectId); };
 const activate = async (body, current) => {
@@ -84,12 +86,11 @@ const refresh = () => perform(async current => {
 const inspect = job => perform(async current => {
   const proof = await props.send(`/${encodeURIComponent(job.id)}`, 'GET'); const checked = await request('verify', { proof, projectId: props.identity.projectId });
   if (checked.details.id !== job.id || ![checked.details.ownerId, checked.details.senderId].includes(props.identity.actorId)) throw new Error('Wrong media receipt');
-  if (current === generation) { jobs.value = jobs.value.map(value => value.id === job.id ? { ...value, proof, checked, status: checked.delivery ? 'accepted' : checked.revoked ? 'cancelled' : value.status } : value); if (checked.delivery && proof.sourceAvailable === true) emit('received', checked.delivery); message.value = 'Background media receipt inspected.'; }
+  if (current === generation) { jobs.value = jobs.value.map(value => (value.id === job.id ? { ...value, proof, checked, status: checked.delivery ? 'accepted' : checked.revoked ? 'cancelled' : value.status } : value)); if (checked.delivery && proof.sourceAvailable === true) emit('received', checked.delivery); message.value = 'Background media receipt inspected.'; }
 });
 const cancel = job => perform(async current => {
   await request('cancel', { id: job.id }); await local(current);
-  try { await props.send(`/${encodeURIComponent(job.id)}/revoke`, 'POST', { requestId: crypto.randomUUID(), reason: 'Collector or named courier cancelled this browser media authorization.' }); }
-  catch { if (current === generation) error.value = 'Local outbound media stopped. Server revocation is unconfirmed; retry cancellation after reconnecting.'; return; }
+  try { await props.send(`/${encodeURIComponent(job.id)}/revoke`, 'POST', { requestId: crypto.randomUUID(), reason: 'Collector or named courier cancelled this browser media authorization.' }); } catch { if (current === generation) error.value = 'Local outbound media stopped. Server revocation is unconfirmed; retry cancellation after reconnecting.'; return; }
   if (current === generation) message.value = 'Local media copy stopped and server authorization permanently revoked.';
 });
 const schedule = () => perform(async current => { await request('schedule', {}, true); await local(current); if (current === generation) message.value = 'Browser asked to retry background media. Scheduling remains best effort.'; });
