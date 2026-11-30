@@ -8,7 +8,7 @@ const versionId = '22222222-2222-4222-8222-222222222222';
 const backcheckId = '33333333-3333-4333-8333-333333333333';
 const etag = revision => `"review-case-${revision}"`;
 
-const setup = async (page, { comparisonUnavailable = false, failComparison = false, staleAssignment = false, canOverride = false, readOnly = false, noProjects = false, failQueue = false, failAssignment = false, manageQuality = false, delayOpen = false, failMetrics = false, delayMetrics = false, manageProject = false, failOutcomes = false } = {}) => {
+const setup = async (page, { comparisonUnavailable = false, failComparison = false, staleAssignment = false, canOverride = false, readOnly = false, noProjects = false, failQueue = false, failAssignment = false, manageQuality = false, delayOpen = false, failMetrics = false, delayMetrics = false, manageProject = false, failOutcomes = false, emptyProject = false } = {}) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   let releaseOpen;
@@ -29,7 +29,7 @@ const setup = async (page, { comparisonUnavailable = false, failComparison = fal
     if (path === '/v1/sessions/restore') return respond({ expiresAt: '2099-01-01T00:00:00Z', csrf: 'test' });
     if (path === '/v1/users/current') return respond({ id: 1, displayName: 'Test reviewer', email: 'reviewer@example.test', verbs: manageQuality ? ['project.create'] : [], preferences: { site: {}, projects: {} } });
     if (path === '/v1/projects') return respond(noProjects ? [] : [
-      { id: 7, name: 'Health project', verbs: readOnly ? ['submission.read'] : ['submission.read', 'submission.update', ...(manageProject ? ['project.update'] : [])], formList: [{ xmlFormId: 'health', name: 'Health survey' }, { xmlFormId: 'nutrition', name: 'Nutrition survey' }] },
+      { id: 7, name: 'Health project', verbs: readOnly ? ['submission.read'] : ['submission.read', 'submission.update', ...(manageProject ? ['project.update'] : [])], formList: emptyProject ? [] : [{ xmlFormId: 'health', name: 'Health survey' }, { xmlFormId: 'nutrition', name: 'Nutrition survey' }] },
       { id: 8, name: 'Water project', verbs: ['submission.read'], formList: [{ xmlFormId: 'water', name: 'Water survey' }] }
     ]);
     if (path === '/v1/field-data/review') {
@@ -482,6 +482,15 @@ const openInspection = async page => {
   await page.getByText('Inspect evidence and decision history', { exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Claim provenance' })).toBeVisible();
 };
+
+test('a project without forms keeps its project-level panels', async ({ page }) => {
+  const { errors } = await setup(page, { emptyProject: true, manageProject: true });
+  await expect(page.locator('#review-claims')).toContainText('no forms', { ignoreCase: true });
+  await expect(page.locator('#review-findings')).toBeVisible();
+  await expect(page.locator('#review-sensor-keys')).toBeVisible();
+  await expect(page.locator('.fd-review-toc')).toBeVisible();
+  expect(errors).toEqual([]);
+});
 
 test('sidebar queue uses claim reviews with project and form selectors', async ({ page }) => {
   const { state, errors } = await setup(page);
