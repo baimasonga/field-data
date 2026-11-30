@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { writeFile } from 'node:fs/promises';
 
 const required = (name) => {
   const value = process.env[name];
@@ -52,6 +53,33 @@ try {
   assert.equal(typeof token, 'string', 'Login response did not include a token.');
   const auth = { Authorization: `Bearer ${token}` };
 
+  // The backup runs first so a failing probe below cannot hide its result.
+  if (runBackup) {
+    const queued = await expectStatus(await call('/v1/field-data/backups', {
+      method: 'POST', headers: auth, timeout: 60000
+    }), [202], 'Backup queue');
+    const job = await queued.json();
+    const deadline = Date.now() + 20 * 60 * 1000;
+    let backup;
+    while (Date.now() < deadline) {
+      const list = await expectStatus(await call('/v1/field-data/backups', { headers: auth }),
+        [200], 'Backup status');
+      backup = (await list.json()).find(item => item.id === job.id);
+      if (backup?.status === 'Success' || backup?.status === 'Failed') break;
+      await pause(15000);
+    }
+    assert.equal(backup?.status, 'Success', `Backup did not succeed: ${backup?.error || 'timeout'}`);
+    const archive = await expectStatus(await call(`/v1/field-data/backups/${job.id}/download`, {
+      headers: auth, timeout: 120000
+    }), [200], 'Backup download');
+    const bytes = Buffer.from(await archive.arrayBuffer());
+    assert.ok(bytes.byteLength > 0, 'Downloaded backup was empty.');
+    // Kept only on the disposable runner, for the restore drill that follows.
+    if (process.env.LIVE_BACKUP_FILE) await writeFile(process.env.LIVE_BACKUP_FILE, bytes, { mode: 0o600 });
+    console.log(`Backup ${job.id} succeeded: ${bytes.byteLength} encrypted bytes downloaded.`);
+  }
+
+
   const statsResponse = await expectStatus(await call('/v1/field-data/stats', { headers: auth }),
     [200], 'Field Data dashboard');
   const stats = await statsResponse.json();
@@ -73,27 +101,6 @@ try {
     headers: auth, timeout: 60000
   }), [200], 'Media download');
   assert.deepEqual(Buffer.from(await download.arrayBuffer()), fixture, 'Downloaded media did not match upload.');
-
-  if (runBackup) {
-    const queued = await expectStatus(await call('/v1/field-data/backups', {
-      method: 'POST', headers: auth, timeout: 60000
-    }), [202], 'Backup queue');
-    const job = await queued.json();
-    const deadline = Date.now() + 20 * 60 * 1000;
-    let backup;
-    while (Date.now() < deadline) {
-      const list = await expectStatus(await call('/v1/field-data/backups', { headers: auth }),
-        [200], 'Backup status');
-      backup = (await list.json()).find(item => item.id === job.id);
-      if (backup?.status === 'Success' || backup?.status === 'Failed') break;
-      await pause(15000);
-    }
-    assert.equal(backup?.status, 'Success', `Backup did not succeed: ${backup?.error || 'timeout'}`);
-    const archive = await expectStatus(await call(`/v1/field-data/backups/${job.id}/download`, {
-      headers: auth, timeout: 120000
-    }), [200], 'Backup download');
-    assert.ok((await archive.arrayBuffer()).byteLength > 0, 'Downloaded backup was empty.');
-  }
 
   console.log(JSON.stringify({
     ok: true,
