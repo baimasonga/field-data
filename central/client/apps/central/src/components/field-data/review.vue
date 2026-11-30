@@ -33,26 +33,61 @@
           </button>
         </div>
         <p v-if="forms.length === 0">{{ $t('noForms') }}</p>
-        <submission-review-queue v-else :key="`${projectId}:${xmlFormId}`"
-          :project-id="projectId" :xml-form-id="xmlFormId" :can-review="canReview"
-          @asset-source="sourceClaimVersionId = $event"/>
-        <field-data-findings-inbox v-if="projectId" :key="`findings:${projectId}`" :project-id="projectId"/>
-        <field-data-collector-groups v-if="projectId" :key="`collectors:${projectId}`" :project-id="projectId"
-          :can-investigate="canManageProject" @investigate="investigationPrefill = $event"/>
-        <field-data-investigations v-if="projectId && canManageProject" :key="`investigations:${projectId}`"
-          :project-id="projectId" :prefill="investigationPrefill"/>
-        <field-data-sensor-keys v-if="projectId && canManageProject" :key="`sensor-keys:${projectId}`" :project-id="projectId"/>
-        <field-data-witness-delegations v-if="projectId && xmlFormId && canManageProject" :key="`witness-delegations:${projectId}:${xmlFormId}`" :project-id="projectId" :xml-form-id="xmlFormId"/>
-        <field-data-knowledge-workspace v-if="projectId" :key="`knowledge:${projectId}`" :project-id="projectId" @open="openFromQueue"/>
-        <field-data-project-search v-if="projectId" :key="`search:${projectId}`" :project-id="projectId" @open="openFromQueue"/>
-        <field-data-asset-status v-if="projectId" :key="`status:${projectId}`" :project-id="projectId" @open="openFromQueue"/>
-        <field-data-duplicate-assets v-if="projectId" :key="`duplicates:${projectId}`" :project-id="projectId"
-          :can-manage="canManageProject" @open="openFromQueue"/>
-        <field-data-reverification-queue v-if="projectId" :key="`queue:${projectId}`"
-          :project-id="projectId" @open="openFromQueue"/>
-        <field-data-assets v-if="projectId && xmlFormId" :key="`assets:${projectId}:${xmlFormId}`"
-          :project-id="projectId" :xml-form-id="xmlFormId" :source-claim-version-id="sourceClaimVersionId"
-          :focus="assetFocus"/>
+        <div v-else class="fd-review-layout">
+          <nav class="fd-review-toc" :aria-label="$t('toc.label')">
+            <template v-for="group of tocGroups" :key="group.key">
+              <p class="fd-review-toc-heading">{{ group.label }}</p>
+              <a v-for="item of group.items" :key="item.id" :href="`#${item.id}`"
+                @click.prevent="jump(item.id)">{{ item.label }}</a>
+            </template>
+          </nav>
+          <div class="fd-review-blocks">
+            <section id="review-claims" class="fd-review-block">
+              <submission-review-queue :key="`${projectId}:${xmlFormId}`"
+                :project-id="projectId" :xml-form-id="xmlFormId" :can-review="canReview"
+                @asset-source="sourceClaimVersionId = $event"/>
+            </section>
+            <section v-if="projectId" id="review-findings" class="fd-review-block">
+              <field-data-findings-inbox :key="`findings:${projectId}`" :project-id="projectId"/>
+            </section>
+            <section v-if="projectId" id="review-collectors" class="fd-review-block">
+              <field-data-collector-groups :key="`collectors:${projectId}`" :project-id="projectId"
+                :can-investigate="canManageProject" @investigate="investigationPrefill = $event"/>
+            </section>
+            <section v-if="projectId && canManageProject" id="review-investigations" class="fd-review-block">
+              <field-data-investigations :key="`investigations:${projectId}`"
+                :project-id="projectId" :prefill="investigationPrefill"/>
+            </section>
+            <section v-if="projectId" id="review-knowledge" class="fd-review-block">
+              <field-data-knowledge-workspace :key="`knowledge:${projectId}`" :project-id="projectId" @open="openFromQueue"/>
+            </section>
+            <section v-if="projectId" id="review-search" class="fd-review-block">
+              <field-data-project-search :key="`search:${projectId}`" :project-id="projectId" @open="openFromQueue"/>
+            </section>
+            <section v-if="projectId" id="review-asset-status" class="fd-review-block">
+              <field-data-asset-status :key="`status:${projectId}`" :project-id="projectId" @open="openFromQueue"/>
+            </section>
+            <section v-if="projectId" id="review-duplicates" class="fd-review-block">
+              <field-data-duplicate-assets :key="`duplicates:${projectId}`" :project-id="projectId"
+                :can-manage="canManageProject" @open="openFromQueue"/>
+            </section>
+            <section v-if="projectId" id="review-reverification" class="fd-review-block">
+              <field-data-reverification-queue :key="`queue:${projectId}`"
+                :project-id="projectId" @open="openFromQueue"/>
+            </section>
+            <section v-if="projectId && xmlFormId" id="review-assets" class="fd-review-block">
+              <field-data-assets :key="`assets:${projectId}:${xmlFormId}`"
+                :project-id="projectId" :xml-form-id="xmlFormId" :source-claim-version-id="sourceClaimVersionId"
+                :focus="assetFocus"/>
+            </section>
+            <section v-if="projectId && canManageProject" id="review-sensor-keys" class="fd-review-block">
+              <field-data-sensor-keys :key="`sensor-keys:${projectId}`" :project-id="projectId"/>
+            </section>
+            <section v-if="projectId && xmlFormId && canManageProject" id="review-witnesses" class="fd-review-block">
+              <field-data-witness-delegations :key="`witness-delegations:${projectId}:${xmlFormId}`" :project-id="projectId" :xml-form-id="xmlFormId"/>
+            </section>
+          </div>
+        </div>
       </template>
     </template>
     <details v-if="canManageQuality" class="submission-quality" @toggle="qualityOpen = $event.target.open">
@@ -63,7 +98,8 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import Loading from '../loading.vue';
 import SubmissionReviewQueue from '../submission/review-queue.vue';
 import FieldDataSubmissionReview from './submission-review.vue';
@@ -81,6 +117,7 @@ import FieldDataDuplicateAssets from './duplicate-assets.vue';
 import { useRequestData } from '../../request-data';
 
 defineOptions({ name: 'FieldDataReview' });
+const { t } = useI18n();
 const { createResource, currentUser } = useRequestData();
 const qualityOpen = ref(false);
 const canManageQuality = computed(() => currentUser.dataExists && currentUser.can('project.create'));
@@ -125,6 +162,45 @@ watch(forms, value => {
   if (!value.some(form => form.xmlFormId === xmlFormId.value))
     xmlFormId.value = value[0]?.xmlFormId || '';
 });
+// The page holds a dozen panels. A short contents list lets a reviewer go
+// straight to one instead of scrolling past the rest.
+const tocGroups = computed(() => {
+  const has = (cond, id, key) => (cond ? [{ id, label: t(`toc.${key}`) }] : []);
+  const p = projectId.value !== '';
+  return [
+    {
+      key: 'review', label: t('toc.groups.review'), items: [
+        ...has(true, 'review-claims', 'claims'),
+        ...has(p, 'review-findings', 'findings'),
+        ...has(p, 'review-collectors', 'collectors'),
+        ...has(p && canManageProject.value, 'review-investigations', 'investigations')
+      ]
+    },
+    {
+      key: 'assets', label: t('toc.groups.assets'), items: [
+        ...has(p, 'review-knowledge', 'knowledge'),
+        ...has(p, 'review-search', 'search'),
+        ...has(p, 'review-asset-status', 'assetStatus'),
+        ...has(p, 'review-duplicates', 'duplicates'),
+        ...has(p, 'review-reverification', 'reverification'),
+        ...has(p && xmlFormId.value !== '', 'review-assets', 'assets')
+      ]
+    },
+    {
+      key: 'setup', label: t('toc.groups.setup'), items: [
+        ...has(p && canManageProject.value, 'review-sensor-keys', 'sensorKeys'),
+        ...has(p && xmlFormId.value !== '' && canManageProject.value, 'review-witnesses', 'witnesses')
+      ]
+    }
+  ].filter(group => group.items.length !== 0);
+});
+const jump = (id) => nextTick(() => {
+  const el = document.getElementById(id);
+  if (el == null) return;
+  el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  el.setAttribute('tabindex', '-1');
+  el.focus({ preventScroll: true });
+});
 reload();
 </script>
 
@@ -137,20 +213,73 @@ reload();
     "project": "Project", "form": "Form", "refresh": "Refresh projects", "retry": "Try again",
     "loadFailed": "Projects could not be loaded. Please try again.",
     "noProjects": "No projects with submission read access are available.",
-    "noForms": "No forms are available in this project."
+    "noForms": "No forms are available in this project.",
+    "toc": {
+      "label": "Sections on this page",
+      "groups": { "review": "Review", "assets": "Assets and records", "setup": "Setup" },
+      "claims": "Claim queue",
+      "findings": "Findings",
+      "collectors": "Linked collectors",
+      "investigations": "Investigations",
+      "knowledge": "Knowledge workspace",
+      "search": "Search records",
+      "assetStatus": "Asset status",
+      "duplicates": "Possible duplicates",
+      "reverification": "Re-verification",
+      "assets": "Asset passports",
+      "sensorKeys": "Sensor signing keys",
+      "witnesses": "Witness delegation"
+    }
   }
 }
 </i18n>
 
 <style lang="scss">
 #fd-review {
-  header { margin-bottom: 20px; }
-  h1 { font-size: 24px; margin: 0 0 8px; }
-  .submission-quality { margin-top: 24px; summary { cursor: pointer; margin-bottom: 16px; } }
+  > header { margin: 8px 0 20px; }
+  > header h1 { font-size: var(--text-page-title); margin: 0 0 6px; letter-spacing: -0.02em; }
+  > header p { color: var(--text-secondary); max-width: 72ch; margin: 0; }
+
   .review-scope {
-    display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; margin-bottom: 24px;
-    label { flex: 1; min-width: 180px; margin: 0; }
+    display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px;
+    margin-bottom: 24px; padding: 14px 16px;
+    background: var(--color-surface); border: 1px solid var(--border-default); border-radius: var(--radius-card);
+    position: sticky; top: 0; z-index: 5;
+    label { flex: 1 1 220px; min-width: 0; margin: 0; }
     select { margin-top: 6px; }
+  }
+
+  .fd-review-layout { display: flex; align-items: flex-start; gap: 24px; }
+  .fd-review-toc {
+    flex: 0 0 200px; position: sticky; top: 104px;
+    display: flex; flex-direction: column; gap: 1px;
+    font-size: 14px;
+    a {
+      display: block; padding: 6px 10px; border-radius: 6px;
+      color: var(--text-secondary); text-decoration: none;
+      &:hover, &:focus { background: var(--color-surface-sunken); color: var(--text-primary); }
+    }
+  }
+  .fd-review-toc-heading { margin: 14px 10px 4px; font-size: 12px; font-weight: 600; color: var(--text-muted); &:first-child { margin-top: 0; } }
+  .fd-review-blocks { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+  .fd-review-block {
+    background: var(--color-surface); border: 1px solid var(--border-default); border-radius: var(--radius-card);
+    padding: 20px 24px; scroll-margin-top: 104px;
+    &:focus { outline: none; }
+    &:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    > :first-child { margin-top: 0; }
+    h2 { font-size: var(--text-section-title); margin-top: 0; }
+  }
+  .submission-quality { margin-top: 24px; summary { cursor: pointer; margin-bottom: 16px; } }
+}
+@media (max-width: 1100px) {
+  #fd-review {
+    .fd-review-layout { flex-direction: column; align-items: stretch; }
+    .fd-review-toc { position: static; flex-basis: auto; flex-direction: row; flex-wrap: wrap; gap: 6px; }
+    .fd-review-toc-heading { display: none; }
+    .fd-review-toc a { border: 1px solid var(--border-default); border-radius: 999px; padding: 4px 12px; background: var(--color-surface); }
+    .review-scope { position: static; }
+    .fd-review-block { padding: 16px; }
   }
 }
 </style>
