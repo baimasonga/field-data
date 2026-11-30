@@ -299,8 +299,8 @@ export default {
 }
 
 #form-upload-filename {
-  background-color: #f1f1f6;
-  border-top: 1px solid #e0e0ea;
+  background-color: var(--gray-100);
+  border-top: 1px solid var(--gray-200);
   font-family: $font-family-monospace;
   margin-bottom: -$padding-file-drop-zone;
   margin-top: 10px;

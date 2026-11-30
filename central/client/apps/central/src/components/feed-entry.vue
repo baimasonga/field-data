@@ -56,7 +56,7 @@ $margin-bottom: 20px;
   time {
     float: right;
     font-size: 13px;
-    color: #68687a;
+    color: var(--gray-600);
     line-height: 25px;
   }
 }

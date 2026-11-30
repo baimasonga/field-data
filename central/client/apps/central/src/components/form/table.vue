@@ -91,8 +91,8 @@ export default {
   }
 
   th.review-state {
-    background-color: #cfcfdc;
-    box-shadow: inset 0em -2px #adadbf;
+    background-color: var(--gray-300);
+    box-shadow: inset 0em -2px var(--gray-400);
   }
 }
 

@@ -68,6 +68,6 @@ const revoke = item => { if (pending.value) return; pending.value = { url: `${ba
 const download = item => { const url = URL.createObjectURL(new Blob([JSON.stringify(item, null, 2)], { type: 'application/json' })); const link = document.createElement('a'); link.href = url; link.download = `witness-permission-${item.id}.json`; link.click(); URL.revokeObjectURL(url); };
 </script>
 <style scoped>
-.witness-delegations { margin: 20px 0; padding: 16px; border: 1px solid #ccd6dd; overflow-wrap: anywhere; }
+.witness-delegations { margin: 20px 0; padding: 16px; border: 1px solid var(--border-strong); overflow-wrap: anywhere; }
 fieldset { display: grid; gap: 10px; min-width: 0; } label { display: block; } .btn { min-height: 44px; max-width: 100%; white-space: normal; } li { margin: 12px 0; }
 </style>

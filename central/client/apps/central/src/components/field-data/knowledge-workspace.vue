@@ -231,7 +231,7 @@ const download = (value, filename) => { const url = URL.createObjectURL(new Blob
 onBeforeUnmount(() => { generation += 1; catalogue.value = null; evaluation.value = null; retrieval.value = null; });
 </script>
 <style scoped>
-.knowledge-workspace { margin: 24px 0; border-top: 1px solid #bcccdc; padding-top: 16px; overflow-wrap: anywhere; }
+.knowledge-workspace { margin: 24px 0; border-top: 1px solid var(--border-strong); padding-top: 16px; overflow-wrap: anywhere; }
 .fd-table-scroll { overflow-x: auto; max-width: 100%; }
 .fd-table-scroll table { min-width: 640px; }
 input, select, textarea { max-width: 100%; }

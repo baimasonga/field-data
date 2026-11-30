@@ -377,7 +377,7 @@ watch(() => props.state, (state) => {
 
     .panel-heading {
       @include text-overflow-ellipsis;
-      background-color: #cfcfdc;
+      background-color: var(--gray-300);
       border-bottom: none;
     }
 
@@ -389,7 +389,7 @@ watch(() => props.state, (state) => {
       color: #fff;
     }
 
-    thead { background-color: #e9f1fd; }
+    thead { background-color: var(--info-bg); }
   }
 
   .pagination { margin-left: $padding-left-table-data; }

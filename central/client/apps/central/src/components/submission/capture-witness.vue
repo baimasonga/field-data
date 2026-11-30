@@ -149,7 +149,7 @@ const download = record => {
 watch(() => [props.item, props.projectId, props.xmlFormId, props.instanceId], load, { immediate: true });
 </script>
 <style scoped>
-.capture-witness { border-top: 1px solid #e8eef0; margin-top: 20px; padding-top: 16px; } h4, h5 { font-size: 16px; font-weight: 700; }
-form { background: #f6f9fa; padding: 16px; border-radius: 8px; } fieldset { display: grid; gap: 12px; } label { display: block; } .confirmation { display: flex; align-items: flex-start; gap: 8px; }
-p, label, strong { overflow-wrap: anywhere; } .btn { max-width: 100%; white-space: normal; } ol { padding-left: 20px; } li { margin-bottom: 16px; } .outdated { color: #805619; }
+.capture-witness { border-top: 1px solid var(--border-subtle); margin-top: 20px; padding-top: 16px; } h4, h5 { font-size: 16px; font-weight: 700; }
+form { background: var(--color-canvas); padding: 16px; border-radius: 8px; } fieldset { display: grid; gap: 12px; } label { display: block; } .confirmation { display: flex; align-items: flex-start; gap: 8px; }
+p, label, strong { overflow-wrap: anywhere; } .btn { max-width: 100%; white-space: normal; } ol { padding-left: 20px; } li { margin-bottom: 16px; } .outdated { color: var(--warning-text); }
 </style>

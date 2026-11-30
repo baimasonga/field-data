@@ -312,7 +312,7 @@ export default {
 #form-attachment-list-upload-button {
   margin-right: 5px;
 
-  + span { color: #8a8a9c; }
+  + span { color: var(--gray-500); }
 }
 </style>
 

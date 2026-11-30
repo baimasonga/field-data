@@ -31,7 +31,7 @@ defineProps({ stops: { type: Array, required: true }, snapshot: Boolean, navigat
 </script>
 <style scoped>
 .itinerary-stops { list-style: none; padding: 0; }
-.itinerary-stops li { border-top: 1px solid #e5edef; padding: 16px 0; }
+.itinerary-stops li { border-top: 1px solid var(--border-subtle); padding: 16px 0; }
 .itinerary-stops h4 { font-size: 16px; margin: 0 0 8px; }
 .question { white-space: pre-wrap; }
 dl { display: grid; grid-template-columns: minmax(95px, 0.35fr) minmax(0, 1fr); gap: 6px 12px; margin: 12px 0; }

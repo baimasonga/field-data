@@ -153,10 +153,10 @@ const capture = () => perform(async isCurrent => {
 });
 </script>
 <style scoped>
-.capture-challenge { margin-top: 24px; padding: 24px; background: #fff; border: 1px solid #d9e5e9; border-radius: 12px; }
+.capture-challenge { margin-top: 24px; padding: 24px; background: #fff; border: 1px solid var(--border-default); border-radius: 12px; }
 fieldset { display: grid; gap: 12px; } label { display: block; } .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
 video { display: block; width: 100%; max-height: 420px; background: #edf3f5; border-radius: 8px; }
-.location-consent { margin: 16px 0; padding: 16px; border: 1px solid #d9e5e9; border-radius: 8px; }
+.location-consent { margin: 16px 0; padding: 16px; border: 1px solid var(--border-default); border-radius: 8px; }
 .challenge-code { padding: 16px; background: #edf7f8; border-radius: 8px; } .challenge-code strong { font-family: monospace; font-size: 22px; }
 p, label, button { overflow-wrap: anywhere; } .btn { max-width: 100%; white-space: normal; } input { max-width: 100%; }
 @media (max-width: 480px) { .capture-challenge { padding: 16px; } }

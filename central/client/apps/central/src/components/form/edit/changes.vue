@@ -199,7 +199,7 @@ const describe = (c) => {
   .changes-group { margin: 8px 0; summary { cursor: pointer; font-weight: bold; } }
   .changes-explain { font-size: 12px; margin: 4px 0 0; }
   .changes-list { list-style: none; margin: 6px 0 0; padding: 0; }
-  .changes-item { border-left: 3px solid #e9e9f1; margin: 8px 0; padding-left: 10px; }
+  .changes-item { border-left: 3px solid var(--gray-150); margin: 8px 0; padding-left: 10px; }
   .changes-meaning .changes-item { border-left-color: $color-warning; }
   .changes-head { align-items: baseline; display: flex; flex-wrap: wrap; gap: 6px; }
   .changes-code { font-size: 12px; }

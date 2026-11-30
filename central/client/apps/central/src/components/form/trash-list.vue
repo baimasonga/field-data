@@ -135,13 +135,13 @@ export default {
 
     #form-trash-list-count {
       font-size: 20px;
-      color: #8a8a9c;
+      color: var(--gray-500);
       padding-left: 4px;
     }
 
     #form-trash-list-note {
       margin-left: auto;
-      color: #8a8a9c
+      color: var(--gray-500)
     }
   }
 

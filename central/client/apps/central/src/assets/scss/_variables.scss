@@ -14,9 +14,9 @@ except according to the terms contained in the LICENSE file.
 // Field Data brand: teal-blue that bridges the logo's green→blue gradient.
 // (Buttons/links are already blue via $color-action-*, success is green — so the
 // UI reads as greens, blues, and white throughout.)
-$color-accent-primary: #0E7490;
-$color-accent-secondary: #0A5A72;
-$color-page-background: #f7f7f7;
+$color-accent-primary: #0b6b5e;
+$color-accent-secondary: #0a5a4f;
+$color-page-background: #f5f6f4;
 
 // Media query breakpoints - copied from bootstrap
 $screen-xs-min: 480px;
@@ -31,43 +31,43 @@ $z-index-modal: 1050;
 $z-index-modal-backdrop: 1040;
 
 // Text
-$color-text: #333;
+$color-text: #16201c;
 $font-family-monospace: Monaco, Menlo, Consolas, "Courier New", monospace;
-$color-text-secondary: #9499A5;
-$color-text-muted: #68687a;
+$color-text-secondary: #66706b;
+$color-text-muted: #66706b;
 
 // Icons
 $margin-right-icon: 6px;
 
 // Contextual colors
-$color-success: #08a10b;
-$color-success-light: #ddf1d5;
+$color-success: #17663f;
+$color-success-light: #e3f3ea;
 $color-success-dark: darken($color-success, 10%);
-$color-info: #31708f;
-$color-info-light: #d9edf7;
+$color-info: #1d5ba6;
+$color-info-light: #e6effa;
 $color-info-dark: darken($color-info, 10%);
-$color-warning: #f29e00;
+$color-warning: #e8a33d;
 $color-warning-light: #f5c93b;
 $color-warning-dark: #e06f0b;
-$color-danger: #de2a11;
+$color-danger: #b42318;
 $color-danger-lighter: #dd5454; // Between $color-danger and $color-danger-light
-$color-danger-light: #ffe6e6;
+$color-danger-light: #fdeaea;
 $color-danger-dark: darken($color-danger, 10%);
 // Text counterparts for contextual colors on light surfaces.
-$color-success-text: #1f7a4c;
-$color-warning-text: #a86f14;
-$color-danger-text: #b42a2f;
+$color-success-text: #17663f;
+$color-warning-text: #9a4a07;
+$color-danger-text: #b42318;
 $color-highlight: #faf1cd;
 
 // Buttons and inputs
-$color-action-foreground: #0c7bd1;
-$color-action-background: #009ecc;
-$color-action-background-hover: #0086ad;
+$color-action-foreground: #0a5a4f;
+$color-action-background: #0b6b5e;
+$color-action-background-hover: #0a5a4f;
 $color-action-background-disabled: #999;
-$color-action-light: #d0e7f1;
-$color-action-overlay: #0096c1;
-$color-input: #555;
-$color-input-inactive: #777;
+$color-action-light: #e8f3f0;
+$color-action-overlay: #1a7d6e;
+$color-input: #16201c;
+$color-input-inactive: #66706b;
 $font-size-btn: 12px;
 $hpadding-btn: 10px;
 $padding-bottom-btn: 5px;
@@ -98,7 +98,7 @@ $padding-left-table-data: 8px;
 $padding-right-table-data: 8px;
 $padding-top-table-data: 8px;
 // Row
-$color-selected-row: #E4EDF1;
+$color-selected-row: #e8f3f0;
 
 // Panels
 $box-shadow-panel-main: 0 0 24px rgba(0, 0, 0, 0.25), 0 35px 115px rgba(0, 0, 0, 0.28);

@@ -74,8 +74,8 @@ const label = computed(() => (props.deleted
   }
 
   .icon-download {
-    border-left: 1px dotted #cfcfdc;
-    color: #adadbf;
+    border-left: 1px dotted var(--gray-300);
+    color: var(--gray-400);
     padding-left: 5px;
   }
   &:hover .icon-download { color: $color-action-foreground; }

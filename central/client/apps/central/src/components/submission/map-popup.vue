@@ -175,7 +175,7 @@ const handleActions = (event) => {
   width: min(380px, calc(100% - 30px));
   max-height: calc(100% - 30px);
   background: #fff;
-  border: 1px solid #dce6e9;
+  border: 1px solid var(--border-default);
   border-radius: 12px;
   box-shadow: 0 8px 28px rgba(20, 48, 57, 0.16);
 
@@ -184,10 +184,10 @@ const handleActions = (event) => {
   .map-popup-body { font-size: 14px; }
   .record-status { display: inline-flex; padding: 4px 9px; border-radius: 6px; background: #eef3f5; margin-bottom: 14px; }
   dl > div { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 10px; padding: 6px 0; }
-  dt { font-size: 12px; color: #5a6b71; }
+  dt { font-size: 12px; color: var(--text-secondary); }
   dd { font-size: 14px; margin: 0; white-space: normal; overflow-wrap: anywhere; }
   .record-timing h3 { font-size: 14px; font-weight: 700; margin: 14px 0 6px; }
-  .record-location-context { color: #5a6b71; font-size: 12px; margin-top: 12px; }
+  .record-location-context { color: var(--text-secondary); font-size: 12px; margin-top: 12px; }
   .record-answers summary { padding: 12px 0; font-weight: 600; cursor: pointer; }
 
   @media (max-width: 600px) {

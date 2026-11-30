@@ -152,7 +152,7 @@ defineExpose({ fetchData, cancelFetch, afterDelete });
 #map-view {
   position: relative;
 
-  .loading { color: #4d4d5c; }
+  .loading { color: var(--gray-700); }
   .page-section:has(&) { margin-bottom: 15px; }
 }
 </style>

@@ -142,13 +142,13 @@ const showsAccuracyWarning = computed(() =>
   .version-and-source { @include text-overflow-ellipsis; }
   .offline-update {
     @include italic;
-    color: #8a8a9c;
+    color: var(--gray-500);
     font-size: 12px;
     margin-bottom: -3px;
   }
 
   td:nth-child(3) { text-align: center; }
-  .icon-arrow-circle-right { color: #8a8a9c; }
+  .icon-arrow-circle-right { color: var(--gray-500); }
 
   .accuracy-warning {
     p {

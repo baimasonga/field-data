@@ -96,7 +96,7 @@ const clustersDisabledMessage = computed(() => (props.zoom >= maxZoom.value
   }
 
   a {
-    color: #8a8a9c;
+    color: var(--gray-500);
 
     span {
       @include text-link;

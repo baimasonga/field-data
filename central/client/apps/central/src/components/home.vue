@@ -56,10 +56,10 @@ const config = inject('config');
 
 #fd-home-help {
   margin-top: 26px;
-  color: #6a7c82;
+  color: var(--text-muted);
   font-size: 13px;
 
-  a { color: #0E7490; font-weight: 600; text-decoration: none;
+  a { color: var(--accent); font-weight: 600; text-decoration: none;
     &:hover { text-decoration: underline; } }
 }
 </style>

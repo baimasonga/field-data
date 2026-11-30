@@ -733,8 +733,8 @@ defineExpose({
 $spacing: 10px;
 $background-color: #fff;
 $radius: 6px;
-$border-color: #cfcfdc;
-$muted-background-color: #f8f8fb;
+$border-color: var(--gray-300);
+$muted-background-color: var(--gray-50);
 
 .geojson-map {
   position: relative;
@@ -756,7 +756,7 @@ $muted-background-color: #f8f8fb;
 
     background-color: #fff;
     border-radius: 4px;
-    color: #0c0c11;
+    color: var(--gray-1000);
     font-size: 12px;
     line-height: 16px;
     padding-block: 6px;
@@ -855,7 +855,7 @@ $muted-background-color: #f8f8fb;
     li, a {
       font-size: 10px;
       line-height: 14px;
-      color: #68687a;
+      color: var(--gray-600);
     }
   }
 }

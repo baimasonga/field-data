@@ -23,9 +23,9 @@ defineOptions({ name: 'OrganizationFooter' });
 .organization-footer {
   margin-top: 32px;
   padding: 24px;
-  border-top: 1px solid #c9d7dc;
-  background: #f6f9fa;
-  color: #405760;
+  border-top: 1px solid var(--border-strong);
+  background: var(--color-canvas);
+  color: var(--text-secondary);
   font-size: 14px;
   line-height: 1.6;
 }
@@ -39,11 +39,11 @@ address {
   font-style: normal;
 }
 a {
-  color: #094b5e;
+  color: var(--accent-active);
   text-decoration: underline;
   text-underline-offset: 3px;
   overflow-wrap: anywhere;
-  &:focus-visible { outline: 2px solid #0e7490; outline-offset: 3px; }
+  &:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 }
 .organization-footer-phones { display: flex; flex-wrap: wrap; gap: 4px 8px; }
 @media (max-width: 600px) {

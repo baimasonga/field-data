@@ -315,12 +315,12 @@ export default {
 #submission-show {
   .record-layout { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(0, 2fr); gap: 24px; align-items: start; margin-bottom: 24px; }
   .record-layout > div { min-width: 0; }
-  .record-layout .page-section { margin-bottom: 0; background: #fff; border: 1px solid #e1e9ec; border-radius: 10px; padding: 20px; }
+  .record-layout .page-section { margin-bottom: 0; background: #fff; border: 1px solid var(--border-default); border-radius: 10px; padding: 20px; }
   .record-layout .page-section-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 18px; }
   .record-layout .page-section-heading > span:first-child { font-size: 18px; font-weight: 700; margin-right: auto; }
   #submission-basic-details .icon-file { display: none; }
   #submission-basic-details dl > div { display: grid; grid-template-columns: 105px minmax(0, 1fr); gap: 12px; padding: 9px 0; }
-  #submission-basic-details dt { font-size: 12px; color: #5a6b71; }
+  #submission-basic-details dt { font-size: 12px; color: var(--text-secondary); }
   #submission-basic-details dd { font-size: 14px; margin: 0; }
   .record-status { display: inline-flex; gap: 6px; vertical-align: middle; margin-left: 10px; font-size: 13px; font-weight: 500; padding: 6px 10px; background: #eaf0f2; border-radius: 6px; }
   #submission-activity-review-button { background: #0c7890; border-color: #0c7890; color: #fff; }

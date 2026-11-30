@@ -83,8 +83,8 @@ const earlier = async () => {
 };
 </script>
 <style scoped>
-.capture-assessment { padding-top: 12px; } a { font-weight: 600; } .outdated { color: #805619; background: #fff7e6; padding: 12px; border-radius: 6px; }
-.assessment-history { padding-left: 20px; } .assessment-history li { padding: 12px 0; } form { background: #f6f9fa; padding: 16px; border-radius: 8px; margin-top: 16px; }
+.capture-assessment { padding-top: 12px; } a { font-weight: 600; } .outdated { color: var(--warning-text); background: #fff7e6; padding: 12px; border-radius: 6px; }
+.assessment-history { padding-left: 20px; } .assessment-history li { padding: 12px 0; } form { background: var(--color-canvas); padding: 16px; border-radius: 8px; margin-top: 16px; }
 fieldset { display: grid; gap: 12px; } label { display: block; } .attestation { display: flex; align-items: flex-start; gap: 8px; }
 h4 { font-size: 16px; font-weight: 700; } p, label { overflow-wrap: anywhere; } .btn { max-width: 100%; white-space: normal; }
 </style>

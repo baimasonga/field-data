@@ -94,7 +94,7 @@ const trendCanvas = ref(null);
 const mapEl = ref(null);
 let chart = null; let map = null;
 
-const RAMP = ['#eef7f9', '#cfe8ed', '#9fd0da', '#5faebf', '#2c8ba1', '#0E7490', '#09566c'];
+const RAMP = ['#e8f3f0', '#cfe7e1', '#a3d0c6', '#6fb3a5', '#3e9585', '#0b6b5e', '#073a34'];
 const rampColor = (value, max) => {
   if (value <= 0 || max <= 0) return RAMP[0];
   const f = Math.sqrt(value / max);
@@ -108,7 +108,7 @@ onMounted(() => nextTick(() => {
       type: 'line',
       data: {
         labels: tr.map(d => new Date(d.day).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })),
-        datasets: [{ data: tr.map(d => d.count), borderColor: '#0E7490', backgroundColor: 'rgba(14,116,144,0.08)', fill: true, tension: 0.35, pointRadius: 2 }]
+        datasets: [{ data: tr.map(d => d.count), borderColor: '#0B6B5E', backgroundColor: 'rgba(11, 107, 94,0.08)', fill: true, tension: 0.35, pointRadius: 2 }]
       },
       options: {
         animation: false,
@@ -157,33 +157,33 @@ onBeforeUnmount(() => {
 
 <style lang="scss">
 .fd-report-body {
-  --b: #e4ebed; --muted: #667a80;
+  --b: var(--border-default); --muted: var(--text-muted);
   background: #fff;
 
-  .rb-head { display: flex; align-items: center; gap: 18px; padding-bottom: 16px; border-bottom: 2px solid #0E7490; margin-bottom: 20px;
+  .rb-head { display: flex; align-items: center; gap: 18px; padding-bottom: 16px; border-bottom: 2px solid var(--accent); margin-bottom: 20px;
     .rb-logo { height: 52px; width: auto; }
-    h1 { font-size: 22px; font-weight: 750; margin: 0; color: #143039; }
+    h1 { font-size: 22px; font-weight: 750; margin: 0; color: var(--text-primary); }
     .rb-meta { margin: 2px 0 0; color: var(--muted); font-size: 13px; } }
 
   .rb-kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 20px;
     .k { border: 1px solid var(--b); border-radius: 10px; padding: 12px 14px;
-      .n { font-size: 22px; font-weight: 750; color: #143039; &.g { color: #1f6e45; } &.r { color: #b3210c; } &.a { color: #9c6209; } }
+      .n { font-size: 22px; font-weight: 750; color: var(--text-primary); &.g { color: var(--success-text); } &.r { color: var(--danger-text); } &.a { color: var(--warning-text); } }
       .l { font-size: 11.5px; color: var(--muted); margin-top: 4px; } }
     @media (max-width: 900px) { grid-template-columns: repeat(3, 1fr); } }
 
   .rb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;
     @media (max-width: 900px) { grid-template-columns: 1fr; } }
   .rb-card { border: 1px solid var(--b); border-radius: 12px; padding: 14px 16px;
-    h2 { font-size: 14px; font-weight: 700; margin: 0 0 12px; color: #143039; } }
+    h2 { font-size: 14px; font-weight: 700; margin: 0 0 12px; color: var(--text-primary); } }
   .rb-chart { height: 240px; position: relative; }
-  .rb-map { height: 300px; background: #f6fafb; border-radius: 8px; }
+  .rb-map { height: 300px; background: var(--color-surface-subtle); border-radius: 8px; }
 
   .rb-table { width: 100%; border-collapse: collapse; font-size: 13px;
     th { text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); padding: 7px 8px; border-bottom: 1px solid var(--b); &.r { text-align: right; } }
-    td { padding: 7px 8px; border-bottom: 1px solid #f1f5f6; &.r { text-align: right; font-variant-numeric: tabular-nums; } }
+    td { padding: 7px 8px; border-bottom: 1px solid var(--color-surface-subtle); &.r { text-align: right; font-variant-numeric: tabular-nums; } }
     tr:last-child td { border-bottom: none; } }
 
-  .rb-foot { margin: 10px 0 0; color: #8fa1a7; font-size: 11.5px; text-align: center; }
+  .rb-foot { margin: 10px 0 0; color: var(--border-strong); font-size: 11.5px; text-align: center; }
 }
 
 @media print {

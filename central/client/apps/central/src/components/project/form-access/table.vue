@@ -176,11 +176,11 @@ export default {
         }
 
         &::before {
-          border-left: 1px solid #f1f1f6;
+          border-left: 1px solid var(--gray-100);
         }
       }
       &:nth-child(2n + 3)::before {
-        background-color: #f1f1f6;
+        background-color: var(--gray-100);
       }
       &:last-child::before {
         display: none;
@@ -193,7 +193,7 @@ export default {
     }
 
     td:nth-child(2n + 3) {
-      background-color: #f1f1f6;
+      background-color: var(--gray-100);
     }
     td:last-child {
       background-color: transparent;

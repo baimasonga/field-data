@@ -150,14 +150,14 @@ export default {
 .diff-item {
   &.outer-item {
     padding: 5px;
-    border-bottom: 1px solid #cfcfdc;
+    border-bottom: 1px solid var(--gray-300);
 
     &:last-child { border-bottom: 0; }
   }
 
   &.inner-item {
     padding: 0px;
-    border-bottom: 1px solid #e0e0ea;
+    border-bottom: 1px solid var(--gray-200);
 
     &:last-child { border-bottom: 0; }
   }
@@ -168,13 +168,13 @@ export default {
 
   .full-path {
     font-size: 11px;
-    color: #333340;
+    color: var(--gray-800);
     letter-spacing: -0.02em;
     margin: 10px 10px -5px 10px;
   }
 
   .field-separator, .field-counter{
-    color: #8a8a9c;
+    color: var(--gray-500);
   }
 
   .diff-details {
@@ -195,12 +195,12 @@ export default {
   }
 
   .field-name {
-    color: #0c0c11;
+    color: var(--gray-1000);
     @include text-overflow-ellipsis;
   }
 
   .old-to-new { margin: 0 10px; }
-  .icon-arrow-circle-right { color: #8a8a9c; padding: 10px; }
+  .icon-arrow-circle-right { color: var(--gray-500); padding: 10px; }
 
   .data-old { color: $color-danger-dark; }
   .data-new { color: $color-success-dark; }
@@ -221,7 +221,7 @@ export default {
   .added { color: $color-success-dark; }
 
   .data-empty {
-    background-color: #adadbf;
+    background-color: var(--gray-400);
     color: white;
     padding: 2px 5px 3px;
     border-radius: 2px;

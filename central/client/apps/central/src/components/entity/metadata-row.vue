@@ -118,7 +118,7 @@ defineEmits(['selectionChanged']);
     &:empty { width: 75px; }
   }
   .updates {
-    color: #68687a;
+    color: var(--gray-600);
     margin-left: auto;
     width: 41px;
 

@@ -50,7 +50,7 @@ const remove = () => perform(async () => {
 });
 </script>
 <style scoped>
-.offline-page { border: 1px solid #d8e5e9; border-radius: 12px; background: #fff; padding: 20px; margin: 24px 0; }
+.offline-page { border: 1px solid var(--border-default); border-radius: 12px; background: #fff; padding: 20px; margin: 24px 0; }
 .offline-page h2 { font-size: 20px; margin-top: 0; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 </style>

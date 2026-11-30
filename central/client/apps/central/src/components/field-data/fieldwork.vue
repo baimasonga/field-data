@@ -480,10 +480,10 @@ const disconnect = async () => {
 .fieldwork { max-width: 760px; margin: 24px auto; padding: 0 12px; overflow-wrap: anywhere; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 .tasks { list-style: none; padding: 0; }
-.tasks > li { border: 1px solid #d8e5e9; border-radius: 12px; background: #fff; padding: 20px; margin-top: 16px; }
+.tasks > li { border: 1px solid var(--border-default); border-radius: 12px; background: #fff; padding: 20px; margin-top: 16px; }
 .tasks h3 { font-size: 18px; margin-top: 0; }
 .itinerary-stops { padding-left: 20px; }
-.itinerary-stops li { padding: 12px 0; border-bottom: 1px solid #e5edef; }
+.itinerary-stops li { padding: 12px 0; border-bottom: 1px solid var(--border-subtle); }
 .tasks h2 { font-size: 20px; margin-top: 0; }
 .question { white-space: pre-wrap; }
   .hash { overflow-wrap: anywhere; }

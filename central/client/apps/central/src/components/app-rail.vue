@@ -102,7 +102,7 @@ export default {
 #app-rail {
   align-self: flex-start;
   background: #fff;
-  border-right: 1px solid #e0e0ea;
+  border-right: 1px solid var(--gray-200);
   display: flex;
   flex: 0 0 196px;
   flex-direction: column;
@@ -119,7 +119,7 @@ export default {
   .rail-link {
     align-items: center;
     border-radius: 8px;
-    color: #303047;
+    color: var(--gray-800);
     display: flex;
     font-size: 14px;
     font-weight: 500;
@@ -130,27 +130,27 @@ export default {
     transition: background-color 120ms ease, color 120ms ease;
 
     > span:first-child { font-size: 18px; width: 20px; }
-    &:hover, &:focus { background: #f4f2ff; color: #4b3ccb; }
+    &:hover, &:focus { background: var(--accent-subtle-bg); color: var(--accent-hover); }
     &:focus-visible { box-shadow: var(--ring-focus); outline: none; }
-    &.active { background: #eeebff; color: #513ee8; font-weight: 650; }
+    &.active { background: var(--accent-subtle-bg); color: var(--accent); font-weight: 650; }
   }
   // Administration is set up once and then left alone, so it sits away from
   // the work rather than in the middle of it.
-  .rail-admin { border-top: 1px solid #e9e9f1; margin-top: auto; padding-top: 12px; }
+  .rail-admin { border-top: 1px solid var(--gray-150); margin-top: auto; padding-top: 12px; }
 
   // Its destinations, shown while the section is open. Indented to the width
   // of the icons above so the labels line up with them.
   .rail-child {
     border-radius: 6px;
-    color: #4d4d5c;
+    color: var(--gray-700);
     display: block;
     font-size: 13px;
     padding: 6px 16px 6px 50px;
     text-decoration: none;
 
-    &:hover, &:focus { background: #f4f2ff; color: #4b3ccb; }
+    &:hover, &:focus { background: var(--accent-subtle-bg); color: var(--accent-hover); }
     &:focus-visible { box-shadow: var(--ring-focus); outline: none; }
-    &.active { background: #eeebff; color: #513ee8; font-weight: 600; }
+    &.active { background: var(--accent-subtle-bg); color: var(--accent); font-weight: 600; }
   }
   .sr-only { display: none; }
   .active .sr-only { display: block; }
@@ -160,7 +160,7 @@ export default {
 // becomes a scrolling row above the content.
 @media (max-width: 991px) {
   #app-rail {
-    border-bottom: 1px solid #e0e0ea;
+    border-bottom: 1px solid var(--gray-200);
     border-right: 0;
     flex-direction: row;
     height: auto;

@@ -168,7 +168,7 @@ load();
 label { display: block; margin: 12px 0; }
 fieldset { min-width: 0; }
 .findings-items { padding-left: 0; list-style: none; }
-.findings-items li { margin: 12px 0; padding: 0 0 12px 10px; border-bottom: 1px solid #ddd; border-left: 3px solid #e9e9f1; }
+.findings-items li { margin: 12px 0; padding: 0 0 12px 10px; border-bottom: 1px solid #ddd; border-left: 3px solid var(--gray-150); }
 .findings-items li.outcome-concern { border-left-color: #f29e00; }
 .finding-head { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; }
 .finding-form { color: #666; font-size: 12px; }

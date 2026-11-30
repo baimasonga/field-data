@@ -79,7 +79,7 @@ const hovered = ref(null);
 
 // gradient --iris-600. 5.78 to one against the panel, so a bar is legible as a
 // shape and not only as a length.
-const DEFAULT_FILL = '#5d4ee0';
+const DEFAULT_FILL = '#0b6b5e';
 
 const total = computed(() => props.data.reduce((sum, row) => sum + row.count, 0));
 const max = computed(() => Math.max(1, ...props.data.map((row) => row.count)));
@@ -139,7 +139,7 @@ defineExpose({ n });
     grid-template-columns: minmax(90px, 22%) 1fr auto auto;
     padding: 3px 6px;
 
-    &:hover, &:focus { background-color: #f8f8fb; outline: none; } // gradient --gray-50
+    &:hover, &:focus { background-color: var(--gray-50); outline: none; } // gradient --gray-50
     &:focus-visible { box-shadow: 0 0 0 2px #aba3f4; }             // gradient --iris-300
   }
 

@@ -152,7 +152,7 @@ watch(() => [props.projectId, props.investigationId, props.revision], load, { im
 onBeforeUnmount(() => { generation += 1; pending.value = null; inspection.value = null; });
 </script>
 <style scoped>
-.investigation-cases { margin: 20px 0; padding: 16px 0; border-top: 1px solid #dce5e9; border-bottom: 1px solid #dce5e9; }
+.investigation-cases { margin: 20px 0; padding: 16px 0; border-top: 1px solid var(--border-default); border-bottom: 1px solid var(--border-default); }
 form { max-width: 600px; margin: 12px 0; } label { display: block; margin: 10px 0; font-weight: normal; } li,p,a { overflow-wrap: anywhere; } button { white-space: normal; margin: 4px 0; }
 .linked-cases { padding-left: 20px; } .linked-cases > li { padding: 12px 0; border-bottom: 1px solid #e5eaed; } h5 { font-size: 15px; font-weight: bold; } summary { cursor: pointer; padding: 8px 0; }
 </style>

@@ -83,8 +83,8 @@ const statCards = computed(() => {
   margin-bottom: 6px;
 
   .fd-greet {
-    h1 { font-size: 25px; font-weight: 750; letter-spacing: -0.015em; margin: 0 0 4px; color: #12303a; }
-    p { margin: 0 0 22px; color: #5f7278; font-size: 15px; }
+    h1 { font-size: 25px; font-weight: 750; letter-spacing: -0.015em; margin: 0 0 4px; color: var(--text-primary); }
+    p { margin: 0 0 22px; color: var(--text-muted); font-size: 15px; }
   }
 
   .fd-home-stats {
@@ -97,23 +97,23 @@ const statCards = computed(() => {
   }
   .fd-hstat {
     background: #fff;
-    border: 1px solid #e4ebed;
+    border: 1px solid var(--border-default);
     border-radius: 12px;
     padding: 15px 18px 17px;
     box-shadow: 0 1px 2px rgba(18, 48, 58, 0.05);
 
     .fd-hstat-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
-    .l { font-size: 12.5px; color: #5f7278; font-weight: 600; }
+    .l { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
     .fd-hstat-icon {
       width: 32px; height: 32px; border-radius: 9px; flex-shrink: 0;
       display: inline-flex; align-items: center; justify-content: center;
       svg { width: 16px; height: 16px; }
-      &.tone-blue { background: #e3f0f6; color: #1C6FA6; }
-      &.tone-teal { background: #e0f0f2; color: #0E7490; }
-      &.tone-green { background: #e2f3ea; color: #2E8B5A; }
-      &.tone-violet { background: #eee9f7; color: #6b4fb0; }
+      &.tone-blue { background: var(--accent-subtle-bg); color: var(--info-text); }
+      &.tone-teal { background: #e0f0f2; color: var(--accent); }
+      &.tone-green { background: var(--success-bg); color: var(--success-text); }
+      &.tone-violet { background: var(--accent-subtle-bg); color: var(--accent-hover); }
     }
-    .n { font-size: 27px; font-weight: 750; letter-spacing: -0.01em; line-height: 1; color: #12303a; }
+    .n { font-size: 27px; font-weight: 750; letter-spacing: -0.01em; line-height: 1; color: var(--text-primary); }
   }
 }
 </style>
@@ -142,7 +142,7 @@ const statCards = computed(() => {
 
 <style lang="scss">
 #fd-home-summary {
-  .fd-home-stats { display: flex; flex-wrap: wrap; gap: 0; background: #fff; border: 1px solid #e1e9ec; border-radius: 10px; margin-bottom: 24px; }
+  .fd-home-stats { display: flex; flex-wrap: wrap; gap: 0; background: #fff; border: 1px solid var(--border-default); border-radius: 10px; margin-bottom: 24px; }
   .fd-hstat { display: flex; align-items: center; gap: 14px; flex: 1 1 180px; box-shadow: none; border: 0; border-radius: 0; padding: 14px 18px; }
   .fd-hstat-top { margin: 0; gap: 10px; align-items: center; }
   .fd-hstat:has(.stat-unavailable) { flex-direction: column; align-items: flex-start; gap: 6px; }

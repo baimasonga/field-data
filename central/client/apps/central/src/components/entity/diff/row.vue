@@ -75,7 +75,7 @@ const newValue = name === 'label' ? entityVersion.label : entityVersion.data[nam
 
   .empty {
     @include italic;
-    color: #8a8a9c;
+    color: var(--gray-500);
   }
   .value {
     overflow-wrap: break-word;

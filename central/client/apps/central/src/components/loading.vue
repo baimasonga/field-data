@@ -24,7 +24,7 @@ defineProps({
 
 <style lang="scss">
 .loading {
-  color: #8a8a9c;
+  color: var(--gray-500);
   margin-bottom: 10px;
   text-align: center;
 }

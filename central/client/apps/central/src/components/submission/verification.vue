@@ -693,8 +693,8 @@ const coverageText = (counts, kind) => COVERAGE_ORDER[kind]
   }
 
   .kpi-card {
-    background-color: #f8f8fb;            // gradient --gray-50
-    border: 1px solid #e9e9f1;            // gradient --gray-150
+    background-color: var(--gray-50);            // gradient --gray-50
+    border: 1px solid var(--gray-150);            // gradient --gray-150
     border-radius: 8px;
     flex: 1 1 160px;
     padding: 16px 18px;
@@ -749,7 +749,7 @@ const coverageText = (counts, kind) => COVERAGE_ORDER[kind]
   }
 
   .run-report {
-    background-color: #f1f1f6;            // gradient --gray-100
+    background-color: var(--gray-100);            // gradient --gray-100
     border-radius: 6px;
     color: $color-text-secondary;
     font-size: 13px;
@@ -762,7 +762,7 @@ const coverageText = (counts, kind) => COVERAGE_ORDER[kind]
   .finding-list { list-style: none; margin: 0; padding: 0; }
 
   .finding {
-    border: 1px solid #e9e9f1;            // gradient --gray-150
+    border: 1px solid var(--gray-150);            // gradient --gray-150
     border-left-width: 3px;
     border-radius: 6px;
     margin-bottom: 12px;
@@ -770,8 +770,8 @@ const coverageText = (counts, kind) => COVERAGE_ORDER[kind]
 
     // The left edge carries the state, and the icon and the words beside it
     // say the same thing, so colour is never the only channel.
-    &.outcome-concern { border-left-color: #a86f14; }  // gradient --warning-text
-    &.outcome-inconclusive { border-left-color: #8a8a9c; } // gradient --gray-500
+    &.outcome-concern { border-left-color: var(--warning-text); }  // gradient --warning-text
+    &.outcome-inconclusive { border-left-color: var(--gray-500); } // gradient --gray-500
     &.outcome-withdrawn { border-left-color: #d6d6e0; } // gradient --gray-200
   }
 
@@ -854,14 +854,14 @@ const coverageText = (counts, kind) => COVERAGE_ORDER[kind]
   }
 
   .finding-decision {
-    border-top: 1px solid #f1f1f6;        // gradient --gray-100
+    border-top: 1px solid var(--gray-100);        // gradient --gray-100
     color: $color-text-secondary;
     font-size: 13px;
     padding-top: 10px;
   }
 
   .finding-review {
-    border-top: 1px solid #f1f1f6;        // gradient --gray-100
+    border-top: 1px solid var(--gray-100);        // gradient --gray-100
     display: flex;
     flex-wrap: wrap;
     gap: 8px;

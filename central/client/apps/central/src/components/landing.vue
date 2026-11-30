@@ -184,20 +184,20 @@ const featureIcons = [
 .fd-public-landing #fd-main-content.container-fluid { padding: 0; margin: 0; width: 100%; max-width: none; }
 .fd-public-landing .organization-footer { margin-top: 0; }
 #landing {
-  --accent: #0e7490;
-  --accent-hover: #0b5e75;
-  --text-primary: #143039;
-  --text-secondary: #405760;
-  --text-muted: #526a73;
+  --accent: var(--accent);
+  --accent-hover: var(--accent-hover);
+  --text-primary: var(--text-primary);
+  --text-secondary: var(--text-secondary);
+  --text-muted: var(--text-muted);
   --color-canvas: #fff;
   --color-surface: #fff;
-  --color-surface-subtle: #f6f9fa;
-  --border-default: #c9d7dc;
+  --color-surface-subtle: var(--color-canvas);
+  --border-default: var(--border-strong);
   --landing-inverse-bg: #06313e;
   --landing-inverse-text: #fff;
   --landing-inverse-secondary: #c5e1e9;
-  --landing-soft-bg: #e6f1f4;
-  --landing-link: #094b5e;
+  --landing-soft-bg: var(--accent-subtle-bg);
+  --landing-link: var(--accent-active);
   color: var(--text-primary);
   background: var(--color-canvas);
   font-family: var(--font-sans);

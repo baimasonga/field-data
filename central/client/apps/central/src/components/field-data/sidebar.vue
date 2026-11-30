@@ -6,24 +6,37 @@ This file is part of Field Data, a distribution of ODK Central. It is subject to
 the license terms in the LICENSE file found in the top-level directory of this
 distribution and at https://www.apache.org/licenses/LICENSE-2.0.
 
-The Field Data left navigation rail. Links point at real Field Data routes; groups
-whose features don't exist yet in Field Data are intentionally omitted rather than
-shown as dead links.
+The Field Data navigation rail. Daily work sits in four short groups; the
+administrative pages are folded into one Admin disclosure so the rail fits on a
+laptop screen without scrolling. Every link points at a real route.
 -->
 <template>
   <aside id="fd-sidebar" :class="{ 'mobile-open': mobileOpen }" @keydown.esc="closeMenu">
     <div class="fd-brand">
-      <img src="../../assets/images/field-data-logo.png" alt="Field Data">
-      <span class="fd-brand-sub">{{ $t('platform') }}</span>
+      <router-link to="/" class="fd-brand-link">
+        <span class="fd-brand-mark"><img src="../../assets/images/field-data-mark.png" alt=""></span>
+        <span class="fd-brand-text">
+          <span class="fd-brand-name">Field Data</span>
+          <span class="fd-brand-sub">{{ $t('platform') }}</span>
+        </span>
+      </router-link>
+      <button ref="menuToggle" type="button" class="fd-menu-toggle"
+        :aria-expanded="mobileOpen" aria-controls="fd-primary-nav"
+        :aria-label="mobileOpen ? $t('closeMenu') : $t('openMenu')"
+        @click="mobileOpen = !mobileOpen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path v-if="mobileOpen" d="M6 6l12 12M18 6L6 18"/>
+          <path v-else d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
     </div>
 
-    <button ref="menuToggle" type="button" class="fd-menu-toggle btn btn-default" :aria-expanded="mobileOpen" aria-controls="fd-primary-nav" @click="mobileOpen = !mobileOpen">{{ mobileOpen ? 'Close navigation' : 'Open navigation' }}</button>
-    <nav id="fd-primary-nav" class="fd-nav" aria-label="Primary navigation">
-      <template v-for="group of groups" :key="group.key">
-        <p v-if="group.items.some(i => i.show)" class="fd-nav-heading">{{ group.label }}</p>
-        <router-link v-for="item of group.items.filter(i => i.show)" :key="item.to"
-          :to="item.to" class="fd-nav-item"
-          :class="{ active: isActive(item) }" :aria-current="isActive(item) ? 'page' : undefined">
+    <nav id="fd-primary-nav" class="fd-nav" :aria-label="$t('primaryNavigation')">
+      <template v-for="group of visibleGroups" :key="group.key">
+        <p v-if="group.label" class="fd-nav-heading">{{ group.label }}</p>
+        <router-link v-for="item of group.items" :key="item.to" :to="item.to"
+          class="fd-nav-item" :class="{ active: isActive(item) }"
+          :aria-current="isActive(item) ? 'page' : undefined">
           <!-- Icons come from the static iconPaths map below. -->
           <!-- eslint-disable vue/no-v-html -->
           <svg class="fd-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -33,15 +46,33 @@ shown as dead links.
           <span class="fd-nav-label">{{ item.label }}</span>
         </router-link>
       </template>
+
+      <details v-if="adminItems.length !== 0" class="fd-nav-admin" :open="adminActive || undefined">
+        <summary class="fd-nav-item">
+          <!-- eslint-disable vue/no-v-html -->
+          <svg class="fd-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            aria-hidden="true" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            v-html="iconPaths.settings"/>
+          <!-- eslint-enable vue/no-v-html -->
+          <span class="fd-nav-label">{{ $t('group.admin') }}</span>
+          <svg class="fd-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </summary>
+        <router-link v-for="item of adminItems" :key="item.to" :to="item.to"
+          class="fd-nav-item fd-nav-sub" :class="{ active: isActive(item) }"
+          :aria-current="isActive(item) ? 'page' : undefined">
+          <span class="fd-nav-label">{{ item.label }}</span>
+        </router-link>
+      </details>
     </nav>
 
-    <div class="fd-status">
-      <span class="fd-status-dot" style="background: #64748b"></span>
-      <div class="fd-status-text">
-        <span class="fd-status-title">Service status available in Operations</span>
-        <span class="fd-status-ver">Field Data {{ version }}</span>
-      </div>
-    </div>
+    <router-link v-if="currentUser.dataExists" to="/account/edit" class="fd-account"
+      :class="{ active: route.path === '/account/edit' }">
+      <span class="fd-avatar" aria-hidden="true">{{ initials }}</span>
+      <span class="fd-account-text">
+        <span class="fd-account-name">{{ currentUser.displayName }}</span>
+        <span class="fd-account-sub">{{ $t('accountSettings') }}<template v-if="version"> · {{ version }}</template></span>
+      </span>
+    </router-link>
   </aside>
 </template>
 
@@ -65,107 +96,124 @@ const { currentUser, centralVersion } = useRequestData();
 const can = (verb) => currentUser.dataExists && currentUser.can(verb);
 const version = computed(() => (centralVersion.dataExists
   ? (centralVersion.versionText || '').split('\n')[0].replace(/^v/, '') : ''));
+const initials = computed(() => {
+  const name = currentUser.dataExists ? (currentUser.displayName || '') : '';
+  const words = name.replace(/@.*/, '').split(/[\s._-]+/).filter(Boolean);
+  return words.slice(0, 2).map(w => w[0].toUpperCase()).join('') || '?';
+});
 
 const iconPaths = {
-  dashboard: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
+  home: '<path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
   projects: '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
+  submissions: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>',
+  map: '<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
+  stats: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  explore: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+  report: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 17l3-4 2 2 3-5"/>',
   media: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
-  explore: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
-  templates: '<path d="M4 4h7v7H4z"/><path d="M13 4h7v7h-7z"/><path d="M4 13h7v7H4z"/><path d="M13 13h7v7h-7z"/>',
   review: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
-  cleaning: '<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/><path d="M5 21h14"/>',
-  team: '<circle cx="12" cy="8" r="6"/><polyline points="8.5 13 7 22 12 19 17 22 15.5 13"/>',
-  cases: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
-  report: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 17l3-4 2 2 3-5"/>',
-  assignments: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 15l2 2 4-4"/>',
-  users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
-  dhis2: '<path d="M4 4h6v6H4z"/><path d="M14 4h6v6h-6z"/><path d="M4 14h6v6H4z"/><path d="M14 14h6v6h-6z"/><path d="M10 7h4"/><path d="M7 10v4"/><path d="M17 10v4"/><path d="M10 17h4"/>',
-  webhooks: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>',
-  audits: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
-  backups: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>',
+  cleaning: '<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>',
+  cases: '<path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5"/><path d="M14 3h7v7M10 14L21 3"/>',
+  assignments: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M9 15l2 2 4-4"/>',
+  team: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
   settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'
 };
 
 const groups = computed(() => [
   {
-    key: 'main', label: t('group.overview'), items: [
-      { to: '/field-data', icon: 'dashboard', label: t('nav.dashboard'), show: true, exact: true },
-      { to: '/field-data/review', icon: 'review', label: t('nav.review'), show: true },
-      { to: '/field-data/report', icon: 'report', label: t('nav.report'), show: true }
+    key: 'main', label: null, items: [
+      { to: '/', icon: 'home', label: t('nav.home'), show: true, exact: true },
+      { to: '/projects', icon: 'projects', label: t('nav.projects'), show: true, prefixes: ['/projects/'] }
     ]
   },
   {
-    key: 'collection', label: t('group.collection'), items: [
-      { to: '/', icon: 'projects', label: t('nav.projects'), show: true, exact: true },
-      { to: '/field-data/form-builder', icon: 'templates', label: 'Form Builder', show: true },
-      { to: '/field-data/templates', icon: 'templates', label: t('nav.templates'), show: can('project.create') },
-      { to: '/field-data/catalog', icon: 'report', label: 'Public catalogue', show: can('project.create') },
-      { to: '/field-data/analysis', icon: 'explore', label: 'Analysis', show: true },
+    key: 'data', label: t('group.data'), items: [
+      { to: '/submissions', icon: 'submissions', label: t('nav.submissions'), show: true },
+      { to: '/maps', icon: 'map', label: t('nav.maps'), show: true },
+      { to: '/field-data', icon: 'stats', label: t('nav.dashboard'), show: true, exact: true },
+      { to: '/field-data/analysis', icon: 'stats', label: t('nav.analysis'), show: true },
       { to: '/field-data/explore', icon: 'explore', label: t('nav.explore'), show: true },
+      { to: '/field-data/report', icon: 'report', label: t('nav.report'), show: true },
       { to: '/field-data/media', icon: 'media', label: t('nav.media'), show: can('project.create') }
     ]
   },
   {
-    key: 'casework', label: t('group.casework'), items: [
+    key: 'quality', label: t('group.quality'), items: [
+      { to: '/field-data/review', icon: 'review', label: t('nav.review'), show: true },
       { to: '/field-data/cleaning', icon: 'cleaning', label: t('nav.cleaning'), show: can('project.create') },
-      { to: '/field-data/cases', icon: 'cases', label: t('nav.cases'), show: can('project.create') },
-      { to: '/field-data/assignments', icon: 'assignments', label: t('nav.assignments'), show: can('project.create') }
+      { to: '/field-data/cases', icon: 'cases', label: t('nav.cases'), show: can('project.create') }
     ]
   },
   {
-    key: 'access', label: t('group.access'), items: [
-      { to: '/users', icon: 'users', label: t('nav.users'), show: can('user.list') },
+    key: 'operations', label: t('group.operations'), items: [
+      { to: '/field-data/assignments', icon: 'assignments', label: t('nav.assignments'), show: can('project.create') },
       { to: '/field-data/team', icon: 'team', label: t('nav.team'), show: true }
-    ]
-  },
-  {
-    key: 'system', label: t('group.system'), items: [
-      { to: '/field-data/dhis2', icon: 'dhis2', label: t('nav.dhis2'), show: can('project.create') },
-      { to: '/field-data/webhooks', icon: 'webhooks', label: t('nav.webhooks'), show: can('config.set') },
-      { to: '/system/audits', icon: 'audits', label: t('nav.audits'), show: can('audit.read') },
-      { to: '/field-data/operations', icon: 'settings', label: 'Operations', show: can('backup.run') },
-      { to: '/field-data/backups', icon: 'backups', label: t('nav.backups'), show: can('backup.run') },
-      { to: '/account/edit', icon: 'settings', label: t('nav.settings'), show: true }
     ]
   }
 ]);
 
-const isActive = (item) => (item.exact
-  ? route.path === item.to
-  : route.path === item.to || route.path.startsWith(`${item.to}/`));
+const visibleGroups = computed(() => groups.value
+  .map(group => ({ ...group, items: group.items.filter(i => i.show) }))
+  .filter(group => group.items.length !== 0));
+
+const adminItems = computed(() => [
+  { to: '/users', label: t('nav.users'), show: can('user.list') },
+  { to: '/field-data/form-builder', label: t('nav.formBuilder'), show: true },
+  { to: '/field-data/templates', label: t('nav.templates'), show: can('project.create') },
+  { to: '/field-data/catalog', label: t('nav.catalog'), show: can('project.create') },
+  { to: '/field-data/dhis2', label: t('nav.dhis2'), show: can('project.create') },
+  { to: '/field-data/webhooks', label: t('nav.webhooks'), show: can('config.set') },
+  { to: '/system/audits', label: t('nav.audits'), show: can('audit.read') },
+  { to: '/field-data/operations', label: t('nav.operations'), show: can('backup.run') },
+  { to: '/field-data/backups', label: t('nav.backups'), show: can('backup.run') }
+].filter(i => i.show));
+
+const isActive = (item) => {
+  if (item.exact) return route.path === item.to;
+  if (route.path === item.to || route.path.startsWith(`${item.to}/`)) return true;
+  return (item.prefixes ?? []).some(p => route.path.startsWith(p));
+};
+const adminActive = computed(() => adminItems.value.some(isActive));
 </script>
 
 <i18n lang="json5">
 {
   "en": {
-    "platform": "Field Data Platform",
-    "operational": "All Systems Operational",
+    "platform": "Field operations",
+    "primaryNavigation": "Primary navigation",
+    "openMenu": "Open navigation",
+    "closeMenu": "Close navigation",
+    "accountSettings": "Account",
     "group": {
-      "overview": "Overview",
-      "collection": "Data Collection",
-      "casework": "Case Management",
-      "access": "Users & Access",
-      "integrations": "Integrations",
-      "system": "System"
+      "data": "Data",
+      "quality": "Quality",
+      "operations": "Field operations",
+      "admin": "Admin"
     },
     "nav": {
-      "dashboard": "Dashboard",
-      "review": "Review Queue",
-      "cleaning": "Data Cleaning",
-      "report": "Reports",
+      "home": "Home",
       "projects": "Projects",
-      "templates": "Project Templates",
-      "explore": "Data Explorer",
+      "submissions": "Submissions",
+      "maps": "Map",
+      "dashboard": "Statistics",
+      "analysis": "Analysis",
+      "explore": "Data explorer",
+      "report": "Reports",
+      "media": "Media",
+      "review": "Review",
+      "cleaning": "Cleaning",
       "cases": "Cases",
       "assignments": "Assignments",
-      "team": "Field Teams",
-      "media": "Media Library",
+      "team": "Teams",
       "users": "Users",
-      "dhis2": "DHIS2 Mapping",
+      "formBuilder": "Form builder",
+      "templates": "Project templates",
+      "catalog": "Public catalogue",
+      "dhis2": "DHIS2 mapping",
       "webhooks": "Webhooks",
-      "audits": "Audit Logs",
-      "backups": "Backups",
-      "settings": "Settings"
+      "audits": "Audit log",
+      "operations": "Operations",
+      "backups": "Backups"
     }
   }
 }
@@ -173,58 +221,106 @@ const isActive = (item) => (item.exact
 
 <style lang="scss">
 #fd-sidebar {
-  --sb-bg: #ffffff;
-  --sb-border: #e4ebed;
-  --sb-teal: #0E7490;
-  --sb-muted: #6a7c82;
-  width: 248px;
-  flex: 0 0 248px;
-  background: var(--sb-bg);
-  border-right: 1px solid var(--sb-border);
+  width: 232px;
+  flex: 0 0 232px;
+  background: var(--night);
+  color: var(--night-text);
   height: 100vh;
   position: sticky;
   top: 0;
   display: flex;
   flex-direction: column;
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--night-line) transparent;
+
+  a { text-decoration: none; }
+  :focus-visible { outline: 2px solid var(--brand-200); outline-offset: 2px; box-shadow: none; }
 
   .fd-brand {
     display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 18px 20px 16px;
-    border-bottom: 1px solid var(--sb-border);
-    img { height: 40px; width: auto; align-self: flex-start; }
-    .fd-brand-sub { font-size: 11px; color: var(--sb-muted); letter-spacing: 0.02em; }
+    align-items: center;
+    gap: 8px;
+    padding: 18px 16px 14px;
+  }
+  .fd-brand-link { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; color: #fff; }
+  .fd-brand-mark {
+    width: 34px; height: 34px; flex: none; border-radius: 9px; background: #fff;
+    display: flex; align-items: center; justify-content: center;
+    img { width: 28px; height: 28px; }
+  }
+  .fd-brand-text { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+  .fd-brand-name { color: #fff; font-weight: 650; font-size: 15px; }
+  .fd-brand-sub { font-size: 12px; color: var(--night-muted); }
+
+  .fd-menu-toggle {
+    display: none;
+    width: 44px; height: 44px; border: 1px solid var(--night-line); border-radius: 8px;
+    background: transparent; color: #fff; align-items: center; justify-content: center;
+    svg { width: 20px; height: 20px; }
   }
 
-  .fd-nav { flex: 1 1 auto; padding: 12px 12px 20px; }
+  .fd-nav { flex: 1 1 auto; padding: 4px 12px 16px; }
   .fd-nav-heading {
-    font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em;
-    color: var(--sb-muted); font-weight: 700; margin: 16px 10px 6px;
+    font-size: 12px; font-weight: 600; color: var(--night-muted);
+    margin: 16px 10px 4px;
   }
   .fd-nav-item {
-    display: flex; align-items: center; gap: 11px;
-    padding: 9px 12px; border-radius: 9px; margin-bottom: 2px;
-    color: #2a3b41; font-size: 14px; font-weight: 500; text-decoration: none;
-    &:hover { background: #f1f6f7; color: var(--sb-teal); }
-    &.active { background: #e6f1f4; color: var(--sb-teal); font-weight: 600; }
-    .fd-nav-icon { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.85; }
-    &.active .fd-nav-icon { opacity: 1; }
+    display: flex; align-items: center; gap: 10px;
+    min-height: 38px; padding: 0 10px; border-radius: 8px; margin-bottom: 1px;
+    color: var(--night-text); font-size: 14px; font-weight: 500;
+    cursor: pointer;
+    transition: background-color .12s ease, color .12s ease;
+    &:hover { background: var(--night-raised); color: #fff; }
+    &.active { background: var(--night-raised); color: #fff; font-weight: 600; }
+    .fd-nav-icon { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.8; }
+    &.active .fd-nav-icon { opacity: 1; color: var(--brand-200); }
+    .fd-nav-label { flex: 1; min-width: 0; }
   }
 
-  .fd-status {
-    display: flex; align-items: center; gap: 10px;
-    margin: 10px 14px 16px; padding: 12px 14px;
-    background: #eef6f1; border: 1px solid #d6e9dd; border-radius: 10px;
-    .fd-status-dot { width: 9px; height: 9px; border-radius: 50%; background: #2E8B5A; box-shadow: 0 0 0 3px rgba(46,139,90,0.18); flex-shrink: 0; }
-    .fd-status-text { display: flex; flex-direction: column; line-height: 1.3; }
-    .fd-status-title { font-size: 12.5px; font-weight: 600; color: #1f6e45; }
-    .fd-status-ver { font-size: 11px; color: var(--sb-muted); }
+  .fd-nav-admin {
+    margin-top: 12px; border: 0; padding: 0; background: transparent; border-radius: 0;
+    > summary { list-style: none; font-weight: 500; }
+    > summary::-webkit-details-marker { display: none; }
+    .fd-nav-chevron { width: 16px; height: 16px; opacity: 0.7; transition: transform .15s ease; }
+    &[open] .fd-nav-chevron { transform: rotate(90deg); }
+    &[open] > summary { margin-bottom: 2px; }
   }
+  .fd-nav-sub { padding-left: 38px; min-height: 34px; font-size: 13.5px; }
+
+  .fd-account {
+    display: flex; align-items: center; gap: 10px;
+    margin: 0 12px 14px; padding: 12px 10px 0;
+    border-top: 1px solid var(--night-line);
+    color: var(--night-text);
+    &:hover .fd-account-name, &.active .fd-account-name { color: #fff; text-decoration: underline; }
+  }
+  .fd-avatar {
+    width: 32px; height: 32px; flex: none; border-radius: 999px;
+    background: var(--night-line); color: #fff; font-size: 13px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .fd-account-text { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+  .fd-account-name { color: #fff; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fd-account-sub { font-size: 12px; color: var(--night-muted); }
 }
 
 @media (max-width: 900px) {
+  .fd-shell #fd-sidebar {
+    width: 100%; flex-basis: auto; height: auto; position: sticky; top: 0; z-index: 1000;
+    overflow: visible;
+    .fd-brand { padding: 10px 16px; }
+    .fd-menu-toggle { display: inline-flex; }
+    .fd-nav, .fd-account { display: none; }
+    &.mobile-open {
+      max-height: 100vh; overflow-y: auto;
+      .fd-nav { display: block; }
+      .fd-account { display: flex; }
+    }
+    .fd-nav-item { min-height: 44px; }
+  }
+}
+@media print {
   #fd-sidebar { display: none; }
 }
 </style>

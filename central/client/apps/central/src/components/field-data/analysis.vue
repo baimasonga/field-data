@@ -231,6 +231,6 @@ request({ method: 'GET', url: '/v1/projects', extended: true }).then(({ data }) 
 </script>
 <style lang="scss">
 #fd-analysis { .analysis-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin: 16px 0; }
-  label { min-width: 160px; } .column-option { display: inline-block; margin: 8px; } .analysis-table { overflow-x: auto; } .analysis-bar { display: inline-block; height: 10px; background: #0e7490; margin-right: 8px; }
+  label { min-width: 160px; } .column-option { display: inline-block; margin: 8px; } .analysis-table { overflow-x: auto; } .analysis-bar { display: inline-block; height: 10px; background: var(--accent); margin-right: 8px; }
 }
 </style>

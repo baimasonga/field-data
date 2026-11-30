@@ -334,12 +334,12 @@ const removeMember = (org, member) => {
   }
 
   .org-card {
-    border: 1px solid #e9e9f1;             // gradient --gray-150
+    border: 1px solid var(--gray-150);             // gradient --gray-150
     border-radius: 6px;
     margin-bottom: 12px;
     padding: 14px 16px;
 
-    &.archived { background-color: #f8f8fb; }  // gradient --gray-50
+    &.archived { background-color: var(--gray-50); }  // gradient --gray-50
   }
 
   .org-head {
@@ -395,7 +395,7 @@ const removeMember = (org, member) => {
   }
 
   .person-results {
-    border: 1px solid #e9e9f1;           // gradient --gray-150
+    border: 1px solid var(--gray-150);           // gradient --gray-150
     border-radius: 4px;
     list-style: none;
     margin: 4px 0 0;
@@ -410,14 +410,14 @@ const removeMember = (org, member) => {
       width: 100%;
 
       &.chosen {
-        background-color: #f1f1f6;       // gradient --gray-100
+        background-color: var(--gray-100);       // gradient --gray-100
         font-weight: 600;
       }
     }
   }
 
   .role-note {
-    background-color: #f1f1f6;             // gradient --gray-100
+    background-color: var(--gray-100);             // gradient --gray-100
     border-radius: 4px;
     color: $color-text-secondary;
     flex: 1 1 100%;

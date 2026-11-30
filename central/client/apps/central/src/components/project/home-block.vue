@@ -156,7 +156,7 @@ export default {
 
 .fd-project-card {
   background: #fff;
-  border: 1px solid #e4ebed;
+  border: 1px solid var(--border-default);
   border-radius: 14px;
   box-shadow: 0 1px 2px rgba(18, 48, 58, 0.05);
   margin-bottom: 20px;
@@ -170,31 +170,31 @@ export default {
     align-items: center;
     gap: 14px;
     padding: 16px 22px;
-    border-bottom: 1px solid #eef3f4;
+    border-bottom: 1px solid var(--color-surface-sunken);
   }
   .fd-project-mark {
     width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0;
     display: flex; align-items: center; justify-content: center;
-    background: #e6f1f4;
-    color: #0E7490;
+    background: var(--accent-subtle-bg);
+    color: var(--accent);
     svg { width: 20px; height: 20px; }
   }
   .fd-project-title { flex: 1; min-width: 0; }
   .nm-row { display: flex; align-items: center; gap: 9px; }
   .nm {
-    font-size: 16.5px; font-weight: 700; color: #12303a; letter-spacing: -0.01em;
-    &:hover { color: #0E7490; }
+    font-size: 16.5px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.01em;
+    &:hover { color: var(--accent); }
   }
   .fd-enc {
-    font-size: 11px; font-weight: 600; color: #1f6e45;
-    background: #e2f3ea; border-radius: 5px; padding: 1px 7px;
+    font-size: 11px; font-weight: 600; color: var(--success-text);
+    background: var(--success-bg); border-radius: 5px; padding: 1px 7px;
   }
-  .mt { font-size: 13px; color: #5f7278; margin-top: 2px; }
+  .mt { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
   .fd-project-open {
-    color: #0E7490; font-weight: 600; font-size: 13.5px; white-space: nowrap;
+    color: var(--accent); font-weight: 600; font-size: 13.5px; white-space: nowrap;
     display: inline-flex; align-items: center; gap: 4px;
     .icon-angle-right { font-size: 15px; }
-    &:hover { color: #0A5A72; }
+    &:hover { color: var(--accent-hover); }
   }
 
   .fd-forms-table {
@@ -204,22 +204,22 @@ export default {
     thead th {
       text-align: left;
       font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
-      color: #526a73;
+      color: var(--text-muted);
       padding: 11px 16px;
-      border-bottom: 1px solid #eef3f4;
+      border-bottom: 1px solid var(--color-surface-sunken);
       &.r { text-align: right; }
     }
   }
 
   .fd-expand td {
     padding: 10px 16px;
-    border-top: 1px solid #eef3f4;
-    a { @include text-link; font-size: 13.5px; color: #0E7490; font-weight: 600; }
+    border-top: 1px solid var(--color-surface-sunken);
+    a { @include text-link; font-size: 13.5px; color: var(--accent); font-weight: 600; }
     .icon-angle-down, .icon-angle-up { margin-left: 5px; }
   }
 
   .fd-project-empty {
-    padding: 20px 22px; color: #526a73; font-size: 14px; margin: 0;
+    padding: 20px 22px; color: var(--text-muted); font-size: 14px; margin: 0;
   }
 
   // Entity-list table keeps its original look.
@@ -228,8 +228,8 @@ export default {
     .transparent-bg { background: transparent !important; }
     .col-icon {
       width: 35px; background: #e3e4e4; padding: 5px 0; text-align: center;
-      border-right: 2px solid #2E8B5A;
-      span { color: #2E8B5A; margin-left: 0; }
+      border-right: 2px solid var(--success-text);
+      span { color: var(--success-text); margin-left: 0; }
     }
     .project-dataset-row:nth-child(3n + 1) { background: #f4f7f8; }
     .expand-button-container { padding-left: 6px; font-size: 14px; color: #888; }
@@ -276,9 +276,9 @@ export default {
     .fd-project-open { min-height: 44px; }
     .fd-forms-table, .fd-forms-table tbody { display: block; }
     .fd-forms-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .fd-form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px 16px; border-bottom: 1px solid #e7edef; }
+    .fd-form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px 16px; border-bottom: 1px solid var(--border-subtle); }
     .fd-form-row td { width: auto; min-width: 0; border: 0; padding: 7px 0; text-align: left; }
-    .fd-form-row td[data-label]::before { content: attr(data-label); display: block; font-size: 11px; color: #526a73; margin-bottom: 3px; }
+    .fd-form-row td[data-label]::before { content: attr(data-label); display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 3px; }
     .fd-form-row .form-name a { display: inline-flex; min-height: 44px; align-items: center; vertical-align: middle; }
     .fd-form-row .f-name { grid-column: 1 / -1; overflow-wrap: anywhere; }
     .fd-form-row .f-verification { display: inline-flex; min-height: 44px; align-items: center; }

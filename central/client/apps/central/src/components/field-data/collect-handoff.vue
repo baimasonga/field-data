@@ -65,5 +65,5 @@ const download = () => { if (opened.value?.snapshot && !busy.value) downloadFile
 const remove = () => perform(async active => { await storedCollectHandoff('delete', null, active); if (active()) { lock(); message.value = 'Saved Collect handoff deleted. Collect originals and server submissions remain unchanged.'; } });
 </script>
 <style scoped>
-.collect-handoff { margin-top: 24px; padding: 24px; background: #fff; border: 1px solid #d9e5e9; border-radius: 12px; } fieldset { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 12px; } label { display: block; } .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; } p, li, label, button { overflow-wrap: anywhere; } .btn { max-width: 100%; white-space: normal; min-height: 44px; } input { max-width: 100%; } input[type="file"] { width: 100%; }
+.collect-handoff { margin-top: 24px; padding: 24px; background: #fff; border: 1px solid var(--border-default); border-radius: 12px; } fieldset { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 12px; } label { display: block; } .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; } p, li, label, button { overflow-wrap: anywhere; } .btn { max-width: 100%; white-space: normal; min-height: 44px; } input { max-width: 100%; } input[type="file"] { width: 100%; }
 </style>

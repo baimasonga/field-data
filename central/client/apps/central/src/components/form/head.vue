@@ -239,7 +239,7 @@ export default {
   flex-wrap: wrap;
   gap: 6px;
   padding: 12px 15px;
-  border-bottom: 1px solid #e6edee;
+  border-bottom: 1px solid var(--border-subtle);
 
   a {
     display: inline-flex;

@@ -64,6 +64,6 @@ defineProps({
 
 .separator {
   padding: 0px 10px;
-  color: #adadbf;
+  color: var(--gray-400);
 }
 </style>

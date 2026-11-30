@@ -144,42 +144,42 @@ const isOverdue = (a) => a.status === 'assigned' && a.dueDate && a.dueDate.slice
 @import '../../assets/scss/variables';
 
 #fd-assignments {
-  --b: #e4ebed; --muted: #667a80;
+  --b: var(--border-default); --muted: var(--text-muted);
   .fd-head { margin-bottom: 16px;
-    h1 { font-size: 24px; font-weight: 750; letter-spacing: -0.01em; margin: 0 0 4px; color: #143039; }
+    h1 { font-size: 24px; font-weight: 750; letter-spacing: -0.01em; margin: 0 0 4px; color: var(--text-primary); }
     p { margin: 0; color: var(--muted); font-size: 14px; } }
 
   .fd-assign-create { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;
     .form-control { width: auto; flex: 1 1 160px; border-radius: 9px; height: 38px; font-size: 13.5px; }
     .note { flex: 2 1 200px; } }
-  .fd-btn-primary { border: none; background: #0E7490; color: #fff; font: inherit; font-weight: 600; font-size: 13.5px; padding: 9px 20px; border-radius: 9px; cursor: pointer; &:hover { background: #0A5A72; } }
+  .fd-btn-primary { border: none; background: var(--accent); color: #fff; font: inherit; font-weight: 600; font-size: 13.5px; padding: 9px 20px; border-radius: 9px; cursor: pointer; &:hover { background: var(--accent-hover); } }
 
   .fd-chips { display: flex; gap: 10px; margin-bottom: 14px;
     .chip { border-radius: 20px; padding: 5px 14px; font-size: 13px; font-weight: 600;
-      &.blue { background: #e3f0f6; color: #155a86; }
-      &.red { background: #fdecea; color: #b3210c; }
-      &.green { background: #e2f3ea; color: #1f6e45; } } }
+      &.blue { background: var(--accent-subtle-bg); color: var(--info-text); }
+      &.red { background: var(--danger-bg); color: var(--danger-text); }
+      &.green { background: var(--success-bg); color: var(--success-text); } } }
 
   .fd-panel { background: #fff; border: 1px solid var(--b); border-radius: 14px; box-shadow: 0 1px 2px rgba(18,48,58,0.04); overflow-x: auto; }
   .fd-table { width: 100%; border-collapse: collapse;
     th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); padding: 12px 16px; border-bottom: 1px solid var(--b); white-space: nowrap; &.a { text-align: right; } }
-    td { padding: 12px 16px; border-bottom: 1px solid #f1f5f6; font-size: 14px; vertical-align: middle; &.a { text-align: right; white-space: nowrap; } }
+    td { padding: 12px 16px; border-bottom: 1px solid var(--color-surface-subtle); font-size: 14px; vertical-align: middle; &.a { text-align: right; white-space: nowrap; } }
     tr:last-child td { border-bottom: none; }
-    tr:hover td { background: #f7fbfc; }
-    .name { font-weight: 600; color: #143039; }
+    tr:hover td { background: var(--color-surface-subtle); }
+    .name { font-weight: 600; color: var(--text-primary); }
     .muted { color: var(--muted); }
     .note-cell { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .overdue { color: #b3210c; font-weight: 700; }
-    .caselink { color: #0E7490; font-weight: 600; &:hover { text-decoration: underline; } } }
+    .overdue { color: var(--danger-text); font-weight: 700; }
+    .caselink { color: var(--accent); font-weight: 600; &:hover { text-decoration: underline; } } }
 
   .fd-pill { display: inline-block; padding: 3px 11px; border-radius: 20px; font-size: 12px; font-weight: 600;
-    &.as-assigned { background: #e3f0f6; color: #155a86; }
-    &.as-in_progress { background: #fdf3e0; color: #9c6209; }
-    &.as-done { background: #e2f3ea; color: #1f6e45; }
-    &.as-cancelled { background: #eef1f2; color: #566065; } }
+    &.as-assigned { background: var(--accent-subtle-bg); color: var(--info-text); }
+    &.as-in_progress { background: var(--warning-bg); color: var(--warning-text); }
+    &.as-done { background: var(--success-bg); color: var(--success-text); }
+    &.as-cancelled { background: var(--color-surface-sunken); color: var(--text-secondary); } }
 
   .rbtn { border: none; border-radius: 7px; font-size: 12.5px; font-weight: 600; padding: 5px 12px; cursor: pointer; margin-left: 6px;
-    &.ok { background: #e2f3ea; color: #1f6e45; } &.no { background: #eef1f2; color: #566065; } }
+    &.ok { background: var(--success-bg); color: var(--success-text); } &.no { background: var(--color-surface-sunken); color: var(--text-secondary); } }
   .fd-empty { padding: 34px; text-align: center; color: var(--muted); }
 }
 </style>
