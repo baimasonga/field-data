@@ -79,7 +79,7 @@ const hovered = ref(null);
 
 // gradient --iris-600. 5.78 to one against the panel, so a bar is legible as a
 // shape and not only as a length.
-const DEFAULT_FILL = '#0b6b5e';
+const DEFAULT_FILL = '#4f46e5';
 
 const total = computed(() => props.data.reduce((sum, row) => sum + row.count, 0));
 const max = computed(() => Math.max(1, ...props.data.map((row) => row.count)));

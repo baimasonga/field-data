@@ -197,7 +197,7 @@ const retryBasemap = () => {
   basemap = addBasemap(map, () => { basemapError.value = true; }, { maxZoom: 14 });
 };
 const chartObjs = {};
-const TEAL = '#0B6B5E'; const STATUS_COLORS = { approved: '#2e9e62', rejected: '#d92d20', hasIssues: '#e8a33d', edited: '#3b7dd8', received: '#8a938e' };
+const TEAL = '#4f46e5'; const STATUS_COLORS = { approved: '#2e9e62', rejected: '#d92d20', hasIssues: '#f59e0b', edited: '#3b7dd8', received: '#878ea6' };
 
 // Choropleth (GIS dashboard): shade the 16 districts by a chosen metric.
 const mapMode = ref('points');
@@ -218,7 +218,7 @@ const districtMetrics = computed(() => {
 });
 
 // Light-to-deep teal ramp.
-const RAMP = ['#e8f3f0', '#cfe7e1', '#a3d0c6', '#6fb3a5', '#3e9585', '#0b6b5e', '#073a34'];
+const RAMP = ['#eef2ff', '#e0e7ff', '#c7d2fe', '#a5b4fc', '#818cf8', '#4f46e5', '#312e81'];
 const rampColor = (value, max) => {
   if (value <= 0 || max <= 0) return RAMP[0];
   const f = Math.sqrt(value / max); // sqrt: differentiate the low end
@@ -323,7 +323,7 @@ const buildCharts = () => {
   if (trendCanvas.value) chartObjs.trend = new Chart(trendCanvas.value, {
     type: 'line', data: {
       labels: tr.map(d => new Date(d.day).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })),
-      datasets: [{ data: tr.map(d => d.count), borderColor: TEAL, backgroundColor: 'rgba(11, 107, 94,0.08)', fill: true, tension: 0.35, pointRadius: 2 }]
+      datasets: [{ data: tr.map(d => d.count), borderColor: TEAL, backgroundColor: 'rgba(79, 70, 229,0.08)', fill: true, tension: 0.35, pointRadius: 2 }]
     },
     options: {
       animation: false,
@@ -405,7 +405,7 @@ onBeforeUnmount(() => {
     color: var(--accent); background: #fff; font-size: 13px; font-weight: 700;
     text-decoration: none; white-space: nowrap;
     &:hover, &:focus { color: #fff; background: var(--accent); text-decoration: none; }
-    &:focus { outline: 2px solid rgba(11, 107, 94, 0.25); outline-offset: 2px; }
+    &:focus { outline: 2px solid rgba(79, 70, 229, 0.25); outline-offset: 2px; }
   }
 
   .fd-tabs {

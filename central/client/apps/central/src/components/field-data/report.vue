@@ -155,7 +155,7 @@ const printReport = () => { window.print(); };
   .fd-report-actions { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px;
     h1 { font-size: 24px; font-weight: 750; letter-spacing: -0.01em; margin: 0 0 4px; color: var(--text-primary); }
     p { margin: 0; color: var(--muted); font-size: 14px; } }
-  .fd-btn-primary { border: none; background: var(--accent); color: #fff; font: inherit; font-weight: 600; font-size: 13.5px; padding: 10px 20px; border-radius: 9px; cursor: pointer; box-shadow: 0 4px 12px rgba(11, 107, 94,0.22); &:hover { background: var(--accent-hover); } &.small { padding: 7px 14px; font-size: 13px; box-shadow: none; } }
+  .fd-btn-primary { border: none; background: var(--accent); color: #fff; font: inherit; font-weight: 600; font-size: 13.5px; padding: 10px 20px; border-radius: 9px; cursor: pointer; box-shadow: 0 4px 12px rgba(79, 70, 229,0.22); &:hover { background: var(--accent-hover); } &.small { padding: 7px 14px; font-size: 13px; box-shadow: none; } }
   .fd-btn-secondary { border: 1px solid var(--border-default); background: #fff; color: var(--text-secondary); font: inherit; font-weight: 600; font-size: 13px; padding: 7px 14px; border-radius: 8px; cursor: pointer; &:hover { border-color: var(--accent); color: var(--accent); } }
 
   .fd-share-panel, .fd-dhis2-panel { background: #fff; border: 1px solid var(--b); border-radius: 12px; padding: 14px 18px; margin-bottom: 20px;

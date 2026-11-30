@@ -151,7 +151,7 @@ const greeting = computed(() => {
 });
 
 // Brand palette
-const C = { total: '#0B6B5E' };
+const C = { total: '#4f46e5' };
 
 const kpiIconPaths = {
   file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
@@ -204,7 +204,7 @@ const buildTrend = () => {
     data: {
       labels,
       datasets: [
-        { ...ds(t('kpi.total'), 'count', C.total), fill: true, backgroundColor: 'rgba(11, 107, 94,0.08)' },
+        { ...ds(t('kpi.total'), 'count', C.total), fill: true, backgroundColor: 'rgba(79, 70, 229,0.08)' },
       ]
     },
     options: {

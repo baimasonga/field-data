@@ -148,7 +148,7 @@ const openCase = (c) => { router.push(`/field-data/cases/${c.id}`); };
     p { margin: 0; color: var(--muted); font-size: 14px; } }
   .fd-btn-primary {
     border: none; background: var(--accent); color: #fff; font: inherit; font-weight: 600; font-size: 13.5px;
-    padding: 9px 18px; border-radius: 9px; cursor: pointer; box-shadow: 0 4px 12px rgba(11, 107, 94,0.22);
+    padding: 9px 18px; border-radius: 9px; cursor: pointer; box-shadow: 0 4px 12px rgba(79, 70, 229,0.22);
     &:hover { background: var(--accent-hover); } }
 
   .fd-create { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap;

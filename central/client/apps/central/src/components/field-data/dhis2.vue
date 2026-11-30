@@ -237,7 +237,7 @@ const downloadPreview = () => {
   .field-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
   label { color: var(--text-secondary); font-size: 13px; font-weight: 750; }
   .form-control { margin-top: 5px; height: 38px; border-color: var(--border-default); box-shadow: none; }
-  .form-control:focus { border-color: var(--teal); box-shadow: 0 0 0 2px rgba(11, 107, 94,0.12); }
+  .form-control:focus { border-color: var(--teal); box-shadow: 0 0 0 2px rgba(79, 70, 229,0.12); }
 
   .preview-panel {
     .preview-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
