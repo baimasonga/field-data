@@ -524,6 +524,8 @@ test('an untyped site-wide webhook still delivers the same JSON it always did', 
     const url = `http://127.0.0.1:${server.address().port}/`;
     const queries = [];
     await dispatchWebhooks({
+      // An active webhook exists, so the dispatcher goes on to select them.
+      oneFirst: async () => true,
       all: async query => {
         queries.push(query.sql);
         // The shape the migration leaves behind: defaulted target, no config.
@@ -558,6 +560,7 @@ test('a typed webhook sends its target body and signs those bytes', async () => 
 
   try {
     await dispatchWebhooks({
+      oneFirst: async () => true,
       all: async () => [{
         id: 2, url: `http://127.0.0.1:${server.address().port}/`,
         secret: encryptSecret('shhh'), target: 'xml', config: { rootElement: 'submission' }
