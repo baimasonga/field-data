@@ -590,6 +590,35 @@ jobs:
             echo "::warning title=Scheduled jobs are not running in the new container::No operations check was recorded in the eight minutes after this deploy (newest: $newest); the job runs every five minutes. Backups, re-verification tasks, scheduled backcheck samples and alerts are likely stopped too. See docs/operations-runbook.md."
           fi
 
+      # Backups run from cron in the container and fail silently, so prove one
+      # end to end: take a real backup through the API, download it, and
+      # restore it into a throwaway database on this runner. Skipped while a
+      # backup from the last seven days has succeeded, so routine deploys do
+      # not fill storage. A warning, not a failure: it must not block deploys.
+      - name: Verify a production backup and restore it in a disposable database
+        if: env.FIELD_DATA_SESSION_TOKEN != ''
+        continue-on-error: true
+        timeout-minutes: 30
+        env:
+          FIELD_DATA_BASE: https://field-data.mohamedbangura.workers.dev
+          BACKUP_FILE: ${{ runner.temp }}/deploy-backup.enc.bin
+          BACKUP_MAX_AGE_DAYS: "7"
+          ODK_BACKUP_PASSPHRASE: ${{ secrets.FIELD_DATA_BACKUP_PASSPHRASE }}
+        run: |
+          set -o pipefail
+          if ! node cloudflare/verify-live-backup.mjs; then
+            echo "::warning title=Production backup failed::A backup requested after this deploy did not succeed. See the step log and docs/operations-runbook.md."
+            exit 1
+          fi
+          if [[ -s "$BACKUP_FILE" ]]; then
+            if ! cloudflare/restore-drill.sh "$BACKUP_FILE"; then
+              echo "::warning title=Backup restore drill failed::The backup was taken but did not restore into an empty PostgreSQL 17 database."
+              rm -f "$BACKUP_FILE"
+              exit 1
+            fi
+            rm -f "$BACKUP_FILE"
+          fi
+
       - name: Verify custom-domain build and offline snapshot signing
         if: env.FIELD_DATA_SESSION_TOKEN != ''
         env:
