@@ -180,8 +180,8 @@ const trend = computed(() => {
   }
 
   .kpi-card {
-    background-color: #f8f8fb;          // gradient --gray-50
-    border: 1px solid #e9e9f1;          // gradient --gray-150
+    background-color: var(--gray-50);          // gradient --gray-50
+    border: 1px solid var(--gray-150);          // gradient --gray-150
     border-radius: 8px;
     flex: 1 1 160px;
     padding: 16px 18px;

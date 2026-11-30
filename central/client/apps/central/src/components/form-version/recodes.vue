@@ -189,13 +189,13 @@ const retire = (rule) => {
   overflow-wrap: anywhere;
 
   .recodes-intro, .recodes-reason, .recodes-kind, .recodes-single { color: $color-text-secondary; }
-  .recodes-odata { border-top: 1px solid #e9e9f1; border-bottom: 1px solid #e9e9f1; margin: 16px 0; padding: 0 0 10px; }
+  .recodes-odata { border-top: 1px solid var(--gray-150); border-bottom: 1px solid var(--gray-150); margin: 16px 0; padding: 0 0 10px; }
   .recodes-odata h2 { font-size: 18px; }
   .recodes-odata-copy { display: flex; flex-wrap: wrap; gap: 8px; }
   .recodes-odata-copy input { flex: 1 1 240px; min-width: 0; }
   .recodes-error { color: $color-danger; }
   .recodes-list { list-style: none; margin: 0; padding: 0; }
-  .recodes-rule { border-left: 3px solid #e9e9f1; margin: 10px 0; padding-left: 10px; }
+  .recodes-rule { border-left: 3px solid var(--gray-150); margin: 10px 0; padding-left: 10px; }
   .recodes-head { align-items: baseline; display: flex; flex-wrap: wrap; gap: 8px; }
   .recodes-values { margin: 4px 0; }
   .recodes-pair { display: inline-block; margin-right: 12px; }

@@ -65,6 +65,6 @@ defineProps({
 
 .dl-data-empty {
   @include italic;
-  color: #8a8a9c;
+  color: var(--gray-500);
 }
 </style>

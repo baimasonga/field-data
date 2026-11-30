@@ -184,22 +184,22 @@ defineExpose({ n });
   }
 
   // Hairline and solid. Dashes read as data.
-  .grid line { stroke: #e9e9f1; stroke-width: 1; } // gradient --gray-150
+  .grid line { stroke: var(--gray-150); stroke-width: 1; } // gradient --gray-150
 
-  .area { fill: #5d4ee0; fill-opacity: 0.1; }      // gradient --iris-600, a wash
+  .area { fill: var(--accent); fill-opacity: 0.1; }      // gradient --iris-600, a wash
   .line {
     fill: none;
-    stroke: #5d4ee0;                               // gradient --iris-600, 5.78:1
+    stroke: var(--accent);                               // gradient --iris-600, 5.78:1
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
     vector-effect: non-scaling-stroke;
   }
 
-  .crosshair { stroke: #adadbf; stroke-width: 1; } // gradient --gray-400
+  .crosshair { stroke: var(--gray-400); stroke-width: 1; } // gradient --gray-400
   // The ring is the surface colour so the marker stays legible on the line,
   // and it is part of the hit target rather than decoration.
-  .marker { fill: #5d4ee0; stroke: #ffffff; stroke-width: 2; }
+  .marker { fill: var(--accent); stroke: #ffffff; stroke-width: 2; }
 
   .axis-y {
     position: absolute;
@@ -224,7 +224,7 @@ defineExpose({ n });
   }
 
   .chart-tooltip {
-    background-color: #20202b;                     // gradient --gray-900
+    background-color: var(--gray-900);                     // gradient --gray-900
     border-radius: 6px;
     color: #ffffff;
     font-size: 12px;
@@ -236,7 +236,7 @@ defineExpose({ n });
 
     // The reader already knows the series; they came for the number.
     .tooltip-value { font-weight: 600; margin-right: 6px; }
-    .tooltip-label { color: #cfcfdc; }             // gradient --gray-300
+    .tooltip-label { color: var(--gray-300); }             // gradient --gray-300
   }
 
   .chart-table {

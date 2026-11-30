@@ -63,7 +63,7 @@ const heroUrl = blobUrl('hero-image');
 const brandStyle = computed(() => (heroUrl.value == null
   ? null
   : {
-    backgroundImage: `linear-gradient(155deg, rgba(31, 138, 82, 0.85), rgba(14, 116, 144, 0.82) 52%, rgba(24, 95, 149, 0.85)), url("${heroUrl.value}")`,
+    backgroundImage: `linear-gradient(155deg, rgba(31, 138, 82, 0.85), rgba(11, 107, 94, 0.82) 52%, rgba(24, 95, 149, 0.85)), url("${heroUrl.value}")`,
     backgroundSize: 'cover',
     backgroundPosition: 'center'
   }));
@@ -98,7 +98,7 @@ const imgHandlers = {
   text-align: center;
   padding: 48px 44px;
   overflow: hidden;
-  background: linear-gradient(155deg, #1f8a52 0%, #0e7490 52%, #185f95 100%);
+  background: linear-gradient(155deg, #1f8a52 0%, var(--accent) 52%, #185f95 100%);
 
   // Faint circuit-style rings, echoing the logo mark.
   &::before, &::after {
@@ -213,7 +213,7 @@ const imgHandlers = {
   :where(&) .form-group .form-control {
     background-color: $color-page-background;
     border-width: 1.5px;
-    border-color: #d5e2e5;
+    border-color: var(--border-default);
     border-radius: 9px;
 
     &::placeholder { color: $color-input-inactive; }

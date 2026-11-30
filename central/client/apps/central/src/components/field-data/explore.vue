@@ -197,7 +197,7 @@ const retryBasemap = () => {
   basemap = addBasemap(map, () => { basemapError.value = true; }, { maxZoom: 14 });
 };
 const chartObjs = {};
-const TEAL = '#0E7490'; const STATUS_COLORS = { approved: '#2E8B5A', rejected: '#de2a11', hasIssues: '#f29e00', edited: '#1C6FA6', received: '#9aa7ab' };
+const TEAL = '#0B6B5E'; const STATUS_COLORS = { approved: '#2e9e62', rejected: '#d92d20', hasIssues: '#e8a33d', edited: '#3b7dd8', received: '#8a938e' };
 
 // Choropleth (GIS dashboard): shade the 16 districts by a chosen metric.
 const mapMode = ref('points');
@@ -218,7 +218,7 @@ const districtMetrics = computed(() => {
 });
 
 // Light-to-deep teal ramp.
-const RAMP = ['#eef7f9', '#cfe8ed', '#9fd0da', '#5faebf', '#2c8ba1', '#0E7490', '#09566c'];
+const RAMP = ['#e8f3f0', '#cfe7e1', '#a3d0c6', '#6fb3a5', '#3e9585', '#0b6b5e', '#073a34'];
 const rampColor = (value, max) => {
   if (value <= 0 || max <= 0) return RAMP[0];
   const f = Math.sqrt(value / max); // sqrt: differentiate the low end
@@ -323,7 +323,7 @@ const buildCharts = () => {
   if (trendCanvas.value) chartObjs.trend = new Chart(trendCanvas.value, {
     type: 'line', data: {
       labels: tr.map(d => new Date(d.day).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })),
-      datasets: [{ data: tr.map(d => d.count), borderColor: TEAL, backgroundColor: 'rgba(14,116,144,0.08)', fill: true, tension: 0.35, pointRadius: 2 }]
+      datasets: [{ data: tr.map(d => d.count), borderColor: TEAL, backgroundColor: 'rgba(11, 107, 94,0.08)', fill: true, tension: 0.35, pointRadius: 2 }]
     },
     options: {
       animation: false,
@@ -386,26 +386,26 @@ onBeforeUnmount(() => {
 @import '../../assets/scss/variables';
 
 #fd-explore {
-  --ex-border: #e4ebed; --ex-muted: #667a80;
+  --ex-border: var(--border-default); --ex-muted: var(--text-muted);
 
   .fd-explore-head {
     display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 18px;
-    h1 { font-size: 24px; font-weight: 750; letter-spacing: -0.01em; margin: 0 0 4px; color: #143039; }
+    h1 { font-size: 24px; font-weight: 750; letter-spacing: -0.01em; margin: 0 0 4px; color: var(--text-primary); }
     p { margin: 0; color: var(--ex-muted); font-size: 14px; }
   }
   .fd-explore-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
   .fd-form-select {
-    height: 38px; border: 1px solid #d5e2e5; border-radius: 9px; background: #f6fafb;
-    padding: 0 12px; font-size: 14px; color: #23343a; min-width: 220px;
-    &:focus { outline: none; border-color: #0E7490; }
+    height: 38px; border: 1px solid var(--border-default); border-radius: 9px; background: var(--color-surface-subtle);
+    padding: 0 12px; font-size: 14px; color: var(--text-primary); min-width: 220px;
+    &:focus { outline: none; border-color: var(--accent); }
   }
   .fd-export {
     display: inline-flex; align-items: center; justify-content: center; min-height: 38px;
-    border: 1px solid #0E7490; border-radius: 8px; padding: 0 13px;
-    color: #0E7490; background: #fff; font-size: 13px; font-weight: 700;
+    border: 1px solid var(--accent); border-radius: 8px; padding: 0 13px;
+    color: var(--accent); background: #fff; font-size: 13px; font-weight: 700;
     text-decoration: none; white-space: nowrap;
-    &:hover, &:focus { color: #fff; background: #0E7490; text-decoration: none; }
-    &:focus { outline: 2px solid rgba(14, 116, 144, 0.25); outline-offset: 2px; }
+    &:hover, &:focus { color: #fff; background: var(--accent); text-decoration: none; }
+    &:focus { outline: 2px solid rgba(11, 107, 94, 0.25); outline-offset: 2px; }
   }
 
   .fd-tabs {
@@ -415,11 +415,11 @@ onBeforeUnmount(() => {
       background: transparent; border: none; border-bottom: 2px solid transparent;
       padding: 10px 14px; font-size: 14px; font-weight: 600; color: var(--ex-muted); cursor: pointer;
       svg { width: 16px; height: 16px; }
-      &:hover { color: #0E7490; }
-      &.on { color: #0E7490; border-bottom-color: #0E7490; }
+      &:hover { color: var(--accent); }
+      &.on { color: var(--accent); border-bottom-color: var(--accent); }
     }
-    .fd-tab-count { background: #eef3f4; color: #5f7278; border-radius: 20px; font-size: 11.5px; font-weight: 700; padding: 1px 8px; }
-    button.on .fd-tab-count { background: #e6f1f4; color: #0E7490; }
+    .fd-tab-count { background: var(--color-surface-sunken); color: var(--text-muted); border-radius: 20px; font-size: 11.5px; font-weight: 700; padding: 1px 8px; }
+    button.on .fd-tab-count { background: var(--accent-subtle-bg); color: var(--accent); }
   }
 
   .fd-panel { background: #fff; border: 1px solid var(--ex-border); border-radius: 14px; box-shadow: 0 1px 2px rgba(20,48,57,0.04); overflow: hidden; position: relative; }
@@ -427,35 +427,35 @@ onBeforeUnmount(() => {
 
   .fd-table { width: 100%; border-collapse: collapse;
     th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ex-muted); padding: 12px 16px; border-bottom: 1px solid var(--ex-border); white-space: nowrap; }
-    td { padding: 12px 16px; border-bottom: 1px solid #f1f5f6; font-size: 14px; white-space: nowrap; }
-    tr:hover td { background: #f7fbfc; }
+    td { padding: 12px 16px; border-bottom: 1px solid var(--color-surface-subtle); font-size: 14px; white-space: nowrap; }
+    tr:hover td { background: var(--color-surface-subtle); }
     .mono { font-family: $font-family-monospace; color: var(--ex-muted); }
     .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600;
-      &.g { background: #e2f3ea; color: #1f6e45; } &.r { background: #fdecea; color: #b3210c; }
-      &.a { background: #fdf3e0; color: #9c6209; } &.b { background: #e3f0f6; color: #155a86; } &.n { background: #eef1f2; color: #566065; } }
+      &.g { background: var(--success-bg); color: var(--success-text); } &.r { background: var(--danger-bg); color: var(--danger-text); }
+      &.a { background: var(--warning-bg); color: var(--warning-text); } &.b { background: var(--accent-subtle-bg); color: var(--info-text); } &.n { background: var(--color-surface-sunken); color: var(--text-secondary); } }
   }
 
   .fd-explore-map { height: 520px; z-index: 0; }
 
   .fd-map-controls {
     display: flex; align-items: center; gap: 12px;
-    padding: 10px 14px; border-bottom: 1px solid #e4ebed;
+    padding: 10px 14px; border-bottom: 1px solid var(--border-default);
   }
   .fd-seg {
-    display: inline-flex; border: 1px solid #d5e2e5; border-radius: 9px; overflow: hidden;
+    display: inline-flex; border: 1px solid var(--border-default); border-radius: 9px; overflow: hidden;
     button {
       border: none; background: #fff; font: inherit; font-size: 13px; font-weight: 600;
-      color: #5f7278; padding: 7px 16px; cursor: pointer;
-      & + button { border-left: 1px solid #d5e2e5; }
-      &.on { background: #0E7490; color: #fff; }
-      &:not(.on):hover { background: #f1f6f7; color: #0E7490; }
+      color: var(--text-muted); padding: 7px 16px; cursor: pointer;
+      & + button { border-left: 1px solid var(--border-default); }
+      &.on { background: var(--accent); color: #fff; }
+      &:not(.on):hover { background: var(--color-surface-subtle); color: var(--accent); }
     }
   }
   .fd-metric { width: auto; max-width: 220px; font-size: 13px; height: 33px; padding: 4px 10px; }
 
   .fd-map-legend {
     background: rgba(255, 255, 255, 0.94); border: 1px solid #dbe6e8; border-radius: 8px;
-    padding: 8px 10px; font-size: 11px; color: #33474d; box-shadow: 0 2px 8px rgba(18,48,58,0.12);
+    padding: 8px 10px; font-size: 11px; color: var(--text-secondary); box-shadow: 0 2px 8px rgba(18,48,58,0.12);
     .lt { font-weight: 700; display: block; margin-bottom: 5px; }
     .sw { display: flex; align-items: flex-end; gap: 0; }
     .sw i { display: inline-block; width: 20px; height: 10px; }
@@ -470,7 +470,7 @@ onBeforeUnmount(() => {
   .fd-charts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; padding: 16px;
     @media (max-width: 900px) { grid-template-columns: 1fr; } }
   .fd-chart-card { border: 1px solid var(--ex-border); border-radius: 12px; padding: 14px 16px;
-    h3 { font-size: 14px; font-weight: 700; margin: 0 0 10px; color: #143039; }
+    h3 { font-size: 14px; font-weight: 700; margin: 0 0 10px; color: var(--text-primary); }
     .cwrap { height: 240px; position: relative; } }
 }
 </style>

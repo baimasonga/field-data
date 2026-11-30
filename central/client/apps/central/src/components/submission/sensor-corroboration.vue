@@ -45,5 +45,5 @@ const review = reading => { if (pending.value || busy.value) return; const value
 const download = (value, name) => { const url = URL.createObjectURL(new Blob([JSON.stringify(value, null, 2)], { type: 'application/json' })); const link = document.createElement('a'); link.href = url; link.download = name; link.click(); URL.revokeObjectURL(url); };
 </script>
 <style scoped>
-.sensor-corroboration { margin-top: 18px; border-top: 1px solid #ccd6dd; padding-top: 12px; overflow-wrap: anywhere; } article { margin: 14px 0; padding: 12px; background: #f6f9fa; } fieldset { display: grid; gap: 10px; min-width: 0; } label { display: block; } .btn { min-height: 44px; max-width: 100%; white-space: normal; } dd { margin-left: 12px; }
+.sensor-corroboration { margin-top: 18px; border-top: 1px solid var(--border-strong); padding-top: 12px; overflow-wrap: anywhere; } article { margin: 14px 0; padding: 12px; background: var(--color-canvas); } fieldset { display: grid; gap: 10px; min-width: 0; } label { display: block; } .btn { min-height: 44px; max-width: 100%; white-space: normal; } dd { margin-left: 12px; }
 </style>

@@ -121,7 +121,7 @@ test('compiled advanced form enforces repeat constraints, calculates relevance a
 test('sidebar opens advanced form authoring through an editable project', async ({ page }) => {
   await api(page, async () => false);
   await page.goto(`${appUrl}/field-data/form-builder`);
-  await expect(page.getByRole('link', { name: 'Form Builder', exact: true })).toBeVisible();
+  await expect(page.locator('#fd-sidebar').getByRole('link', { name: 'Form builder', exact: true })).toBeVisible();
   await page.getByLabel('Project', { exact: true }).selectOption('1');
   await page.getByRole('link', { name: 'Open Advanced Form Builder' }).click();
   await expect(page).toHaveURL(/\/projects\/1\/new-form\?builder=advanced$/);
@@ -399,7 +399,8 @@ for (const width of [1280, 320]) test(`page layouts reflow at ${width}px with ke
 test('builder removal can be undone and mobile navigation reaches the builder', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 }); await api(page, async () => false);
   await page.goto(`${appUrl}/field-data`); await page.getByRole('button', { name: 'Open navigation' }).click();
-  await page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('link', { name: 'Form Builder', exact: true }).click();
+  const primary = page.getByRole('navigation', { name: 'Primary navigation' });
+  await primary.getByText('Admin', { exact: true }).click(); await primary.getByRole('link', { name: 'Form builder', exact: true }).click();
   await page.getByLabel('Project', { exact: true }).selectOption('1'); await page.getByRole('link', { name: 'Open advanced form builder' }).click();
   await page.getByRole('button', { name: 'Add question', exact: true }).click();
   const last = page.locator('.builder-question-card').last(); await last.getByLabel('Label', { exact: true }).fill('Keep this question');

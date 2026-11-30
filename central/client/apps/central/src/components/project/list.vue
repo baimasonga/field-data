@@ -378,6 +378,6 @@ export default {
   .page-section-heading > span:first-child { margin-right: auto; }
   .project-search { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; }
   .project-search label { font-size: 13px; margin: 0; }
-  .project-search input { width: 320px; max-width: 100%; background: #fff; border: 1px solid #c9d7dc; }
+  .project-search input { width: 320px; max-width: 100%; background: #fff; border: 1px solid var(--border-strong); }
 }
 </style>

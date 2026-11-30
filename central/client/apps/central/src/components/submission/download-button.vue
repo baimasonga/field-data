@@ -80,9 +80,9 @@ export default {
     color: $color-text;
 
     &:hover {
-      color: #20202b;
+      color: var(--gray-900);
       text-decoration: none;
-      background-color: #f8f8fb;
+      background-color: var(--gray-50);
     }
   }
 }

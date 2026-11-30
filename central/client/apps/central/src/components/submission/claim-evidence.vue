@@ -93,10 +93,10 @@ watch(() => [props.projectId, props.xmlFormId, props.instanceId], async () => {
   margin-top: 0;
   .panel-body { padding: 20px; font-size: 14px; }
   h3 { font-size: 16px; font-weight: 700; }
-  .text-warning { background: #fff7e6; border: 1px solid #f1dfb9; border-radius: 6px; padding: 10px 12px; color: #805619; }
-  li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid #e8eef0; }
+  .text-warning { background: #fff7e6; border: 1px solid #f1dfb9; border-radius: 6px; padding: 10px 12px; color: var(--warning-text); }
+  li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--border-subtle); }
   li a { margin-left: auto; font-weight: 600; }
-  .evidence-integrity { font-size: 12px; color: #5a6b71; }
+  .evidence-integrity { font-size: 12px; color: var(--text-secondary); }
   summary { padding: 14px 0; cursor: pointer; font-weight: 600; }
   code { overflow-wrap: anywhere; white-space: normal; }
   .text-muted { margin-top: 10px; font-size: 12px; }

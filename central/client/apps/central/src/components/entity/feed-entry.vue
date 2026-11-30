@@ -208,15 +208,15 @@ const showBranchData = () => {
 @import '../../assets/scss/mixins';
 
 .entity-feed-entry {
-  .icon-cloud-upload { color: #adadbf; }
+  .icon-cloud-upload { color: var(--gray-400); }
   .icon-magic { color: $color-action-foreground; }
-  .icon-pencil { color: #68687a; }
+  .icon-pencil { color: var(--gray-600); }
   .icon-random {
-    color: #adadbf;
+    color: var(--gray-400);
     vertical-align: -2px;
   }
-  .icon-trash { color: #adadbf; }
-  .icon-recycle {color: #adadbf; }
+  .icon-trash { color: var(--gray-400); }
+  .icon-recycle {color: var(--gray-400); }
 
   .deleted-submission, .entity-label, .source-name { font-weight: normal; }
   .deleted-submission { color: $color-danger; }
@@ -227,7 +227,7 @@ const showBranchData = () => {
     border-radius: 2px;
   }
   .entity-version-tag {
-    background-color: #e0e0ea;
+    background-color: var(--gray-200);
     margin-left: 5px;
 
     a {
@@ -236,7 +236,7 @@ const showBranchData = () => {
     }
   }
   .feed-entry-title .offline-update {
-    background-color: #f1f1f6;
+    background-color: var(--gray-100);
     font-weight: normal;
     margin-left: 5px;
   }

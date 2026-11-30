@@ -235,7 +235,7 @@ export default {
   }
   .icon-angle-down {
     font-size: 16px;
-    color: #4d4d5c;
+    color: var(--gray-700);
     font-weight: bold;
     vertical-align: -4px;
   }

@@ -164,7 +164,7 @@ export default {
   td {
     font-size: 16px;
     padding: 3px 0px 3px 6px;
-    color: #333340;
+    color: var(--gray-800);
   }
 
   .name {
@@ -183,7 +183,7 @@ export default {
     width: 100px;
     & [class*='icon'] {
       margin-left: 5px;
-      color: #8a8a9c;
+      color: var(--gray-500);
     }
   }
 
@@ -200,7 +200,7 @@ export default {
     border-radius: 9999px;
     padding: 4px 8px;
     margin: -4px;
-    &:hover { background: #e9e9f1 }
+    &:hover { background: var(--gray-150) }
   }
 
   .actions {
@@ -213,17 +213,17 @@ export default {
     width: 150px;
     & [class*='icon'] {
       margin-left: 5px;
-      color: #8a8a9c;
+      color: var(--gray-500);
     }
   }
 
   .closing-icon {
     margin-right: 5px;
-    color: #8a8a9c;
+    color: var(--gray-500);
   }
 
   td.review-state {
-    background-color: #f1f1f6;
+    background-color: var(--gray-100);
   }
 }
 </style>

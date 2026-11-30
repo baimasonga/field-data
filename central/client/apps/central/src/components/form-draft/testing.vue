@@ -90,14 +90,14 @@ const hidePopover = () => { popoverData.target = null; };
 
 #form-draft-testing-entities {
   background-color: $color-page-background;
-  color: #68687a;
+  color: var(--gray-600);
   column-gap: $margin-right-icon;
   display: flex;
   margin-bottom: 15px;
   padding: 12px;
 
   .icon-info-circle {
-    color: #8a8a9c;
+    color: var(--gray-500);
     font-size: 20px;
   }
 }

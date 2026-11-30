@@ -211,23 +211,23 @@ const deactivate = async (key) => {
   overflow-wrap: anywhere;
 
   .key-list { list-style: none; margin: 0 0 12px; padding: 0; }
-  .key { border: 1px solid #e9e9f1; border-radius: 6px; margin-bottom: 10px; padding: 12px 14px; }
+  .key { border: 1px solid var(--gray-150); border-radius: 6px; margin-bottom: 10px; padding: 12px 14px; }
   .key.inactive { border-style: dashed; }
   .key-head { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; }
   .key-meta { color: $color-text-muted; font-size: 12px; }
   .key-description { color: $color-text-secondary; font-size: 13px; margin: 6px 0; }
-  .key-unusable { color: #a86f14; font-size: 13px; margin: 6px 0; }
+  .key-unusable { color: var(--warning-text); font-size: 13px; margin: 6px 0; }
   .key-error { color: #b42318; }
   .key-hint { color: $color-text-secondary; font-size: 12px; }
   .key-actions { display: flex; flex-wrap: wrap; gap: 8px; }
   .key-editor {
-    border-top: 1px solid #e9e9f1; margin-top: 12px; padding-top: 12px;
+    border-top: 1px solid var(--gray-150); margin-top: 12px; padding-top: 12px;
     label { display: block; font-weight: normal; margin: 8px 0; }
     fieldset { min-width: 0; }
     .checkbox-label { display: flex; gap: 6px; align-items: center; margin: 4px 0; }
   }
-  .key-field { border-left: 3px solid #e9e9f1; display: flex; flex-wrap: wrap; gap: 0 12px; margin: 10px 0; padding-left: 10px; label { flex: 1 1 200px; } }
-  .key-other { border-left: 3px solid #e9e9f1; margin: 10px 0; padding-left: 10px; }
+  .key-field { border-left: 3px solid var(--gray-150); display: flex; flex-wrap: wrap; gap: 0 12px; margin: 10px 0; padding-left: 10px; label { flex: 1 1 200px; } }
+  .key-other { border-left: 3px solid var(--gray-150); margin: 10px 0; padding-left: 10px; }
   .key-numbers { display: flex; flex-wrap: wrap; gap: 0 12px; label { flex: 1 1 180px; } }
 }
 </style>

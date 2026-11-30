@@ -164,7 +164,7 @@ const deleteProperty = () => {
 
   .empty-update-form {
     @include italic;
-    color: #8a8a9c;
+    color: var(--gray-500);
   }
 
   .col-prop-name {

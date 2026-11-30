@@ -123,8 +123,8 @@ export default {
 <style lang="scss">
 .field-key-qr-panel {
   &.legacy {
-    .panel-heading { background-color: #68687a; }
-    .icon-mobile { color: #4d4d5c; }
+    .panel-heading { background-color: var(--gray-600); }
+    .icon-mobile { color: var(--gray-700); }
   }
 }
 </style>

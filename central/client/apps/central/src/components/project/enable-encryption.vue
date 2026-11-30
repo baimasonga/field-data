@@ -232,7 +232,7 @@ export default {
       }
 
       &.icon-circle-o {
-        color: #8a8a9c;
+        color: var(--gray-500);
         top: 1px;
       }
     }

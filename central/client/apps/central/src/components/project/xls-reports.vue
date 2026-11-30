@@ -312,7 +312,7 @@ const statusClass = status => ({
 
   .report-guide {
     align-items: center;
-    background: linear-gradient(120deg, #f4f2ff, #f7fbff);
+    background: linear-gradient(120deg, var(--accent-subtle-bg), #f7fbff);
     border: 1px solid #e2def8;
     display: flex;
     gap: 24px;
@@ -329,8 +329,8 @@ const statusClass = status => ({
   .template-new { margin-bottom: 34px; }
   .template-form {
     align-items: end;
-    background-color: #f8f8fb;
-    border: 1px solid #e9e9f1;
+    background-color: var(--gray-50);
+    border: 1px solid var(--gray-150);
     display: grid;
     gap: 12px;
     grid-template-columns: 1.2fr 1.2fr 1.4fr auto;
@@ -356,7 +356,7 @@ const statusClass = status => ({
   .list-head p, .template-card header p { color: $color-text-muted; margin: 0; }
 
   .template-card {
-    border: 1px solid #e9e9f1;
+    border: 1px solid var(--gray-150);
     margin-bottom: 14px;
     padding: 16px 18px;
   }

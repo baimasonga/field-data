@@ -452,7 +452,7 @@ const emptyMessage = computed(() => (searchValue.value === ''
 
   .icon-angle-down {
     font-size: 16px;
-    color: #4d4d5c;
+    color: var(--gray-700);
     font-weight: bold;
     pointer-events: none;
     z-index: 1;

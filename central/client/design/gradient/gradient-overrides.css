@@ -19,10 +19,11 @@
 /* ---- Global ---- */
 body { background: var(--color-canvas); color: var(--text-primary); font-family: var(--font-sans); font-size: var(--text-body); line-height: var(--leading-body); -webkit-font-smoothing: antialiased; }
 h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4 { font-family: var(--font-display); font-weight: var(--weight-semibold); color: var(--text-primary); letter-spacing: -.018em; }
-h1, .h1 { font-size: var(--text-display-lg); line-height: var(--leading-display-lg); letter-spacing: var(--tracking-display-lg); }
-h2, .h2 { font-size: var(--text-display-md); line-height: var(--leading-display-md); letter-spacing: var(--tracking-display-md); }
-h3, .h3 { font-size: var(--text-headline); line-height: var(--leading-headline); letter-spacing: var(--tracking-headline); }
-h4, .h4 { font-size: var(--text-title); line-height: var(--leading-title); letter-spacing: var(--tracking-title); }
+/* An application scale, not a marketing one: a page title is 30px, a section 20px. */
+h1, .h1 { font-size: var(--text-page-title); line-height: 1.2; letter-spacing: -0.02em; }
+h2, .h2 { font-size: var(--text-section-title); line-height: 1.3; letter-spacing: -0.012em; }
+h3, .h3 { font-size: var(--text-subtitle); line-height: var(--leading-subtitle); letter-spacing: var(--tracking-subtitle); }
+h4, .h4 { font-size: var(--text-body); line-height: 1.4; letter-spacing: 0; }
 code, pre, kbd, samp, .monospace { font-family: var(--font-mono); font-size: var(--text-mono); }
 a { color: var(--text-link); text-decoration: none; }
 a:hover, a:focus { color: var(--text-link-hover); text-decoration: none; }
@@ -31,12 +32,12 @@ hr { border-color: var(--border-subtle); }
 :focus-visible { outline: none; box-shadow: var(--ring-focus); border-radius: var(--radius-xs); }
 
 /* ---- Buttons ---- */
-.btn { font-family: var(--font-sans); font-size: var(--text-body-sm); font-weight: var(--weight-medium); line-height: 1; border-radius: var(--radius-sm); border-width: var(--border-thin); padding: 11px 16px; transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease, color .15s ease; }
+.btn { font-family: var(--font-sans); font-size: var(--text-body-sm); font-weight: var(--weight-semibold); line-height: 1; border-radius: var(--radius-sm); border-width: var(--border-thin); padding: 11px 16px; transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease, color .15s ease; }
 .btn:focus-visible { box-shadow: var(--ring-focus); }
 .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-on); }
 .btn-primary:hover, .btn-primary:focus { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--accent-on); }
 .btn-primary:active, .btn-primary.active { background: var(--accent-active); border-color: var(--accent-active); }
-.btn-default, .btn-secondary { background: var(--color-surface); border-color: var(--border-default); color: var(--text-secondary); }
+.btn-default, .btn-secondary { background: var(--color-surface); border-color: var(--border-strong); color: var(--text-primary); }
 .btn-default:hover, .btn-default:focus { background: var(--color-surface-hover); border-color: var(--border-strong); color: var(--text-primary); }
 .btn-link { color: var(--text-link); border-color: transparent; background: transparent; }
 .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
@@ -64,12 +65,12 @@ select.form-control { appearance: none; padding-right: 34px; background-image: /
 
 /* ---- Tables ---- */
 .table { font-size: var(--text-body-sm); }
-.table > thead > tr > th { font-size: var(--text-overline); font-weight: var(--weight-semibold); letter-spacing: var(--tracking-overline); text-transform: uppercase; color: var(--text-subtle); border-bottom: var(--border-thin) solid var(--border-default); padding: 0 var(--space-4) var(--space-2-5) 0; }
-.table > tbody > tr > td { padding: var(--space-3-5, 14px) var(--space-4) var(--space-3-5, 14px) 0; border-top: var(--border-thin) solid var(--border-subtle); color: var(--text-secondary); vertical-align: middle; }
+.table > thead > tr > th { font-size: var(--text-overline); font-weight: var(--weight-semibold); letter-spacing: 0; text-transform: none; color: var(--text-muted); border-bottom: var(--border-thin) solid var(--border-default); padding: 0 var(--space-4) var(--space-2-5) 0; }
+.table > tbody > tr > td { padding: var(--space-2-5) var(--space-4) var(--space-2-5) 0; border-top: var(--border-thin) solid var(--border-subtle); color: var(--text-secondary); vertical-align: middle; }
 .table-hover > tbody > tr:hover { background: var(--color-surface-hover); }
 
 /* ---- Panels / cards ---- */
-.panel { background: var(--color-surface); border: var(--border-thin) solid var(--border-subtle); border-radius: var(--radius-lg); box-shadow: var(--shadow-xs); }
+.panel { background: var(--color-surface); border: var(--border-thin) solid var(--border-default); border-radius: var(--radius-card); box-shadow: none; }
 .panel-heading { background: transparent; border-bottom: var(--border-thin) solid var(--border-subtle); padding: var(--space-5) var(--space-6); font-weight: var(--weight-semibold); }
 .panel-body { padding: var(--space-6); }
 .panel-footer { background: var(--color-surface-subtle); border-top: var(--border-thin) solid var(--border-subtle); }
@@ -90,7 +91,7 @@ select.form-control { appearance: none; padding-right: 34px; background-image: /
 .label-info    { background: var(--info-bg);    color: var(--info-text); }
 
 /* ---- Modals ---- */
-.modal-content { background: var(--color-elevated); border: none; border-radius: var(--radius-xl); box-shadow: var(--shadow-2xl); }
+.modal-content { background: var(--color-elevated); border: none; border-radius: var(--radius-lg); box-shadow: var(--shadow-2xl); }
 .modal-backdrop.in { background: var(--color-scrim); opacity: 1; }
 .modal-header { border-bottom: var(--border-thin) solid var(--border-subtle); padding: var(--space-6); }
 .modal-title { font-size: var(--text-title); font-weight: var(--weight-semibold); letter-spacing: var(--tracking-title); }

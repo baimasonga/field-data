@@ -144,7 +144,7 @@ const icon = (severity) => (severity === 'error' ? 'icon-times-circle'
   .doctor-error { color: $color-danger; }
   .doctor-group { margin: 8px 0; summary { cursor: pointer; font-weight: bold; } }
   .doctor-list { list-style: none; margin: 6px 0 0; padding: 0; }
-  .doctor-finding { border-left: 3px solid #e9e9f1; margin: 8px 0; padding-left: 10px; }
+  .doctor-finding { border-left: 3px solid var(--gray-150); margin: 8px 0; padding-left: 10px; }
   .doctor-error .doctor-finding { border-left-color: $color-danger; }
   .doctor-warning .doctor-finding { border-left-color: $color-warning; }
   .doctor-head { align-items: baseline; display: flex; flex-wrap: wrap; gap: 6px; }

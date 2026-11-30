@@ -93,7 +93,7 @@ const lastEntityTooltip = computed(() => {
   td {
     font-size: 16px;
     padding: 4px 0px 4px 6px;
-    color: #333340;
+    color: var(--gray-800);
 
     a {
       @include text-link;
@@ -113,7 +113,7 @@ const lastEntityTooltip = computed(() => {
 
   [class*='icon'] {
     margin-left: 5px;
-    color: #8a8a9c;
+    color: var(--gray-500);
   }
 }
 </style>

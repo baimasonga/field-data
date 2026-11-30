@@ -220,9 +220,9 @@ const cancelSaved = async row => {
 };
 </script>
 <style scoped>
-.media-uploads { margin-top: 24px; padding: 24px; border: 1px solid #d9e5e9; border-radius: 12px; background: #fff; }
+.media-uploads { margin-top: 24px; padding: 24px; border: 1px solid var(--border-default); border-radius: 12px; background: #fff; }
 fieldset { display: grid; gap: 12px; } label { display: block; } .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
-.upload-queue { list-style: none; padding: 0; } .upload-queue li { padding: 16px; margin-top: 12px; background: #f6f9fa; border-radius: 8px; }
+.upload-queue { list-style: none; padding: 0; } .upload-queue li { padding: 16px; margin-top: 12px; background: var(--color-canvas); border-radius: 8px; }
 progress { display: block; width: 100%; margin-top: 12px; } h3, p, details, label, button { overflow-wrap: anywhere; } .btn { max-width: 100%; white-space: normal; } input, select { max-width: 100%; }
 @media (max-width: 480px) { .media-uploads { padding: 16px; } }
 </style>

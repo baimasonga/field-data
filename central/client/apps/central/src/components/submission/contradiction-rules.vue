@@ -216,20 +216,20 @@ const deactivate = async (rule) => {
   overflow-wrap: anywhere;
 
   .rule-list { list-style: none; margin: 0 0 12px; padding: 0; }
-  .rule { border: 1px solid #e9e9f1; border-radius: 6px; margin-bottom: 10px; padding: 12px 14px; }
+  .rule { border: 1px solid var(--gray-150); border-radius: 6px; margin-bottom: 10px; padding: 12px 14px; }
   .rule.inactive { border-style: dashed; }
   .rule-head { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; }
   .rule-meta { color: $color-text-muted; font-size: 12px; }
   .rule-conditions { color: $color-text-secondary; font-size: 13px; margin: 6px 0; }
-  .rule-unusable { color: #a86f14; font-size: 13px; margin: 6px 0; }
+  .rule-unusable { color: var(--warning-text); font-size: 13px; margin: 6px 0; }
   .rule-error { color: #b42318; }
   .rule-actions { display: flex; flex-wrap: wrap; gap: 8px; }
   .rule-editor {
-    border-top: 1px solid #e9e9f1; margin-top: 12px; padding-top: 12px;
+    border-top: 1px solid var(--gray-150); margin-top: 12px; padding-top: 12px;
     label { display: block; font-weight: normal; margin: 8px 0; }
     fieldset { min-width: 0; }
   }
-  .condition { border-left: 3px solid #e9e9f1; margin: 10px 0; padding-left: 10px; }
+  .condition { border-left: 3px solid var(--gray-150); margin: 10px 0; padding-left: 10px; }
   .where { margin-left: 12px; }
   .condition-target { display: flex; flex-wrap: wrap; gap: 0 12px; label { flex: 1 1 180px; } }
 }

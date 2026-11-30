@@ -76,7 +76,7 @@ $spinner-width: 3px;
   width: $spinner-size;
 
   &:before {
-    border: $spinner-width solid #68687a;
+    border: $spinner-width solid var(--gray-600);
     border-radius: 999px;
     content: '';
     display: block;

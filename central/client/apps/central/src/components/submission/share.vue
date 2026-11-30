@@ -196,7 +196,7 @@ const copy = async () => {
 @import '../../assets/scss/variables';
 
 .summary-share {
-  border-top: 1px solid #e9e9f1;        // gradient --gray-150
+  border-top: 1px solid var(--gray-150);        // gradient --gray-150
   margin-top: 30px;
   padding-top: 24px;
 

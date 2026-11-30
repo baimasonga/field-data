@@ -27,9 +27,11 @@ except according to the terms contained in the LICENSE file.
         <div class="collapse navbar-collapse">
           <!-- Field Data command bar: the left sidebar owns primary navigation
           (components/field-data/sidebar.vue); this is now a white top bar. -->
-          <div v-if="visiblyLoggedIn" class="fd-workspace-bar">
-            <span>Field Data workspace</span>
-            <router-link to="/field-data/form-builder" class="btn btn-default">Build a form</router-link>
+          <div v-if="visiblyLoggedIn" class="fd-command-bar">
+            <router-link to="/field-data/form-builder" class="btn btn-primary fd-new-form">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              <span class="fd-new-form-label">{{ $t('newForm') }}</span>
+            </router-link>
           </div>
           <div class="navbar-right">
             <a v-show="showsAnalyticsNotice" id="navbar-analytics-notice"
@@ -156,7 +158,7 @@ $border-height: 3px;
   .navbar-default {
     background-color: #fff;
     border-top: none;
-    border-bottom: 1px solid #e6edee;
+    border-bottom: 1px solid var(--border-subtle);
     box-shadow: none;
     height: 54px;
 
@@ -167,12 +169,12 @@ $border-height: 3px;
       height: 54px;
       padding: 0 12px;
       border-top: none;
-      color: #33474d;
-      svg { color: #5a6b71; }
+      color: var(--text-secondary);
+      svg { color: var(--text-secondary); }
       &:hover, &:focus { color: $color-accent-primary; background: transparent; border-top: none; box-shadow: none; }
     }
     .navbar-nav .active > a, .navbar-nav .open > a {
-      &, &:hover, &:focus { background: #f1f6f7; color: $color-accent-primary; border-top: none; box-shadow: none; }
+      &, &:hover, &:focus { background: var(--color-surface-subtle); color: $color-accent-primary; border-top: none; box-shadow: none; }
     }
   }
 
@@ -180,17 +182,31 @@ $border-height: 3px;
     float: left;
     margin: 10px 0 0 8px;
     position: relative;
-    > svg { position: absolute; left: 12px; top: 9px; width: 16px; height: 16px; color: #9aa7ab; pointer-events: none; }
+    > svg { position: absolute; left: 12px; top: 9px; width: 16px; height: 16px; color: var(--border-strong); pointer-events: none; }
     input {
       width: 340px; max-width: 42vw; height: 34px;
-      border: 1px solid #dde6e8; border-radius: 8px; background: #f6fafb;
-      padding: 0 12px 0 36px; font-size: 13.5px; color: #33474d;
-      &::placeholder { color: #9aa7ab; }
-      &:focus { outline: none; border-color: $color-accent-primary; box-shadow: 0 0 0 3px rgba(14, 116, 144, 0.15); background: #fff; }
+      border: 1px solid #dde6e8; border-radius: 8px; background: var(--color-surface-subtle);
+      padding: 0 12px 0 36px; font-size: 13.5px; color: var(--text-secondary);
+      &::placeholder { color: var(--border-strong); }
+      &:focus { outline: none; border-color: $color-accent-primary; box-shadow: 0 0 0 3px rgba(11, 107, 94, 0.15); background: #fff; }
     }
   }
 
   #fd-topbar-noti > a svg { width: 19px; height: 19px; }
+
+  .navbar-default .navbar-collapse { display: flex !important; align-items: center; gap: 12px; }
+  .fd-command-bar { display: flex; align-items: center; gap: 12px; order: 2; margin-inline-start: 4px; }
+  .navbar-right { order: 1; margin-inline-start: auto; }
+  .fd-new-form {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px;
+    svg { width: 16px; height: 16px; }
+  }
+  @media (max-width: 900px) {
+    .navbar-default .navbar-collapse { flex-wrap: nowrap; justify-content: flex-end; }
+    .fd-new-form { width: 44px; padding: 0; justify-content: center; }
+    #navbar-actions > a > span[class=''], #navbar-actions > a > span:not([class]) { display: inline-block; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+    .fd-new-form-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  }
 }
 
 // Navbar is not collapsed.
@@ -291,7 +307,8 @@ $border-height: 3px;
       // Used by screen readers to describe the button used to show or hide the navigation bar on small screens ("hamburger menu").
       "toggle": "Toggle navigation"
     },
-    "analyticsNotice": "Help improve Field Data!"
+    "analyticsNotice": "Help improve Field Data!",
+    "newForm": "New form"
   }
 }
 </i18n>

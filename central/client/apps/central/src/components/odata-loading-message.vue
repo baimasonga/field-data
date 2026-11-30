@@ -65,7 +65,7 @@ const message = computed(() => {
 }
 
 #odata-loading-message-text {
-  color: #4d4d5c;
+  color: var(--gray-700);
   margin-left: 8px;
 }
 </style>

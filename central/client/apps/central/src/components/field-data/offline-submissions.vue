@@ -167,7 +167,7 @@ const remove = () => perform(async isCurrent => {
 });
 </script>
 <style scoped>
-.offline-submissions { margin-top: 24px; padding: 24px; background: #fff; border: 1px solid #d9e5e9; border-radius: 12px; }
+.offline-submissions { margin-top: 24px; padding: 24px; background: #fff; border: 1px solid var(--border-default); border-radius: 12px; }
 fieldset { display: grid; gap: 12px; } label { display: block; } .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
 p, li, label, button { overflow-wrap: anywhere; } .btn { max-width: 100%; white-space: normal; min-height: 44px; } input, select { max-width: 100%; }
 @media (max-width: 480px) { .offline-submissions { padding: 16px; } }

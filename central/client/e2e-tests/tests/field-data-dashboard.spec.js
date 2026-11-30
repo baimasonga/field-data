@@ -71,19 +71,24 @@ test('dashboard offers retry after a failed stats request', async ({ page }) => 
   await expect(page.getByRole('button', { name: 'Try again' })).toHaveCount(0);
 });
 
-test('integrations belong to System and dashboard is not active on another page', async ({ page }) => {
+test('admin pages fold into Admin and Statistics is not active on another page', async ({ page }) => {
   await mockApi(page, route => route.fulfill({ json: emptyStats }));
   await page.goto(`${appUrl}/field-data/dhis2`);
   const navigation = page.locator('#fd-sidebar nav');
-  await expect(navigation.getByText('System', { exact: true })).toBeVisible();
-  await expect(navigation.getByText('Integrations', { exact: true })).toHaveCount(0);
-  await expect(navigation.getByRole('link', { name: 'Dashboard', exact: true })).not.toHaveClass(/(?:^|\s)active(?:\s|$)/);
-  await expect(navigation.getByRole('link', { name: 'DHIS2 Mapping' })).toHaveClass(/(?:^|\s)active(?:\s|$)/);
-  const systemLinks = await navigation.locator('p').filter({ hasText: /^System$/ }).evaluate(heading => {
-    const links = [];
-    for (let el = heading.nextElementSibling; el?.tagName === 'A'; el = el.nextElementSibling)
-      links.push(el.textContent.trim());
-    return links;
-  });
-  expect(systemLinks).toEqual(['DHIS2 Mapping', 'Webhooks', 'Audit Logs', 'Operations', 'Backups', 'Settings']);
+  await expect(navigation.getByText('System', { exact: true })).toHaveCount(0);
+  await expect(navigation.getByRole('link', { name: 'Statistics', exact: true })).not.toHaveClass(/(?:^|\s)active(?:\s|$)/);
+  // The Admin disclosure opens itself when the current page is one of its own.
+  const admin = navigation.locator('details.fd-nav-admin');
+  await expect(admin).toHaveJSProperty('open', true);
+  await expect(admin.getByRole('link', { name: 'DHIS2 mapping' })).toHaveClass(/(?:^|\s)active(?:\s|$)/);
+  await expect(admin.locator('a')).toHaveText(['Users', 'Form builder', 'Project templates', 'Public catalogue',
+    'DHIS2 mapping', 'Webhooks', 'Audit log', 'Operations', 'Backups']);
+});
+
+test('the Admin disclosure stays closed on everyday pages', async ({ page }) => {
+  await mockApi(page, route => route.fulfill({ json: emptyStats }));
+  await page.goto(`${appUrl}/field-data`);
+  const navigation = page.locator('#fd-sidebar nav');
+  await expect(navigation.getByRole('link', { name: 'Statistics', exact: true })).toHaveClass(/(?:^|\s)active(?:\s|$)/);
+  await expect(navigation.locator('details.fd-nav-admin')).toHaveJSProperty('open', false);
 });

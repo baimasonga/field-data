@@ -212,5 +212,5 @@ onBeforeUnmount(() => { generation += 1; pending.value = null; });
 <style scoped>
 .geo-assessments { margin-top: 24px; } .panel-body { padding: 20px; } h2 { font-size: 20px; margin: 0; } h3 { font-size: 17px; margin-top: 20px; } h4 { font-size: 14px; font-weight: bold; }
 p, li, a, code { overflow-wrap: anywhere; } code { white-space: normal; } label { display: block; margin: 12px 0; } .attestation { font-weight: normal; } button { white-space: normal; margin: 4px 0; }
-.geo-history { padding-left: 20px; } .geo-history > li { border-top: 1px solid #dce5e9; padding: 12px 0; } summary { cursor: pointer; padding: 8px 0; } .outdated { color: #805300; }
+.geo-history { padding-left: 20px; } .geo-history > li { border-top: 1px solid var(--border-default); padding: 12px 0; } summary { cursor: pointer; padding: 8px 0; } .outdated { color: #805300; }
 </style>

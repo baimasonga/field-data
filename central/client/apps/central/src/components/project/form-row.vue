@@ -137,39 +137,39 @@ export default {
   td {
     padding: 12px 16px;
     font-size: 14px;
-    color: #23343a;
-    border-top: 1px solid #eef3f4;
+    color: var(--text-primary);
+    border-top: 1px solid var(--color-surface-sunken);
     vertical-align: middle;
   }
-  &:hover td { background-color: #f7fbfc; }
+  &:hover td { background-color: var(--color-surface-subtle); }
 
   .f-name {
     font-weight: 500;
-    a { color: #23343a; font-weight: 600; &:hover { color: #0E7490; } }
+    a { color: var(--text-primary); font-weight: 600; &:hover { color: var(--accent); } }
   }
-  .f-verification { display: block; color: #0b5e75 !important; font-size: 12px; font-weight: 500 !important; margin-top: 6px; padding-block: 5px; }
+  .f-verification { display: block; color: var(--accent-hover) !important; font-size: 12px; font-weight: 500 !important; margin-top: 6px; padding-block: 5px; }
   .f-dot {
     display: inline-block; width: 8px; height: 8px; border-radius: 2px;
-    background: #1C6FA6; margin-right: 10px; vertical-align: middle;
+    background: var(--info-text); margin-right: 10px; vertical-align: middle;
   }
-  .dup-id { font-family: $font-family-monospace; font-size: 12px; color: #8fa1a7; margin-left: 8px; }
+  .dup-id { font-family: $font-family-monospace; font-size: 12px; color: var(--border-strong); margin-left: 8px; }
 
   .f-num { text-align: right; width: 130px; font-variant-numeric: tabular-nums;
-    a { color: #23343a; font-weight: 600; &:hover { color: #0E7490; } }
+    a { color: var(--text-primary); font-weight: 600; &:hover { color: var(--accent); } }
   }
-  .review-link { color: #9c6209 !important; font-weight: 700; }
+  .review-link { color: var(--warning-text) !important; font-weight: 700; }
   .f-sub { color: #a9b6ba; font-size: 12px; margin-left: 5px; font-weight: 500; }
   .f-none { color: #b3bfc2; }
 
-  .f-when { text-align: right; width: 180px; color: #5f7278; }
+  .f-when { text-align: right; width: 180px; color: var(--text-muted); }
 
   .f-status { text-align: right; width: 96px; }
   .fd-pill {
     display: inline-block; padding: 3px 11px; border-radius: 20px;
     font-size: 12px; font-weight: 600;
-    &.open { background: #e2f3ea; color: #1f6e45; }
-    &.closing { background: #fdf3e0; color: #9c6209; }
-    &.closed, &.draft { background: #eef1f2; color: #566065; }
+    &.open { background: var(--success-bg); color: var(--success-text); }
+    &.closing { background: var(--warning-bg); color: var(--warning-text); }
+    &.closed, &.draft { background: var(--color-surface-sunken); color: var(--text-secondary); }
   }
 }
 </style>

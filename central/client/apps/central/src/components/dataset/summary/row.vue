@@ -105,12 +105,12 @@ const propertiesCount = computed(() => tn(
   }
 
   .properties-count {
-    color: #8a8a9c;
+    color: var(--gray-500);
     line-height: 28px;
   }
 
   .expandable-row-toggle-button {
-    color: #68687a;
+    color: var(--gray-600);
     font-size: 18px;
   }
 

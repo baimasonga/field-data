@@ -197,7 +197,7 @@ onUnmounted(() => { document.removeEventListener('keydown', onKeydown); });
 
   .photo-tile {
     background: none;
-    border: 1px solid #e9e9f1;              // gradient --gray-150
+    border: 1px solid var(--gray-150);              // gradient --gray-150
     border-radius: 8px;
     display: block;
     overflow: hidden;
@@ -207,14 +207,14 @@ onUnmounted(() => { document.removeEventListener('keydown', onKeydown); });
 
     &:hover { border-color: #aba3f4; }      // gradient --iris-300
     &:focus-visible {
-      border-color: #5d4ee0;                // gradient --iris-600
+      border-color: var(--accent);                // gradient --iris-600
       box-shadow: 0 0 0 3px #e1defc;        // gradient --iris-100
       outline: none;
     }
 
     img {
       aspect-ratio: 4 / 3;
-      background-color: #f1f1f6;            // gradient --gray-100, before it paints
+      background-color: var(--gray-100);            // gradient --gray-100, before it paints
       display: block;
       height: auto;
       object-fit: cover;
@@ -281,7 +281,7 @@ onUnmounted(() => { document.removeEventListener('keydown', onKeydown); });
   }
 
   .viewer-facts {
-    color: #e0e0ea;                          // gradient --gray-200
+    color: var(--gray-200);                          // gradient --gray-200
     font-size: 13px;
     min-width: 0;
 
@@ -292,7 +292,7 @@ onUnmounted(() => { document.removeEventListener('keydown', onKeydown); });
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .viewer-submitter { color: #adadbf; }    // gradient --gray-400
+    .viewer-submitter { color: var(--gray-400); }    // gradient --gray-400
   }
 
   .viewer-actions { display: flex; flex-wrap: wrap; gap: 8px; }

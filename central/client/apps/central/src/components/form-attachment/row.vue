@@ -173,7 +173,7 @@ export default {
   }
 
   .icon-exclamation-triangle {
-    color: #e29a2b;
+    color: var(--warning);
     margin-right: $margin-right-icon;
   }
 

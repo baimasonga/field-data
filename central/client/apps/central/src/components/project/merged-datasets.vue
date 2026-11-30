@@ -301,8 +301,8 @@ const excludedReason = (row) => {
   }
 
   .merge-form {
-    background-color: #f8f8fb;             // gradient --gray-50
-    border: 1px solid #e9e9f1;             // gradient --gray-150
+    background-color: var(--gray-50);             // gradient --gray-50
+    border: 1px solid var(--gray-150);             // gradient --gray-150
     border-radius: 8px;
     margin-bottom: 34px;
     padding: 16px 18px;
@@ -350,7 +350,7 @@ const excludedReason = (row) => {
   }
 
   .merge-card {
-    border: 1px solid #e9e9f1;             // gradient --gray-150
+    border: 1px solid var(--gray-150);             // gradient --gray-150
     border-radius: 6px;
     margin-bottom: 16px;
     padding: 16px 18px;
@@ -375,7 +375,7 @@ const excludedReason = (row) => {
   }
 
   .merge-excluded {
-    background-color: #f1f1f6;             // gradient --gray-100
+    background-color: var(--gray-100);             // gradient --gray-100
     border-radius: 6px;
     margin-bottom: 14px;
     max-width: 82ch;
@@ -392,8 +392,8 @@ const excludedReason = (row) => {
   }
 
   .merge-coding {
-    background-color: #fdf6e7;             // gradient --warning-bg
-    border-left: 3px solid #a86f14;        // gradient --warning-text
+    background-color: var(--warning-bg);             // gradient --warning-bg
+    border-left: 3px solid var(--warning-text);        // gradient --warning-text
     border-radius: 4px;
     color: $color-text-secondary;
     display: flex;

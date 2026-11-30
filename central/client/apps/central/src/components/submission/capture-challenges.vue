@@ -63,8 +63,8 @@ const reload = async text => { const current = generation + 1; await load(); if 
 watch(() => [props.projectId, props.xmlFormId, props.instanceId], () => { notice.value = ''; load(); }, { immediate: true });
 </script>
 <style scoped>
-.capture-location { background: #f6f9fa; border-radius: 8px; padding: 12px; margin-top: 12px; } h4 { font-size: 14px; font-weight: 700; }
+.capture-location { background: var(--color-canvas); border-radius: 8px; padding: 12px; margin-top: 12px; } h4 { font-size: 14px; font-weight: 700; }
 .capture-history { margin-top: 20px; } .panel-body { padding: 20px; font-size: 14px; }
-ul { list-style: none; padding: 0; } li { padding: 16px 0; border-top: 1px solid #e8eef0; } h3 { font-size: 16px; font-weight: 700; }
+ul { list-style: none; padding: 0; } li { padding: 16px 0; border-top: 1px solid var(--border-subtle); } h3 { font-size: 16px; font-weight: 700; }
 p, h3, code { overflow-wrap: anywhere; } code { white-space: normal; } summary { cursor: pointer; padding: 8px 0; }
 </style>

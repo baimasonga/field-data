@@ -58,7 +58,7 @@ const create = () => {
 #form-edit-create-draft-button {
   font-size: 14px;
 
-  ~ p { color: #68687a; }
+  ~ p { color: var(--gray-600); }
   + p { margin-block: 3px 0; }
 }
 </style>

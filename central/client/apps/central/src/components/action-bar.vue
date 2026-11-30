@@ -51,7 +51,7 @@ defineEmits(['hide']);
 
   .action-bar {
     box-shadow: $m3-elevation-light-3;
-    background-color: #333340;
+    background-color: var(--gray-800);
     color: #fff;
     display: flex;
     align-items: center;

@@ -25,7 +25,7 @@ const toast = inject('toast');
 @import '../assets/scss/variables';
 
 .toast {
-  background-color: #333340;
+  background-color: var(--gray-800);
   color: #fff;
 
   .alert-cta {

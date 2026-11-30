@@ -208,7 +208,7 @@ const fieldRows = (field) => {
 
   .shared-head {
     background: $color-page-background;
-    border-bottom: 1px solid #e9e9f1;   // gradient --gray-150
+    border-bottom: 1px solid var(--gray-150);   // gradient --gray-150
     padding: 28px 16px 24px;
   }
   .shared-head-inner { margin: 0 auto; max-width: 1100px; }
@@ -254,8 +254,8 @@ const fieldRows = (field) => {
   }
 
   .kpi-card {
-    background-color: #f8f8fb;          // gradient --gray-50
-    border: 1px solid #e9e9f1;          // gradient --gray-150
+    background-color: var(--gray-50);          // gradient --gray-50
+    border: 1px solid var(--gray-150);          // gradient --gray-150
     border-radius: 8px;
     flex: 1 1 160px;
     padding: 16px 18px;
@@ -276,7 +276,7 @@ const fieldRows = (field) => {
   }
 
   .shared-foot {
-    border-top: 1px solid #e9e9f1;      // gradient --gray-150
+    border-top: 1px solid var(--gray-150);      // gradient --gray-150
     color: $color-text-muted;
     font-size: 12px;
     margin-top: 10px;

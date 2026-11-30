@@ -193,13 +193,13 @@ const deleteTemplate = (template) => {
 
 <style lang="scss">
 #fd-templates {
-  --b: #e4ebed;
-  --muted: #667a80;
-  --teal: #0E7490;
+  --b: var(--border-default);
+  --muted: var(--text-muted);
+  --teal: var(--accent);
 
   .fd-head {
     display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px;
-    h1 { font-size: 24px; font-weight: 750; margin: 0 0 4px; color: #143039; }
+    h1 { font-size: 24px; font-weight: 750; margin: 0 0 4px; color: var(--text-primary); }
     p { margin: 0; color: var(--muted); font-size: 14px; }
   }
 
@@ -215,7 +215,7 @@ const deleteTemplate = (template) => {
       min-width: 180px; border: 1px solid var(--b); background: #fff; border-radius: 12px; padding: 12px 15px;
       color: var(--muted); font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
     }
-    span { display: block; color: #143039; font-size: 25px; line-height: 1.1; margin-bottom: 3px; letter-spacing: 0; }
+    span { display: block; color: var(--text-primary); font-size: 25px; line-height: 1.1; margin-bottom: 3px; letter-spacing: 0; }
   }
 
   .template-grid {
@@ -227,10 +227,10 @@ const deleteTemplate = (template) => {
     display: flex; flex-direction: column; gap: 13px; box-shadow: 0 1px 2px rgba(20,48,57,0.04);
     .template-top { display: flex; justify-content: space-between; gap: 10px; }
     .category { color: var(--teal); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; }
-    h2 { margin: 2px 0 0; color: #143039; font-size: 17px; font-weight: 800; }
+    h2 { margin: 2px 0 0; color: var(--text-primary); font-size: 17px; font-weight: 800; }
     .description { margin: 0; color: #3d5157; line-height: 1.38; min-height: 38px; }
     .icon-btn {
-      border: 1px solid #f0d4d0; background: #fff6f5; color: #b3210c; border-radius: 8px;
+      border: 1px solid #f0d4d0; background: #fff6f5; color: var(--danger-text); border-radius: 8px;
       width: 30px; height: 30px; font-size: 20px; line-height: 1; flex: 0 0 auto;
     }
     .section { border-top: 1px solid #edf2f3; padding-top: 11px; }
@@ -241,7 +241,7 @@ const deleteTemplate = (template) => {
     }
     .integrations span { background: #f0f5f1; color: #2f684a; }
     .muted { background: transparent !important; color: var(--muted) !important; padding: 0 !important; font-weight: 600 !important; }
-    .workflow { margin: 0; padding-left: 20px; color: #33474d; }
+    .workflow { margin: 0; padding-left: 20px; color: var(--text-secondary); }
     .workflow li { margin-bottom: 3px; }
     footer { margin-top: auto; color: var(--muted); font-size: 12px; }
   }

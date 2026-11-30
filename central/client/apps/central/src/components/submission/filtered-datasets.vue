@@ -539,7 +539,7 @@ const showRows = (dataset) => {
   }
   .column-option {
     align-items: flex-start;
-    border: 1px solid #e9e9f1;
+    border: 1px solid var(--gray-150);
     border-radius: 6px;
     display: grid;
     gap: 2px 8px;
@@ -558,7 +558,7 @@ const showRows = (dataset) => {
   .condition.first { color: $color-text-muted; padding-left: 12px; }
   .editor-footer {
     align-items: center;
-    border-top: 1px solid #e9e9f1;
+    border-top: 1px solid var(--gray-150);
     margin-top: 24px;
     padding-top: 18px;
   }
@@ -569,7 +569,7 @@ const showRows = (dataset) => {
   .dataset-card { margin-top: 12px; padding: 18px; }
   .dataset-card h3 { margin: 0; }
   .dataset-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-  .data-preview { border-top: 1px solid #e9e9f1; margin-top: 16px; padding-top: 16px; }
+  .data-preview { border-top: 1px solid var(--gray-150); margin-top: 16px; padding-top: 16px; }
 
   // Shares serving another Project. Marked apart from the Form's own saved
   // datasets because the consequence is different: these reach people who
@@ -583,15 +583,15 @@ const showRows = (dataset) => {
       max-width: 82ch;
     }
 
-    .dataset-card { border-left: 3px solid #a86f14; }   // gradient --warning-text
+    .dataset-card { border-left: 3px solid var(--warning-text); }   // gradient --warning-text
   }
 
   .share-origin { font-size: 12px; margin-top: 2px; }
 
   .share-reach {
-    background-color: #fdf6e7;                          // gradient --warning-bg
+    background-color: var(--warning-bg);                          // gradient --warning-bg
     border-radius: 4px;
-    color: #a86f14;                                     // gradient --warning-text
+    color: var(--warning-text);                                     // gradient --warning-text
     font-size: 12px;
     margin: 12px 0 0;
     max-width: 82ch;
@@ -602,7 +602,7 @@ const showRows = (dataset) => {
     [class^="icon-"] { margin-right: 6px; }
   }
 
-  .share-definition { border-top: 1px solid #e9e9f1; margin-top: 16px; padding-top: 16px; }
+  .share-definition { border-top: 1px solid var(--gray-150); margin-top: 16px; padding-top: 16px; }
 
   .share-detail {
     margin-bottom: 0;
@@ -616,8 +616,8 @@ const showRows = (dataset) => {
     code { display: inline-block; margin: 2px 4px 2px 0; }
   }
   .dataset-stale {
-    background-color: #fdf6e7;             // gradient --warning-bg
-    border-left: 3px solid #a86f14;        // gradient --warning-text
+    background-color: var(--warning-bg);             // gradient --warning-bg
+    border-left: 3px solid var(--warning-text);        // gradient --warning-text
     border-radius: 4px;
     color: $color-text-secondary;
     font-size: 13px;

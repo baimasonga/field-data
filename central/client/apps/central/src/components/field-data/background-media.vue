@@ -97,5 +97,5 @@ const forget = job => perform(async current => { await request('forget', { id: j
 const download = job => { const url = URL.createObjectURL(new Blob([JSON.stringify(job.proof, null, 2)], { type: 'application/json' })); const link = document.createElement('a'); link.href = url; link.download = `media-background-${job.id}.json`; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
 </script>
 <style scoped>
-.background-media { border-top: 1px solid #d9e5e9; margin-top: 20px; padding-top: 20px; } fieldset { display: grid; gap: 12px; } label { display: block; } .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; } p, li, label, button { overflow-wrap: anywhere; } .btn { max-width: 100%; white-space: normal; min-height: 44px; } input, select { max-width: 100%; }
+.background-media { border-top: 1px solid var(--border-default); margin-top: 20px; padding-top: 20px; } fieldset { display: grid; gap: 12px; } label { display: block; } .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; } p, li, label, button { overflow-wrap: anywhere; } .btn { max-width: 100%; white-space: normal; min-height: 44px; } input, select { max-width: 100%; }
 </style>

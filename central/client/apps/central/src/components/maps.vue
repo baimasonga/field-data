@@ -199,7 +199,7 @@ const formatDate = iso => (iso == null
 
 .cross-map {
   background: #fff;
-  border: 1px solid #e0e0ea;
+  border: 1px solid var(--gray-200);
   border-radius: 10px;
   margin-bottom: 14px;
   overflow: hidden;
@@ -209,7 +209,7 @@ const formatDate = iso => (iso == null
 .cross-selection {
   align-items: center;
   background: #fff;
-  border: 1px solid #e0e0ea;
+  border: 1px solid var(--gray-200);
   border-radius: 10px;
   display: flex;
   gap: 12px;
@@ -217,7 +217,7 @@ const formatDate = iso => (iso == null
   padding: 12px 16px;
 
   strong { display: block; font-size: 14px; }
-  span { color: #68687a; font-size: 12.5px; }
+  span { color: var(--gray-600); font-size: 12.5px; }
   .btn { margin-left: auto; }
 }
 </style>

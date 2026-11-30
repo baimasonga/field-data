@@ -60,8 +60,8 @@ report.request({ url: apiPaths.fieldDataPublicReport(route.params.token), alert:
   margin: 0 auto;
   padding: 26px 20px;
 
-  .fd-public-sheet { background: #fff; border: 1px solid #e4ebed; border-radius: 14px; padding: 26px 30px; }
-  .fd-public-gone { text-align: center; padding: 80px 20px; color: #667a80;
-    h1 { font-size: 22px; font-weight: 750; color: #143039; margin: 0 0 8px; } }
+  .fd-public-sheet { background: #fff; border: 1px solid var(--border-default); border-radius: 14px; padding: 26px 30px; }
+  .fd-public-gone { text-align: center; padding: 80px 20px; color: var(--text-muted);
+    h1 { font-size: 22px; font-weight: 750; color: var(--text-primary); margin: 0 0 8px; } }
 }
 </style>

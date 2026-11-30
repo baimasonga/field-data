@@ -50,11 +50,11 @@ const toggleId = `${idPrefix}-toggle`;
 @import '../assets/scss/variables';
 
   #page-head:not(:hover):not(:focus-within) .infonav-button {
-    color: #8a8a9c;
+    color: var(--gray-500);
     a {
-      color: #8a8a9c;
+      color: var(--gray-500);
       [class^="icon-"] {
-        color: #adadbf;
+        color: var(--gray-400);
       }
     }
   }

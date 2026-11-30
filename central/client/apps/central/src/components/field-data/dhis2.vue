@@ -209,13 +209,13 @@ const downloadPreview = () => {
 
 <style lang="scss">
 #fd-dhis2 {
-  --b: #e4ebed;
-  --muted: #667a80;
-  --teal: #0E7490;
+  --b: var(--border-default);
+  --muted: var(--text-muted);
+  --teal: var(--accent);
 
   .fd-head {
     display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px;
-    h1 { font-size: 24px; font-weight: 750; margin: 0 0 4px; color: #143039; }
+    h1 { font-size: 24px; font-weight: 750; margin: 0 0 4px; color: var(--text-primary); }
     p { margin: 0; color: var(--muted); font-size: 14px; }
   }
 
@@ -224,20 +224,20 @@ const downloadPreview = () => {
     min-height: 38px; border-radius: 8px; padding: 0 14px; font-weight: 750; white-space: nowrap;
   }
   .fd-primary { border: 0; background: var(--teal); color: #fff; }
-  .fd-secondary { border: 1px solid #d5e2e5; background: #fff; color: #33474d; }
+  .fd-secondary { border: 1px solid var(--border-default); background: #fff; color: var(--text-secondary); }
   .fd-primary:hover, .fd-secondary:hover { filter: brightness(0.97); }
 
   .fd-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
   .fd-panel {
     background: #fff; border: 1px solid var(--b); border-radius: 8px; padding: 16px;
     box-shadow: 0 1px 2px rgba(20,48,57,0.04);
-    h2 { margin: 0 0 12px; color: #143039; font-size: 16px; font-weight: 800; }
+    h2 { margin: 0 0 12px; color: var(--text-primary); font-size: 16px; font-weight: 800; }
   }
 
   .field-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
-  label { color: #33474d; font-size: 13px; font-weight: 750; }
-  .form-control { margin-top: 5px; height: 38px; border-color: #d5e2e5; box-shadow: none; }
-  .form-control:focus { border-color: var(--teal); box-shadow: 0 0 0 2px rgba(14,116,144,0.12); }
+  label { color: var(--text-secondary); font-size: 13px; font-weight: 750; }
+  .form-control { margin-top: 5px; height: 38px; border-color: var(--border-default); box-shadow: none; }
+  .form-control:focus { border-color: var(--teal); box-shadow: 0 0 0 2px rgba(11, 107, 94,0.12); }
 
   .preview-panel {
     .preview-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }

@@ -149,7 +149,7 @@ export default {
   }
 
   .invitation-pending {
-    color: #4d4d5c;
+    color: var(--gray-700);
   }
 }
 </style>

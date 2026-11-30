@@ -122,5 +122,5 @@ const save = async () => {
 onBeforeUnmount(() => { generation += 1; pending.value = null; data.value = null; forms.value = []; generated.value = null; createdForm.value = null; });
 </script>
 <style scoped>
-.investigation-instrument { margin: 16px 0; padding: 12px; border: 1px solid #dce5e9; } label { display: block; margin: 10px 0; font-weight: normal; } legend { font-size: 15px; } p,label { overflow-wrap: anywhere; } select { max-width: 100%; } button { white-space: normal; }
+.investigation-instrument { margin: 16px 0; padding: 12px; border: 1px solid var(--border-default); } label { display: block; margin: 10px 0; font-weight: normal; } legend { font-size: 15px; } p,label { overflow-wrap: anywhere; } select { max-width: 100%; } button { white-space: normal; }
 </style>

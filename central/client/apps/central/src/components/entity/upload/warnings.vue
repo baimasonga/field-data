@@ -37,7 +37,7 @@ defineEmits(['rows']);
 
 <style lang="scss">
 #entity-upload-warnings {
-  background-color: #e9f1fd;
+  background-color: var(--info-bg);
   padding: 9px 6px;
 }
 </style>

@@ -46,7 +46,7 @@ const score = computed(() => {
 @import '../assets/scss/mixins';
 
 .password-strength {
-  background-color: #e0e0ea;
+  background-color: var(--gray-200);
   float: right;
   height: 2px;
   margin-bottom: 20px;

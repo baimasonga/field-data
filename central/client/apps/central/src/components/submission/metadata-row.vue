@@ -127,10 +127,10 @@ export default {
       margin-right: #{$margin-right-icon + 1px};
     }
 
-    .icon-pencil { color: #68687a; }
+    .icon-pencil { color: var(--gray-600); }
   }
   .edits {
-    color: #68687a;
+    color: var(--gray-600);
     margin-left: auto;
     width: 41px;
 

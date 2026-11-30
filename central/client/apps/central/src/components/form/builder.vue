@@ -518,7 +518,7 @@ watch([draft, advanced, listsText, defaultLanguage, settingsExtra, extraSheets, 
   .question-list { list-style: none; margin: 18px 0 0; padding: 0; }
 
   .question {
-    border: 1px solid #e9e9f1;              // gradient --gray-150
+    border: 1px solid var(--gray-150);              // gradient --gray-150
     border-radius: 6px;
     margin-bottom: 10px;
     padding: 12px 14px;
@@ -553,7 +553,7 @@ watch([draft, advanced, listsText, defaultLanguage, settingsExtra, extraSheets, 
   }
 
   .choices {
-    background-color: #f8f8fb;              // gradient --gray-50
+    background-color: var(--gray-50);              // gradient --gray-50
     border-radius: 4px;
     margin-top: 10px;
     padding: 10px 12px;
@@ -578,7 +578,7 @@ watch([draft, advanced, listsText, defaultLanguage, settingsExtra, extraSheets, 
 
   .builder-footer {
     align-items: center;
-    border-top: 1px solid #e9e9f1;          // gradient --gray-150
+    border-top: 1px solid var(--gray-150);          // gradient --gray-150
     display: flex;
     flex-wrap: wrap;
     gap: 10px;

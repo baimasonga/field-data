@@ -49,7 +49,7 @@ watch(() => props.geography, render);
 onBeforeUnmount(() => { observer?.disconnect(); map?.remove(); map = null; });
 </script>
 <style scoped>
-.knowledge-map { height: 380px; background: #f4f7fa; border: 1px solid #bcccdc; }
+.knowledge-map { height: 380px; background: #f4f7fa; border: 1px solid var(--border-strong); }
 .fd-table-scroll { overflow-x: auto; max-width: 100%; }
 .fd-table-scroll table { min-width: 640px; }
 .map-actions .btn { min-height: 44px; }

@@ -84,7 +84,7 @@ defineExpose({ textarea });
   }
 
     .value-changed {
-      box-shadow: 0 0 0 3px #e9f1fd;
+      box-shadow: 0 0 0 3px var(--info-bg);
     }
 
   .label-cell { @include text-overflow-ellipsis; }

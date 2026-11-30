@@ -100,7 +100,7 @@ export default {
   }
 
   textarea {
-    border-bottom-color: #adadbf;
+    border-bottom-color: var(--gray-400);
     resize: vertical;
   }
 
@@ -114,9 +114,9 @@ export default {
   }
 
   .md-preview-btn {
-    background-color: #adadbf;
-    color: #333340;
-    &:hover, &:focus, &:active:focus { background-color: #8a8a9c; }
+    background-color: var(--gray-400);
+    color: var(--gray-800);
+    &:hover, &:focus, &:active:focus { background-color: var(--gray-500); }
   }
 
   .markdown-textarea-actions {
@@ -136,12 +136,12 @@ export default {
   }
 
   .external-help-link {
-    color: #8a8a9c;
+    color: var(--gray-500);
     font-size: 12px;
     text-decoration: underline;
     text-decoration-style: dotted;
     padding: 10px;
-    &:hover, &:focus, &:active:focus { color: #68687a; }
+    &:hover, &:focus, &:active:focus { color: var(--gray-600); }
   }
 }
 </style>
