@@ -94,7 +94,7 @@ const trendCanvas = ref(null);
 const mapEl = ref(null);
 let chart = null; let map = null;
 
-const RAMP = ['#e8f3f0', '#cfe7e1', '#a3d0c6', '#6fb3a5', '#3e9585', '#0b6b5e', '#073a34'];
+const RAMP = ['#eef2ff', '#e0e7ff', '#c7d2fe', '#a5b4fc', '#818cf8', '#4f46e5', '#312e81'];
 const rampColor = (value, max) => {
   if (value <= 0 || max <= 0) return RAMP[0];
   const f = Math.sqrt(value / max);
@@ -108,7 +108,7 @@ onMounted(() => nextTick(() => {
       type: 'line',
       data: {
         labels: tr.map(d => new Date(d.day).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })),
-        datasets: [{ data: tr.map(d => d.count), borderColor: '#0B6B5E', backgroundColor: 'rgba(11, 107, 94,0.08)', fill: true, tension: 0.35, pointRadius: 2 }]
+        datasets: [{ data: tr.map(d => d.count), borderColor: '#4f46e5', backgroundColor: 'rgba(79, 70, 229,0.08)', fill: true, tension: 0.35, pointRadius: 2 }]
       },
       options: {
         animation: false,

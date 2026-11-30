@@ -11,12 +11,12 @@ except according to the terms contained in the LICENSE file.
 */
 
 // Core
-// Field Data brand: teal-blue that bridges the logo's green→blue gradient.
-// (Buttons/links are already blue via $color-action-*, success is green — so the
-// UI reads as greens, blues, and white throughout.)
-$color-accent-primary: #0b6b5e;
-$color-accent-secondary: #0a5a4f;
-$color-page-background: #f5f6f4;
+// Field Data brand: indigo actions on a navy rail. Mirrors --brand-* and
+// --gray-* in design/gradient/gradient-tokens.css; green is kept for success
+// ("approved") only.
+$color-accent-primary: #4f46e5;
+$color-accent-secondary: #4338ca;
+$color-page-background: #f5f6fa;
 
 // Media query breakpoints - copied from bootstrap
 $screen-xs-min: 480px;
@@ -31,10 +31,10 @@ $z-index-modal: 1050;
 $z-index-modal-backdrop: 1040;
 
 // Text
-$color-text: #16201c;
+$color-text: #161a2e;
 $font-family-monospace: Monaco, Menlo, Consolas, "Courier New", monospace;
-$color-text-secondary: #66706b;
-$color-text-muted: #66706b;
+$color-text-secondary: #646b84;
+$color-text-muted: #646b84;
 
 // Icons
 $margin-right-icon: 6px;
@@ -46,7 +46,7 @@ $color-success-dark: darken($color-success, 10%);
 $color-info: #1d5ba6;
 $color-info-light: #e6effa;
 $color-info-dark: darken($color-info, 10%);
-$color-warning: #e8a33d;
+$color-warning: #f59e0b;
 $color-warning-light: #f5c93b;
 $color-warning-dark: #e06f0b;
 $color-danger: #b42318;
@@ -60,14 +60,14 @@ $color-danger-text: #b42318;
 $color-highlight: #faf1cd;
 
 // Buttons and inputs
-$color-action-foreground: #0a5a4f;
-$color-action-background: #0b6b5e;
-$color-action-background-hover: #0a5a4f;
+$color-action-foreground: #4338ca;
+$color-action-background: #4f46e5;
+$color-action-background-hover: #4338ca;
 $color-action-background-disabled: #999;
-$color-action-light: #e8f3f0;
-$color-action-overlay: #1a7d6e;
-$color-input: #16201c;
-$color-input-inactive: #66706b;
+$color-action-light: #eef2ff;
+$color-action-overlay: #6366f1;
+$color-input: #161a2e;
+$color-input-inactive: #646b84;
 $font-size-btn: 12px;
 $hpadding-btn: 10px;
 $padding-bottom-btn: 5px;
@@ -98,7 +98,7 @@ $padding-left-table-data: 8px;
 $padding-right-table-data: 8px;
 $padding-top-table-data: 8px;
 // Row
-$color-selected-row: #e8f3f0;
+$color-selected-row: #eef2ff;
 
 // Panels
 $box-shadow-panel-main: 0 0 24px rgba(0, 0, 0, 0.25), 0 35px 115px rgba(0, 0, 0, 0.28);

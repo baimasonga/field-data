@@ -63,7 +63,7 @@ const heroUrl = blobUrl('hero-image');
 const brandStyle = computed(() => (heroUrl.value == null
   ? null
   : {
-    backgroundImage: `linear-gradient(155deg, rgba(31, 138, 82, 0.85), rgba(11, 107, 94, 0.82) 52%, rgba(24, 95, 149, 0.85)), url("${heroUrl.value}")`,
+    backgroundImage: `linear-gradient(155deg, rgba(31, 138, 82, 0.85), rgba(79, 70, 229, 0.82) 52%, rgba(24, 95, 149, 0.85)), url("${heroUrl.value}")`,
     backgroundSize: 'cover',
     backgroundPosition: 'center'
   }));

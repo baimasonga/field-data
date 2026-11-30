@@ -188,7 +188,7 @@ $border-height: 3px;
       border: 1px solid #dde6e8; border-radius: 8px; background: var(--color-surface-subtle);
       padding: 0 12px 0 36px; font-size: 13.5px; color: var(--text-secondary);
       &::placeholder { color: var(--border-strong); }
-      &:focus { outline: none; border-color: $color-accent-primary; box-shadow: 0 0 0 3px rgba(11, 107, 94, 0.15); background: #fff; }
+      &:focus { outline: none; border-color: $color-accent-primary; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15); background: #fff; }
     }
   }
 

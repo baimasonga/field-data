@@ -447,7 +447,7 @@ const exportSummary = () => {
     appearance: none; background: transparent; border: 0; color: inherit; cursor: pointer;
     font-size: 12px; height: 100%; inset: 0; opacity: 0; position: absolute; width: 100%;
   }
-  &:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(11, 107, 94, .18); }
+  &:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79, 70, 229, .18); }
   .date-range-label { font-variant-numeric: tabular-nums; }
   &::after { border-color: var(--gray-600) transparent transparent; border-style: solid; border-width: 4px 4px 0; content: ''; }
 }

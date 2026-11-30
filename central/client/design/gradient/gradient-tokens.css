@@ -17,44 +17,44 @@
    data/illustration accents — never as decorative UI fills. Values are literal;
    do not snap them to a round grid. */
 :root {
-  /* Neutral — a faintly green-tinted grey taken from the Field Data mark, so
-     the canvas, lines and ink sit with the brand instead of against it. */
+  /* Neutral — a faintly blue-tinted slate, so the canvas, lines and ink sit
+     with the indigo brand and navy rail instead of against them. */
   --gray-0:   #ffffff;
-  --gray-25:  #fafbfa;
-  --gray-50:  #f5f6f4;
-  --gray-100: #eef0ed;
-  --gray-150: #e7eae6;
-  --gray-200: #e2e5e1;
-  --gray-300: #d5dad6;
-  --gray-400: #b3bab5;
-  --gray-500: #8a938e;
-  --gray-600: #66706b;
-  --gray-700: #47524d;
-  --gray-800: #2e3834;
-  --gray-900: #16201c;
-  --gray-950: #0f1f1b;
-  --gray-1000:#0a1411;
+  --gray-25:  #fafbfd;
+  --gray-50:  #f5f6fa;
+  --gray-100: #eef0f6;
+  --gray-150: #e6e9f1;
+  --gray-200: #e1e4ee;
+  --gray-300: #d3d7e3;
+  --gray-400: #b0b6c8;
+  --gray-500: #878ea6;
+  --gray-600: #646b84;
+  --gray-700: #454b62;
+  --gray-800: #2c3148;
+  --gray-900: #161a2e;
+  --gray-950: #14162b;
+  --gray-1000:#0b0d1c;
 
-  /* Brand — the deep green-teal of the Field Data logo. The single accent:
+  /* Brand — indigo (palette option B, Nov 2026). The single accent:
      primary actions, links, focus, selection. */
-  --brand-50:  #e8f3f0;
-  --brand-100: #cfe7e1;
-  --brand-200: #a3d0c6;
-  --brand-300: #6fb3a5;
-  --brand-400: #3e9585;
-  --brand-500: #1a7d6e;
-  --brand-600: #0b6b5e;
-  --brand-700: #0a5a4f;
-  --brand-800: #084840;
-  --brand-900: #073a34;
+  --brand-50:  #eef2ff;
+  --brand-100: #e0e7ff;
+  --brand-200: #c7d2fe;
+  --brand-300: #a5b4fc;
+  --brand-400: #818cf8;
+  --brand-500: #6366f1;
+  --brand-600: #4f46e5;
+  --brand-700: #4338ca;
+  --brand-800: #3730a3;
+  --brand-900: #312e81;
   /* Night — the navigation rail and focused-task headers. */
-  --night: #0f1f1b;
-  --night-raised: #1f3a33;
-  --night-line: #2b4a42;
-  --night-text: #c4d0cb;
-  --night-muted: #93a39c;
+  --night: #14162b;
+  --night-raised: #262a52;
+  --night-line: #323766;
+  --night-text: #c9cdea;
+  --night-muted: #9499c4;
   /* Signal — amber, only for "this needs you" counts. Never a fill for UI. */
-  --signal: #e8a33d;
+  --signal: #f59e0b;
   --signal-ink: #1d1405;
 
   /* The Gradient system's iris names, kept as aliases so older rules follow
@@ -84,7 +84,7 @@
   --green-500:  #2e9e62;
   --green-50:   #e3f3ea;
   --green-700:  #17663f;
-  --amber-500:  #e8a33d;
+  --amber-500:  #f59e0b;
   --amber-50:   #fcefd9;
   --amber-700:  #9a4a07;
   --red-500:    #d92d20;
@@ -96,7 +96,7 @@
 
   /* Fixed */
   --white: #ffffff;
-  --black: #0a1411;
+  --black: #0b0d1c;
 }
 
 /* ---------- typography.css ---------- */
@@ -195,22 +195,22 @@
    light source high above; never harsh. The iris "glow" is reserved for
    gradient/brand elements and primary CTAs on hover — used sparingly. */
 :root {
-  --shadow-xs: 0 1px 2px rgba(15, 31, 27, 0.04);
-  --shadow-sm: 0 1px 2px rgba(15, 31, 27, 0.05), 0 2px 6px rgba(15, 31, 27, 0.05);
-  --shadow-md: 0 2px 4px rgba(15, 31, 27, 0.04), 0 6px 16px -2px rgba(15, 31, 27, 0.08);
-  --shadow-lg: 0 4px 8px -2px rgba(15, 31, 27, 0.05), 0 12px 28px -4px rgba(15, 31, 27, 0.1);
-  --shadow-xl: 0 8px 16px -4px rgba(15, 31, 27, 0.06), 0 24px 52px -8px rgba(15, 31, 27, 0.14);
-  --shadow-2xl: 0 32px 72px -12px rgba(15, 31, 27, 0.2);
+  --shadow-xs: 0 1px 2px rgba(20, 22, 43, 0.04);
+  --shadow-sm: 0 1px 2px rgba(20, 22, 43, 0.05), 0 2px 6px rgba(20, 22, 43, 0.05);
+  --shadow-md: 0 2px 4px rgba(20, 22, 43, 0.04), 0 6px 16px -2px rgba(20, 22, 43, 0.08);
+  --shadow-lg: 0 4px 8px -2px rgba(20, 22, 43, 0.05), 0 12px 28px -4px rgba(20, 22, 43, 0.1);
+  --shadow-xl: 0 8px 16px -4px rgba(20, 22, 43, 0.06), 0 24px 52px -8px rgba(20, 22, 43, 0.14);
+  --shadow-2xl: 0 32px 72px -12px rgba(20, 22, 43, 0.2);
 
   /* Inset hairline used to lift surfaces off the canvas (top edge highlight) */
   --shadow-inset-top: inset 0 1px 0 rgba(255, 255, 255, 0.6);
 
   /* Chromatic glow — brand & primary CTA only */
-  --glow-iris: 0 6px 20px -4px rgba(11, 107, 94, 0.32);
-  --glow-iris-soft: 0 8px 30px -6px rgba(11, 107, 94, 0.22);
+  --glow-iris: 0 6px 20px -4px rgba(79, 70, 229, 0.32);
+  --glow-iris-soft: 0 8px 30px -6px rgba(79, 70, 229, 0.22);
 
   /* Focus ring */
-  --ring-focus: 0 0 0 3px rgba(11, 107, 94, 0.35);
+  --ring-focus: 0 0 0 3px rgba(79, 70, 229, 0.35);
   --ring-focus-danger: 0 0 0 3px rgba(217, 45, 32, 0.32);
 }
 
@@ -218,15 +218,15 @@
 /* Field Data keeps the Gradient names so existing rules resolve, but every
    sweep is now a quiet brand-to-night blend. No purple, coral or rainbow. */
 :root {
-  --gradient-aurora: linear-gradient(115deg, #0b6b5e 0%, #1a7d6e 55%, #3e9585 100%); /* @kind color */
-  --gradient-spectrum: linear-gradient(90deg, #0b6b5e 0%, #3e9585 100%); /* @kind color */
-  --gradient-iris: linear-gradient(140deg, #1a7d6e 0%, #0b6b5e 55%, #0a5a4f 100%); /* @kind color */
-  --gradient-dusk: linear-gradient(150deg, #0a1411 0%, #0f1f1b 50%, #1f3a33 100%); /* @kind color */
-  --gradient-halo: radial-gradient(80% 120% at 78% -10%, rgba(11, 107, 94, 0.08) 0%, rgba(255, 255, 255, 0) 60%); /* @kind color */
-  --gradient-mesh: radial-gradient(42% 60% at 18% 22%, rgba(11, 107, 94, 0.45) 0%, rgba(11, 107, 94, 0) 100%),
+  --gradient-aurora: linear-gradient(115deg, #4f46e5 0%, #6366f1 55%, #818cf8 100%); /* @kind color */
+  --gradient-spectrum: linear-gradient(90deg, #4f46e5 0%, #818cf8 100%); /* @kind color */
+  --gradient-iris: linear-gradient(140deg, #6366f1 0%, #4f46e5 55%, #4338ca 100%); /* @kind color */
+  --gradient-dusk: linear-gradient(150deg, #0b0d1c 0%, #14162b 50%, #262a52 100%); /* @kind color */
+  --gradient-halo: radial-gradient(80% 120% at 78% -10%, rgba(79, 70, 229, 0.08) 0%, rgba(255, 255, 255, 0) 60%); /* @kind color */
+  --gradient-mesh: radial-gradient(42% 60% at 18% 22%, rgba(79, 70, 229, 0.45) 0%, rgba(79, 70, 229, 0) 100%),
                    radial-gradient(46% 65% at 75% 80%, rgba(62, 149, 133, 0.35) 0%, rgba(62, 149, 133, 0) 100%); /* @kind color */
-  --gradient-surface-tint: linear-gradient(160deg, #ffffff 0%, #fafbfa 100%);
-  --gradient-text: linear-gradient(96deg, #0b6b5e 0%, #1a7d6e 100%);
+  --gradient-surface-tint: linear-gradient(160deg, #ffffff 0%, #fafbfd 100%);
+  --gradient-text: linear-gradient(96deg, #4f46e5 0%, #6366f1 100%);
 }
 
 /* ---------- semantic.css ---------- */
@@ -267,7 +267,7 @@
   --accent-subtle-border: var(--iris-100);
   --accent-subtle-text: var(--iris-700);
   --accent-on: #ffffff;
-  --accent-ring: rgba(11, 107, 94, 0.35);
+  --accent-ring: rgba(79, 70, 229, 0.35);
 
   /* Semantic */
   --success: var(--green-500);
@@ -354,7 +354,7 @@ h1, h2, h3, h4, h5, h6 { font-weight: var(--weight-semibold); letter-spacing: -0
 a { color: var(--text-link); text-decoration: none; transition: color 0.15s ease; }
 a:hover { color: var(--text-link-hover); }
 
-::selection { background: rgba(11, 107, 94, 0.18); color: var(--text-primary); }
+::selection { background: rgba(79, 70, 229, 0.18); color: var(--text-primary); }
 
 code, pre, kbd, samp { font-family: var(--font-mono); font-size: 0.92em; }
 
