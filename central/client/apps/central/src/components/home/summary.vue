@@ -71,6 +71,7 @@ import Spinner from '../spinner.vue';
 
 import useRoutes from '../../composables/routes';
 import { noop } from '../../util/util';
+import { odataLiteral } from '../../util/odata';
 import { useRequestData } from '../../request-data';
 
 defineOptions({ name: 'HomeSummary' });
@@ -89,7 +90,10 @@ const sum = (arr) => arr.reduce((a, b) => a + b, 0);
 const ready = computed(() => projects.dataExists);
 const activeProjects = computed(() => (projects.dataExists ? projects.filter(p => !p.archived) : []));
 const forms = computed(() => activeProjects.value.flatMap(p => (p.formList ?? []).map(f => ({ ...f, projectName: p.name }))));
-const liveForms = computed(() => forms.value.filter(f => f.publishedAt != null && f.state !== 'closed'));
+const publishedForms = computed(() => forms.value.filter(f => f.publishedAt != null));
+// Closed forms stop collecting but their submissions can still be reviewed,
+// so review work counts every published form; collection uses live ones.
+const liveForms = computed(() => publishedForms.value.filter(f => f.state !== 'closed'));
 
 const today = computed(() => new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }));
 const title = computed(() => (ready.value
@@ -103,14 +107,16 @@ const where = (f) => {
   return name.startsWith(f.projectName) ? name : `${f.projectName} · ${name}`;
 };
 const review = (f, state) => (f.reviewStates != null ? f.reviewStates[state] ?? 0 : 0);
-const submissionsWith = (state) => ({ reviewState: `'${state}'` });
+// The submission list filters unreviewed submissions as the literal null,
+// while the per-form counts call that state 'received'.
+const submissionsWith = (state) => ({ reviewState: odataLiteral(state === 'received' ? null : state) });
 
 const attention = computed(() => {
   if (!ready.value) return [];
   const items = [];
 
   // Forms with submissions marked as having issues, worst first.
-  liveForms.value
+  publishedForms.value
     .filter(f => review(f, 'hasIssues') > 0)
     .sort((a, b) => review(b, 'hasIssues') - review(a, 'hasIssues'))
     .slice(0, 3)
@@ -125,7 +131,7 @@ const attention = computed(() => {
     }));
 
   // Submissions nobody has reviewed yet.
-  const unreviewed = liveForms.value.filter(f => review(f, 'received') > 0)
+  const unreviewed = publishedForms.value.filter(f => review(f, 'received') > 0)
     .sort((a, b) => review(b, 'received') - review(a, 'received'));
   if (unreviewed.length !== 0) {
     const total = sum(unreviewed.map(f => review(f, 'received')));
@@ -182,7 +188,7 @@ const attention = computed(() => {
 });
 
 const figures = computed(() => {
-  const issues = sum(liveForms.value.map(f => review(f, 'hasIssues')));
+  const issues = sum(publishedForms.value.map(f => review(f, 'hasIssues')));
   const cards = [
     { key: 'subs', label: t('stat.submissions'), value: sum(forms.value.map(f => f.submissions || 0)), ready: ready.value },
     { key: 'issues', label: t('stat.issues'), value: issues, ready: ready.value },

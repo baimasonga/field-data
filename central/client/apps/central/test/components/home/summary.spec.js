@@ -69,5 +69,18 @@ describe('HomeSummary', () => {
       '1 form draft not yet published'
     ]);
     items(app)[2].getComponent(RouterLinkStub).props().to.should.equal('/projects/1/forms/d/draft');
+    // The submission list filters unreviewed submissions as null.
+    items(app)[0].getComponent(RouterLinkStub).props().to.query.should.eql({ reviewState: 'null' });
+  });
+
+  it('still lists review work on a form whose collection is closed', async () => {
+    testData.extendedProjects.createPast(1, {
+      name: 'Water',
+      formList: [form({ state: 'closed', submissions: 5, reviewStates: { received: 0, hasIssues: 5, edited: 0 } })]
+    });
+    const app = await load('/', { root: false });
+    items(app).map(row => row.get('.fd-attention-what').text()).should.eql([
+      '5 submissions marked as having issues'
+    ]);
   });
 });
